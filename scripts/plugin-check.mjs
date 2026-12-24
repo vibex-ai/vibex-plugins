@@ -1,0 +1,611 @@
+#!/usr/bin/env node
+/**
+ * Deterministic validator and Ed25519 signing/verification utilities for the
+ * Vibex plugin registry (Node.js 22+, zero external dependencies).
+ */
+
+import crypto from "node:crypto";
+import fs from "node:fs";
+import net from "node:net";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const PLUGIN_MANIFEST_SCHEMA_VERSION = "vibex-plugin.v1";
+export const PLUGIN_CATALOG_SCHEMA_VERSION = "vibex-plugin-catalog.v1";
+export const PLUGIN_ADVISORIES_SCHEMA_VERSION = "vibex-plugin-advisories.v1";
+export const PLUGIN_REGISTRY_ENTRY_SCHEMA_VERSION = "vibex-plugin-registry-entry.v1";
+
+export const PLUGIN_MAX_ARCHIVE_BYTES = 16 * 1024 * 1024;
+export const PLUGIN_MAX_THEME_ARCHIVE_BYTES = 32 * 1024 * 1024;
+export const PLUGIN_MAX_RELEASE_NOTES_CHARS = 4000;
+export const PLUGIN_MAX_AGENT_TOOL_NAME_CHARS = 64;
+
+const ALLOWED_CATEGORIES = new Set([
+  "native_ui",
+  "theme",
+  "mcp_bundle",
+  "bot_extension",
+  "development",
+  "data",
+  "productivity",
+]);
+
+const ALLOWED_TRUST_TIERS = new Set(["official", "verified", "community"]);
+const ALLOWED_ADVISORY_SEVERITIES = new Set(["critical", "high", "moderate"]);
+
+const SEMVER_RE =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
+
+export function isPluginSegment(value, maxLen) {
+  if (typeof value !== "string" || value.length === 0 || value.length > maxLen) {
+    return false;
+  }
+  const parts = value.split("-");
+  return parts.every(
+    (part) => part.length > 0 && /^[a-z0-9]+$/.test(part),
+  );
+}
+
+export function validatePluginId(id) {
+  if (typeof id !== "string") {
+    return { ok: false, error: "plugin id must be a string" };
+  }
+  const trimmed = id.trim();
+  const dot = trimmed.indexOf(".");
+  if (dot <= 0 || trimmed.indexOf(".", dot + 1) !== -1) {
+    return { ok: false, error: `plugin id "${id}" must follow <publisher>.<slug>` };
+  }
+  const publisher = trimmed.slice(0, dot);
+  const slug = trimmed.slice(dot + 1);
+  if (!isPluginSegment(publisher, 32)) {
+    return { ok: false, error: `publisher "${publisher}" must be lowercase kebab-case (<=32 chars)` };
+  }
+  if (!isPluginSegment(slug, 48)) {
+    return { ok: false, error: `slug "${slug}" must be lowercase kebab-case (<=48 chars)` };
+  }
+  return { ok: true, publisher, slug };
+}
+
+export function isValidSemver(value) {
+  return typeof value === "string" && SEMVER_RE.test(value);
+}
+
+export function parseSemver(value) {
+  const m = typeof value === "string" ? SEMVER_RE.exec(value) : null;
+  if (!m) return null;
+  return {
+    major: Number(m[1]),
+    minor: Number(m[2]),
+    patch: Number(m[3]),
+    prerelease: m[4] ? m[4].split(".") : [],
+  };
+}
+
+export function compareSemver(a, b) {
+  const pa = parseSemver(a);
+  const pb = parseSemver(b);
+  if (!pa || !pb) return String(a).localeCompare(String(b));
+  for (const field of ["major", "minor", "patch"]) {
+    if (pa[field] !== pb[field]) return pa[field] - pb[field];
+  }
+  if (pa.prerelease.length === 0 && pb.prerelease.length === 0) return 0;
+  if (pa.prerelease.length === 0) return 1;
+  if (pb.prerelease.length === 0) return -1;
+  const len = Math.max(pa.prerelease.length, pb.prerelease.length);
+  for (let i = 0; i < len; i += 1) {
+    if (i >= pa.prerelease.length) return -1;
+    if (i >= pb.prerelease.length) return 1;
+    const ia = pa.prerelease[i];
+    const ib = pb.prerelease[i];
+    if (ia === ib) continue;
+    const na = /^\d+$/.test(ia);
+    const nb = /^\d+$/.test(ib);
+    if (na && nb) return Number(ia) - Number(ib);
+    if (na) return -1;
+    if (nb) return 1;
+    return ia < ib ? -1 : 1;
+  }
+  return 0;
+}
+
+/**
+ * Evaluates a comma-separated SemVer comparator range (e.g. ">=1.0.0, <1.2.0",
+ * "=1.0.0", "*") against a concrete version.
+ */
+export function versionMatchesRange(version, range) {
+  if (!isValidSemver(version) || typeof range !== "string" || !range.trim()) {
+    return false;
+  }
+  const clauses = range.split(",").map((c) => c.trim()).filter(Boolean);
+  if (clauses.length === 0) return false;
+  for (const clause of clauses) {
+    if (clause === "*") continue;
+    const match = /^(>=|<=|>|<|=)?\s*(.+)$/.exec(clause);
+    if (!match) return false;
+    const op = match[1] || "=";
+    const target = match[2].trim();
+    if (!isValidSemver(target)) return false;
+    const cmp = compareSemver(version, target);
+    if (op === "=" && cmp !== 0) return false;
+    if (op === ">" && !(cmp > 0)) return false;
+    if (op === ">=" && !(cmp >= 0)) return false;
+    if (op === "<" && !(cmp < 0)) return false;
+    if (op === "<=" && !(cmp <= 0)) return false;
+  }
+  return true;
+}
+
+function isNonPublicHost(hostname) {
+  const lower = hostname.replace(/\.$/, "").toLowerCase();
+  if (
+    !lower ||
+    lower === "localhost" ||
+    lower.endsWith(".localhost") ||
+    lower.endsWith(".local") ||
+    lower.endsWith(".internal")
+  ) {
+    return true;
+  }
+  const unbracketed =
+    lower.startsWith("[") && lower.endsWith("]") ? lower.slice(1, -1) : lower;
+  const ipType = net.isIP(unbracketed);
+  if (ipType === 4) {
+    const parts = unbracketed.split(".").map(Number);
+    const [a, b] = parts;
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      a >= 224
+    );
+  }
+  if (ipType === 6) {
+    return (
+      unbracketed === "::" ||
+      unbracketed === "::1" ||
+      unbracketed.startsWith("fc") ||
+      unbracketed.startsWith("fd") ||
+      unbracketed.startsWith("fe80") ||
+      unbracketed.startsWith("ff")
+    );
+  }
+  return false;
+}
+
+export function isValidPublicHttpsUrl(raw) {
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed || /[\x00-\x1f\x7f]/.test(trimmed)) return false;
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:") return false;
+  if (parsed.username || parsed.password) return false;
+  return !isNonPublicHost(parsed.hostname);
+}
+
+export function isSafeRelativePath(rel) {
+  if (typeof rel !== "string") return false;
+  const trimmed = rel.trim();
+  if (
+    !trimmed ||
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("\\") ||
+    trimmed.includes("\\") ||
+    /[\x00-\x1f\x7f]/.test(trimmed)
+  ) {
+    return false;
+  }
+  return trimmed
+    .split("/")
+    .every((segment) => segment.length > 0 && segment !== "." && segment !== "..");
+}
+
+export function validateManifest(manifest) {
+  const errors = [];
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
+    return [{ code: "plugin_manifest_invalid", path: "", message: "manifest must be a JSON object" }];
+  }
+  if (manifest.schemaVersion !== PLUGIN_MANIFEST_SCHEMA_VERSION) {
+    errors.push({
+      code: "plugin_manifest_schema_unsupported",
+      path: "schemaVersion",
+      message: `expected schemaVersion "${PLUGIN_MANIFEST_SCHEMA_VERSION}"`,
+    });
+  }
+  const idCheck = validatePluginId(manifest.id);
+  if (!idCheck.ok) {
+    errors.push({ code: "plugin_id_invalid", path: "id", message: idCheck.error });
+  }
+  if (!isPluginSegment(manifest.slug, 48)) {
+    errors.push({
+      code: "plugin_manifest_slug_invalid",
+      path: "slug",
+      message: "slug must be lowercase kebab-case (<=48 chars)",
+    });
+  } else if (idCheck.ok && idCheck.slug !== manifest.slug) {
+    errors.push({
+      code: "plugin_manifest_slug_mismatch",
+      path: "slug",
+      message: `slug "${manifest.slug}" must match id suffix "${idCheck.slug}"`,
+    });
+  }
+  if (!isPluginSegment(manifest.publisher, 32)) {
+    errors.push({
+      code: "plugin_manifest_publisher_invalid",
+      path: "publisher",
+      message: "publisher must be lowercase kebab-case (<=32 chars)",
+    });
+  } else if (idCheck.ok && idCheck.publisher !== manifest.publisher) {
+    errors.push({
+      code: "plugin_manifest_publisher_mismatch",
+      path: "publisher",
+      message: `publisher "${manifest.publisher}" must match id prefix "${idCheck.publisher}"`,
+    });
+  }
+  if (typeof manifest.name !== "string" || !manifest.name.trim()) {
+    errors.push({ code: "plugin_manifest_name_missing", path: "name", message: "name is required" });
+  }
+  if (!isValidSemver(manifest.version)) {
+    errors.push({
+      code: "plugin_manifest_version_invalid",
+      path: "version",
+      message: `version "${manifest.version}" is not valid SemVer`,
+    });
+  }
+  if (!isValidSemver(manifest.minVibexVersion)) {
+    errors.push({
+      code: "plugin_manifest_min_vibex_version_invalid",
+      path: "minVibexVersion",
+      message: `minVibexVersion "${manifest.minVibexVersion}" is not valid SemVer`,
+    });
+  }
+  if (manifest.nshRuntimeVersion != null && !isValidSemver(manifest.nshRuntimeVersion)) {
+    errors.push({
+      code: "plugin_manifest_nsh_version_invalid",
+      path: "nshRuntimeVersion",
+      message: `nshRuntimeVersion "${manifest.nshRuntimeVersion}" is not valid SemVer`,
+    });
+  }
+  if (typeof manifest.license !== "string" || !manifest.license.trim()) {
+    errors.push({
+      code: "plugin_manifest_license_missing",
+      path: "license",
+      message: "license must declare an SPDX identifier",
+    });
+  }
+  if (!ALLOWED_CATEGORIES.has(manifest.category)) {
+    errors.push({
+      code: "plugin_manifest_category_invalid",
+      path: "category",
+      message: `category "${manifest.category}" is invalid`,
+    });
+  }
+  if (manifest.icon != null && !isSafeRelativePath(manifest.icon)) {
+    errors.push({
+      code: "plugin_manifest_icon_path_invalid",
+      path: "icon",
+      message: "icon must be a safe relative package path",
+    });
+  }
+  if (manifest.homepage != null && !isValidPublicHttpsUrl(manifest.homepage)) {
+    errors.push({
+      code: "plugin_url_rejected",
+      path: "homepage",
+      message: "homepage must be a public https:// URL without credentials",
+    });
+  }
+  if (manifest.repository != null && !isValidPublicHttpsUrl(manifest.repository)) {
+    errors.push({
+      code: "plugin_url_rejected",
+      path: "repository",
+      message: "repository must be a public https:// URL without credentials",
+    });
+  }
+
+  const contributes = manifest.contributes || {};
+  for (const view of contributes.views || []) {
+    if (!isPluginSegment(view.id, 48)) {
+      errors.push({
+        code: "plugin_manifest_view_id_invalid",
+        path: "contributes.views",
+        message: `view id "${view.id}" must be lowercase kebab-case`,
+      });
+    }
+    if (!isSafeRelativePath(view.entry)) {
+      errors.push({
+        code: "plugin_manifest_entry_path_invalid",
+        path: "contributes.views",
+        message: `view entry "${view.entry}" must be a safe relative path`,
+      });
+    }
+  }
+  for (const theme of contributes.themes || []) {
+    if (!isSafeRelativePath(theme.path)) {
+      errors.push({
+        code: "plugin_theme_invalid",
+        path: "contributes.themes",
+        message: `theme path "${theme.path}" must be a safe relative path`,
+      });
+    }
+    if (theme.wallpaper) {
+      for (const wp of [theme.wallpaper.light, theme.wallpaper.dark].filter(Boolean)) {
+        if (!isSafeRelativePath(wp)) {
+          errors.push({
+            code: "plugin_theme_invalid",
+            path: "contributes.themes",
+            message: `wallpaper path "${wp}" must be a safe relative path`,
+          });
+        }
+      }
+    }
+  }
+  for (const server of contributes.mcpServers || []) {
+    if (server.transport === "stdio") {
+      if (typeof server.command !== "string" || !server.command.trim()) {
+        errors.push({
+          code: "plugin_manifest_mcp_command_missing",
+          path: "contributes.mcpServers",
+          message: `stdio MCP server "${server.id}" requires a command`,
+        });
+      }
+    } else if (server.transport === "http" || server.transport === "sse") {
+      if (!isValidPublicHttpsUrl(server.url)) {
+        errors.push({
+          code: "plugin_url_rejected",
+          path: "contributes.mcpServers",
+          message: `remote MCP server "${server.id}" requires a public https:// URL`,
+        });
+      }
+    } else {
+      errors.push({
+        code: "plugin_manifest_mcp_transport_invalid",
+        path: "contributes.mcpServers",
+        message: `MCP server "${server.id}" uses unsupported transport "${server.transport}"`,
+      });
+    }
+  }
+  for (const tool of contributes.agentTools || []) {
+    if (
+      typeof tool.name !== "string" ||
+      tool.name.length === 0 ||
+      tool.name.length > PLUGIN_MAX_AGENT_TOOL_NAME_CHARS ||
+      !/^[A-Za-z0-9_-]+$/.test(tool.name)
+    ) {
+      errors.push({
+        code: "plugin_manifest_tool_name_invalid",
+        path: "contributes.agentTools",
+        message: `agent tool name "${tool.name}" is invalid`,
+      });
+    }
+  }
+  for (const p of [
+    ...(contributes.skills || []),
+    ...(contributes.prompts || []),
+    ...(contributes.hooks || []),
+  ]) {
+    if (!isSafeRelativePath(p)) {
+      errors.push({
+        code: "plugin_manifest_asset_path_invalid",
+        path: "contributes",
+        message: `contributed path "${p}" must be a safe relative path`,
+      });
+    }
+  }
+  return errors;
+}
+
+export function validateRegistryPointer(entry, expectedFilenameSlug = null) {
+  const errors = [];
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    return ["registry entry must be a JSON object"];
+  }
+  if (entry.schemaVersion !== PLUGIN_REGISTRY_ENTRY_SCHEMA_VERSION) {
+    errors.push(`schemaVersion must be "${PLUGIN_REGISTRY_ENTRY_SCHEMA_VERSION}"`);
+  }
+  const idCheck = validatePluginId(entry.id);
+  if (!idCheck.ok) {
+    errors.push(idCheck.error);
+  }
+  if (!isPluginSegment(entry.slug, 48)) {
+    errors.push("slug must be lowercase kebab-case (<=48 chars)");
+  } else {
+    if (idCheck.ok && idCheck.slug !== entry.slug) {
+      errors.push(`slug "${entry.slug}" must match id suffix "${idCheck.slug}"`);
+    }
+    if (expectedFilenameSlug && entry.slug !== expectedFilenameSlug) {
+      errors.push(`filename "${expectedFilenameSlug}.json" must match slug "${entry.slug}"`);
+    }
+  }
+  if (
+    typeof entry.repository !== "string" ||
+    !/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(entry.repository)
+  ) {
+    errors.push("repository must be a canonical https://github.com/<owner>/<repo> URL");
+  }
+  if (!ALLOWED_TRUST_TIERS.has(entry.trustTier)) {
+    errors.push(`trustTier "${entry.trustTier}" must be official, verified, or community`);
+  }
+  return errors;
+}
+
+export function validateAdvisoriesFile(doc) {
+  const errors = [];
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+    return ["advisories file must be a JSON object"];
+  }
+  if (doc.schemaVersion !== PLUGIN_ADVISORIES_SCHEMA_VERSION) {
+    errors.push(`schemaVersion must be "${PLUGIN_ADVISORIES_SCHEMA_VERSION}"`);
+  }
+  if (!Array.isArray(doc.advisories)) {
+    errors.push("advisories must be an array");
+    return errors;
+  }
+  const seen = new Set();
+  for (const adv of doc.advisories) {
+    if (!adv || typeof adv !== "object") {
+      errors.push("advisory item must be an object");
+      continue;
+    }
+    if (typeof adv.advisoryId !== "string" || !adv.advisoryId.trim()) {
+      errors.push("advisoryId is required");
+    } else if (seen.has(adv.advisoryId)) {
+      errors.push(`duplicate advisoryId "${adv.advisoryId}"`);
+    } else {
+      seen.add(adv.advisoryId);
+    }
+    const idCheck = validatePluginId(adv.pluginId);
+    if (!idCheck.ok) {
+      errors.push(`advisory "${adv.advisoryId}": ${idCheck.error}`);
+    }
+    if (typeof adv.affectedVersionRange !== "string" || !adv.affectedVersionRange.trim()) {
+      errors.push(`advisory "${adv.advisoryId}": affectedVersionRange is required`);
+    }
+    if (!ALLOWED_ADVISORY_SEVERITIES.has(adv.severity)) {
+      errors.push(`advisory "${adv.advisoryId}": invalid severity "${adv.severity}"`);
+    }
+    if (typeof adv.reason !== "string" || !adv.reason.trim()) {
+      errors.push(`advisory "${adv.advisoryId}": reason is required`);
+    }
+    if (adv.referenceUrl != null && !isValidPublicHttpsUrl(adv.referenceUrl)) {
+      errors.push(`advisory "${adv.advisoryId}": referenceUrl must be a public https:// URL`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * Signs raw payload bytes with an Ed25519 private key (PKCS#8 PEM or 32-byte
+ * raw seed base64) and returns the standard base64 64-byte signature string.
+ */
+export function signPayload(payloadBytes, privateKeyInput) {
+  let keyObject;
+  const trimmed = privateKeyInput.trim();
+  if (trimmed.includes("BEGIN PRIVATE KEY")) {
+    keyObject = crypto.createPrivateKey(trimmed);
+  } else {
+    const seed = Buffer.from(trimmed, "base64");
+    if (seed.length !== 32) {
+      throw new Error("Ed25519 private key must be PKCS#8 PEM or 32-byte base64 seed");
+    }
+    // PKCS#8 ASN.1 prefix for 32-byte Ed25519 private key
+    const pkcs8Prefix = Buffer.from("302e020100300506032b657004220420", "hex");
+    keyObject = crypto.createPrivateKey({
+      key: Buffer.concat([pkcs8Prefix, seed]),
+      format: "der",
+      type: "pkcs8",
+    });
+  }
+  const sig = crypto.sign(null, Buffer.from(payloadBytes), keyObject);
+  return sig.toString("base64");
+}
+
+/**
+ * Verifies a base64 Ed25519 signature over raw payload bytes against a 32-byte
+ * raw base64 public key (or SPKI PEM).
+ */
+export function verifyPayloadSignature(payloadBytes, signatureB64, publicKeyInput) {
+  const trimmed = publicKeyInput.trim();
+  let keyObject;
+  if (trimmed.includes("BEGIN PUBLIC KEY")) {
+    keyObject = crypto.createPublicKey(trimmed);
+  } else {
+    const rawPub = Buffer.from(trimmed, "base64");
+    if (rawPub.length !== 32) {
+      throw new Error("Ed25519 public key must be SPKI PEM or 32-byte base64");
+    }
+    // SPKI ASN.1 prefix for 32-byte Ed25519 public key
+    const spkiPrefix = Buffer.from("302a300506032b6570032100", "hex");
+    keyObject = crypto.createPublicKey({
+      key: Buffer.concat([spkiPrefix, rawPub]),
+      format: "der",
+      type: "spki",
+    });
+  }
+  const sig = Buffer.from(signatureB64.trim(), "base64");
+  return crypto.verify(null, Buffer.from(payloadBytes), keyObject, sig);
+}
+
+function checkRepository(repoRoot) {
+  const allErrors = [];
+  const advisoriesPath = path.join(repoRoot, "advisories.v1.json");
+  if (!fs.existsSync(advisoriesPath)) {
+    allErrors.push("missing advisories.v1.json");
+  } else {
+    const doc = JSON.parse(fs.readFileSync(advisoriesPath, "utf8"));
+    for (const err of validateAdvisoriesFile(doc)) {
+      allErrors.push(`advisories.v1.json: ${err}`);
+    }
+  }
+
+  const registryDir = path.join(repoRoot, "registry");
+  const seenIds = new Set();
+  const seenSlugs = new Set();
+  if (fs.existsSync(registryDir)) {
+    const files = fs
+      .readdirSync(registryDir)
+      .filter((name) => name.endsWith(".json") && name !== "schema.json")
+      .sort();
+    for (const file of files) {
+      const expectedSlug = file.slice(0, -".json".length);
+      const fullPath = path.join(registryDir, file);
+      let entry;
+      try {
+        entry = JSON.parse(fs.readFileSync(fullPath, "utf8"));
+      } catch (err) {
+        allErrors.push(`registry/${file}: invalid JSON (${err.message})`);
+        continue;
+      }
+      for (const err of validateRegistryPointer(entry, expectedSlug)) {
+        allErrors.push(`registry/${file}: ${err}`);
+      }
+      if (entry?.id) {
+        if (seenIds.has(entry.id)) {
+          allErrors.push(`registry/${file}: duplicate plugin id "${entry.id}"`);
+        }
+        seenIds.add(entry.id);
+      }
+      if (entry?.slug) {
+        if (seenSlugs.has(entry.slug)) {
+          allErrors.push(`registry/${file}: duplicate plugin slug "${entry.slug}"`);
+        }
+        seenSlugs.add(entry.slug);
+      }
+    }
+  }
+  return allErrors;
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const args = process.argv.slice(2);
+  if (args.includes("--manifest")) {
+    const idx = args.indexOf("--manifest");
+    const target = args[idx + 1];
+    if (!target) {
+      console.error("Usage: node scripts/plugin-check.mjs --manifest <path>");
+      process.exit(2);
+    }
+    const manifest = JSON.parse(fs.readFileSync(target, "utf8"));
+    const errors = validateManifest(manifest);
+    if (errors.length > 0) {
+      for (const e of errors) console.error(`[${e.code}] ${e.path}: ${e.message}`);
+      process.exit(1);
+    }
+    console.log(`OK: ${target}`);
+  } else {
+    const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    const errors = checkRepository(repoRoot);
+    if (errors.length > 0) {
+      for (const e of errors) console.error(`ERROR: ${e}`);
+      process.exit(1);
+    }
+    console.log("OK: registry pointers and advisories.v1.json passed validation.");
+  }
+}

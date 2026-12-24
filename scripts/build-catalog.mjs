@@ -1,0 +1,463 @@
+#!/usr/bin/env node
+/**
+ * Deterministic zero-server catalog indexer and Ed25519 signer for
+ * vibex-ai/vibex-plugins (Node.js 22+, zero external dependencies).
+ *
+ * Aggregates curated `registry/*.json` pointers and public GitHub repositories
+ * tagged with topic `vibex-plugin`, validates each release's `vibex-plugin.json`
+ * and `.vbxpkg` checksum, applies `advisories.v1.json`, and emits signed
+ * `catalog.v1.json` + `advisories.v1.json` into `--out-dir`.
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  PLUGIN_ADVISORIES_SCHEMA_VERSION,
+  PLUGIN_CATALOG_SCHEMA_VERSION,
+  PLUGIN_MAX_ARCHIVE_BYTES,
+  PLUGIN_MAX_RELEASE_NOTES_CHARS,
+  PLUGIN_MAX_THEME_ARCHIVE_BYTES,
+  compareSemver,
+  isValidSemver,
+  signPayload,
+  validateAdvisoriesFile,
+  validateManifest,
+  validateRegistryPointer,
+  versionMatchesRange,
+} from "./plugin-check.mjs";
+
+const REGISTRY_REPO = "vibex-ai/vibex-plugins";
+const GITHUB_TOPIC = "vibex-plugin";
+const GITHUB_API = "https://api.github.com";
+
+export function parseGitHubRepoUrl(url) {
+  const m = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/.exec(
+    url || "",
+  );
+  if (!m) return null;
+  return { owner: m[1], repo: m[2] };
+}
+
+export function extractReleaseSemver(tagName, slug) {
+  if (typeof tagName !== "string") return null;
+  const candidates = [];
+  if (tagName.startsWith("v")) candidates.push(tagName.slice(1));
+  if (slug && tagName.startsWith(`${slug}@`)) candidates.push(tagName.slice(slug.length + 1));
+  candidates.push(tagName);
+  for (const c of candidates) {
+    if (isValidSemver(c)) return c;
+  }
+  return null;
+}
+
+export function parseChecksumsSha256(text) {
+  const map = new Map();
+  for (const line of String(text || "").split(/\r?\n/)) {
+    const m = /^\s*([0-9a-fA-F]{64})\s+\*?(.+?)\s*$/.exec(line);
+    if (m) {
+      map.set(m[2].trim(), m[1].toLowerCase());
+    }
+  }
+  return map;
+}
+
+/**
+ * Computes date-sliced GitHub search queries when a topic query exceeds
+ * GitHub Search API's 1,000-result cap.
+ */
+export function splitDateWindow(startIso, endIso) {
+  const start = Date.parse(startIso);
+  const end = Date.parse(endIso);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end - start <= 86400_000) {
+    return null;
+  }
+  const mid = Math.floor((start + end) / 2);
+  const fmt = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const midDate = fmt(mid);
+  const nextDate = fmt(mid + 86400_000);
+  if (midDate <= startIso || nextDate > endIso) return null;
+  return [
+    [startIso, midDate],
+    [nextDate, endIso],
+  ];
+}
+
+async function githubFetchJson(url, token) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "vibex-plugins-indexer/1.0",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(url, { headers });
+  if (!res.ok) {
+    throw new Error(`GitHub API ${res.status} for ${url}`);
+  }
+  return res.json();
+}
+
+async function fetchText(url, token, maxBytes = 1024 * 1024) {
+  const headers = { "User-Agent": "vibex-plugins-indexer/1.0" };
+  if (token && url.startsWith(GITHUB_API)) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(url, { headers });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} for ${url}`);
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > maxBytes) {
+    throw new Error(`Response exceeded ${maxBytes} bytes for ${url}`);
+  }
+  return buf.toString("utf8");
+}
+
+async function discoverTopicRepos(token, nowIso) {
+  const repos = new Map();
+  const windows = [["2025-01-01", nowIso.slice(0, 10)]];
+  while (windows.length > 0) {
+    const [startDate, endDate] = windows.shift();
+    const q = encodeURIComponent(
+      `topic:${GITHUB_TOPIC} archived:false fork:false created:${startDate}..${endDate}`,
+    );
+    const first = await githubFetchJson(
+      `${GITHUB_API}/search/repositories?q=${q}&sort=stars&order=desc&per_page=100&page=1`,
+      token,
+    );
+    if ((first.total_count || 0) > 950) {
+      const split = splitDateWindow(startDate, endDate);
+      if (split) {
+        windows.unshift(...split);
+        continue;
+      }
+    }
+    for (const item of first.items || []) {
+      if (item && !item.private && item.html_url) {
+        repos.set(item.html_url.toLowerCase(), {
+          owner: item.owner.login,
+          repo: item.name,
+          repositoryUrl: item.html_url,
+          stars: Number(item.stargazers_count || 0),
+          trustTier: "community",
+          expectedId: null,
+        });
+      }
+    }
+    const pages = Math.min(10, Math.ceil((first.total_count || 0) / 100));
+    for (let page = 2; page <= pages; page += 1) {
+      const next = await githubFetchJson(
+        `${GITHUB_API}/search/repositories?q=${q}&sort=stars&order=desc&per_page=100&page=${page}`,
+        token,
+      );
+      for (const item of next.items || []) {
+        if (item && !item.private && item.html_url) {
+          repos.set(item.html_url.toLowerCase(), {
+            owner: item.owner.login,
+            repo: item.name,
+            repositoryUrl: item.html_url,
+            stars: Number(item.stargazers_count || 0),
+            trustTier: "community",
+            expectedId: null,
+          });
+        }
+      }
+    }
+  }
+  return repos;
+}
+
+export function buildCatalogEntryFromReleases({
+  repoMeta,
+  releases,
+  advisories,
+  manifestByTag,
+  checksumsByTag,
+}) {
+  const validVersions = [];
+  let latestManifest = null;
+  let latestTag = null;
+  let totalDownloads = 0;
+
+  for (const rel of releases) {
+    if (!rel || rel.draft || rel.prerelease) continue;
+    const manifest = manifestByTag.get(rel.tag_name);
+    if (!manifest) continue;
+    if (validateManifest(manifest).length > 0) continue;
+    if (repoMeta.expectedId && manifest.id !== repoMeta.expectedId) continue;
+
+    const ver = extractReleaseSemver(rel.tag_name, manifest.slug);
+    if (!ver || ver !== manifest.version) continue;
+
+    const archiveName = `${manifest.slug}-${ver}.vbxpkg`;
+    const asset = (rel.assets || []).find((a) => a && a.name === archiveName);
+    if (!asset || !asset.browser_download_url) continue;
+
+    const maxBytes =
+      manifest.category === "theme"
+        ? PLUGIN_MAX_THEME_ARCHIVE_BYTES
+        : PLUGIN_MAX_ARCHIVE_BYTES;
+    const sizeBytes = Number(asset.size || 0);
+    if (sizeBytes <= 0 || sizeBytes > maxBytes) continue;
+
+    const checksums = checksumsByTag.get(rel.tag_name) || new Map();
+    const sha256 = checksums.get(archiveName);
+    if (!sha256 || !/^[0-9a-f]{64}$/.test(sha256)) continue;
+
+    const blockedByAdvisory = (advisories || []).some(
+      (adv) =>
+        adv.pluginId === manifest.id && versionMatchesRange(ver, adv.affectedVersionRange),
+    );
+    if (blockedByAdvisory) continue;
+
+    totalDownloads += Number(asset.download_count || 0);
+    const publishedAtMs = Date.parse(rel.published_at || rel.created_at || "") || 0;
+    const releaseNotes = rel.body
+      ? String(rel.body).slice(0, PLUGIN_MAX_RELEASE_NOTES_CHARS)
+      : null;
+
+    validVersions.push({
+      version: ver,
+      minVibexVersion: manifest.minVibexVersion,
+      downloadUrl: asset.browser_download_url,
+      sha256,
+      sizeBytes,
+      publishedAtMs,
+      compatible: true,
+      withdrawn: false,
+      releaseNotes,
+    });
+
+    if (!latestManifest || compareSemver(ver, latestManifest.version) > 0) {
+      latestManifest = manifest;
+      latestTag = rel.tag_name;
+    }
+  }
+
+  if (!latestManifest || validVersions.length === 0) {
+    return null;
+  }
+
+  validVersions.sort((a, b) => compareSemver(b.version, a.version));
+  const newest = validVersions[0];
+  const contributes = latestManifest.contributes || {};
+  const iconUrl = latestManifest.icon
+    ? `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${latestTag}/${latestManifest.icon}`
+    : `https://github.com/${repoMeta.owner}.png?size=96`;
+  const readmeUrl = `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${latestTag}/README.md`;
+
+  return {
+    entry: {
+      pluginId: latestManifest.id,
+      slug: latestManifest.slug,
+      name: latestManifest.name,
+      publisher: latestManifest.publisher,
+      trustTier: repoMeta.trustTier || "community",
+      category: latestManifest.category,
+      description: latestManifest.description || "",
+      descriptionLocales: latestManifest.descriptionLocales || {},
+      latestVersion: newest.version,
+      compatibleVersion: newest.version,
+      minVibexVersion: latestManifest.minVibexVersion,
+      repositoryUrl: repoMeta.repositoryUrl,
+      homepageUrl: latestManifest.homepage || null,
+      license: latestManifest.license || null,
+      stars: Number(repoMeta.stars || 0),
+      downloads: totalDownloads,
+      hasNativeUi: Array.isArray(contributes.views) && contributes.views.length > 0,
+      hasThemes: Array.isArray(contributes.themes) && contributes.themes.length > 0,
+      hasMcpServers:
+        (Array.isArray(contributes.mcpServers) && contributes.mcpServers.length > 0) ||
+        (Array.isArray(contributes.agentTools) && contributes.agentTools.length > 0),
+      updatedAtMs: newest.publishedAtMs,
+    },
+    manifest: latestManifest,
+    iconUrl,
+    readmeUrl,
+    versions: validVersions,
+  };
+}
+
+function loadRegistryPointers(repoRoot) {
+  const dir = path.join(repoRoot, "registry");
+  if (!fs.existsSync(dir)) return [];
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".json") && f !== "schema.json")
+    .sort();
+  const pointers = [];
+  for (const file of files) {
+    const slug = file.slice(0, -".json".length);
+    const data = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+    const errs = validateRegistryPointer(data, slug);
+    if (errs.length > 0) {
+      throw new Error(`Invalid registry/${file}: ${errs.join("; ")}`);
+    }
+    pointers.push(data);
+  }
+  return pointers;
+}
+
+function loadAdvisories(repoRoot, nowIso, nowMs) {
+  const filePath = path.join(repoRoot, "advisories.v1.json");
+  const doc = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const errs = validateAdvisoriesFile(doc);
+  if (errs.length > 0) {
+    throw new Error(`Invalid advisories.v1.json: ${errs.join("; ")}`);
+  }
+  return {
+    schemaVersion: PLUGIN_ADVISORIES_SCHEMA_VERSION,
+    generatedAt: nowIso,
+    generatedAtMs: nowMs,
+    advisories: (doc.advisories || []).map((adv) => ({
+      advisoryId: adv.advisoryId,
+      pluginId: adv.pluginId,
+      affectedVersionRange: adv.affectedVersionRange,
+      severity: adv.severity,
+      reason: adv.reason,
+      referenceUrl: adv.referenceUrl || null,
+      fetchedAtMs: nowMs,
+    })),
+  };
+}
+
+async function indexSingleRepository(repoMeta, advisories, token) {
+  const { owner, repo } = repoMeta;
+  let stars = repoMeta.stars;
+  if (stars == null) {
+    const repoInfo = await githubFetchJson(`${GITHUB_API}/repos/${owner}/${repo}`, token);
+    if (repoInfo.private || repoInfo.archived) return null;
+    stars = Number(repoInfo.stargazers_count || 0);
+  }
+  const releases = await githubFetchJson(
+    `${GITHUB_API}/repos/${owner}/${repo}/releases?per_page=30`,
+    token,
+  );
+  const manifestByTag = new Map();
+  const checksumsByTag = new Map();
+
+  for (const rel of releases) {
+    if (!rel || rel.draft || rel.prerelease) continue;
+    const rawManifestUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(rel.tag_name)}/vibex-plugin.json`;
+    try {
+      const rawManifest = await fetchText(rawManifestUrl, token, 256 * 1024);
+      manifestByTag.set(rel.tag_name, JSON.parse(rawManifest));
+    } catch {
+      continue;
+    }
+    const checksumAsset = (rel.assets || []).find((a) => a && a.name === "CHECKSUMS.sha256");
+    if (checksumAsset?.browser_download_url) {
+      try {
+        const text = await fetchText(checksumAsset.browser_download_url, token, 128 * 1024);
+        checksumsByTag.set(rel.tag_name, parseChecksumsSha256(text));
+      } catch {
+        // release without readable checksums is skipped by buildCatalogEntryFromReleases
+      }
+    }
+  }
+
+  return buildCatalogEntryFromReleases({
+    repoMeta: { ...repoMeta, stars },
+    releases,
+    advisories,
+    manifestByTag,
+    checksumsByTag,
+  });
+}
+
+export async function buildDistArtifacts({
+  repoRoot,
+  outDir,
+  offline = false,
+  githubToken = process.env.GITHUB_TOKEN || "",
+  signingKey = process.env.VIBEX_CATALOG_SIGNING_KEY || "",
+  now = new Date(),
+}) {
+  const nowIso = now.toISOString();
+  const nowMs = now.getTime();
+  const pointers = loadRegistryPointers(repoRoot);
+  const advisoriesDoc = loadAdvisories(repoRoot, nowIso, nowMs);
+
+  const candidates = new Map();
+  if (!offline) {
+    const discovered = await discoverTopicRepos(githubToken, nowIso);
+    for (const [key, value] of discovered.entries()) {
+      candidates.set(key, value);
+    }
+  }
+  for (const ptr of pointers) {
+    const parsed = parseGitHubRepoUrl(ptr.repository);
+    if (!parsed) continue;
+    const key = ptr.repository.toLowerCase();
+    const existing = candidates.get(key);
+    candidates.set(key, {
+      owner: parsed.owner,
+      repo: parsed.repo,
+      repositoryUrl: ptr.repository,
+      stars: existing?.stars ?? null,
+      trustTier: ptr.trustTier,
+      expectedId: ptr.id,
+    });
+  }
+
+  const entries = [];
+  if (!offline) {
+    for (const repoMeta of candidates.values()) {
+      try {
+        const indexed = await indexSingleRepository(
+          repoMeta,
+          advisoriesDoc.advisories,
+          githubToken,
+        );
+        if (indexed) entries.push(indexed);
+      } catch (err) {
+        console.warn(`WARN: skipped ${repoMeta.repositoryUrl}: ${err.message}`);
+      }
+    }
+  }
+
+  entries.sort((a, b) => {
+    if (b.entry.stars !== a.entry.stars) return b.entry.stars - a.entry.stars;
+    if (b.entry.downloads !== a.entry.downloads) return b.entry.downloads - a.entry.downloads;
+    return a.entry.pluginId.localeCompare(b.entry.pluginId);
+  });
+
+  const catalogDoc = {
+    schemaVersion: PLUGIN_CATALOG_SCHEMA_VERSION,
+    generatedAt: nowIso,
+    generatedAtMs: nowMs,
+    registryRepo: REGISTRY_REPO,
+    entries,
+  };
+
+  fs.mkdirSync(outDir, { recursive: true });
+  const catalogJson = JSON.stringify(catalogDoc, null, 2) + "\n";
+  const advisoriesJson = JSON.stringify(advisoriesDoc, null, 2) + "\n";
+
+  fs.writeFileSync(path.join(outDir, "catalog.v1.json"), catalogJson, "utf8");
+  fs.writeFileSync(path.join(outDir, "advisories.v1.json"), advisoriesJson, "utf8");
+
+  let signed = false;
+  if (signingKey && signingKey.trim()) {
+    const catalogSig = signPayload(Buffer.from(catalogJson, "utf8"), signingKey);
+    const advisoriesSig = signPayload(Buffer.from(advisoriesJson, "utf8"), signingKey);
+    fs.writeFileSync(path.join(outDir, "catalog.v1.json.sig"), catalogSig + "\n", "utf8");
+    fs.writeFileSync(path.join(outDir, "advisories.v1.json.sig"), advisoriesSig + "\n", "utf8");
+    signed = true;
+  }
+
+  return { catalogDoc, advisoriesDoc, signed };
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const args = process.argv.slice(2);
+  const offline = args.includes("--offline");
+  const outIdx = args.indexOf("--out-dir");
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const outDir = path.resolve(repoRoot, outIdx >= 0 && args[outIdx + 1] ? args[outIdx + 1] : "dist-out");
+
+  const result = await buildDistArtifacts({ repoRoot, outDir, offline });
+  console.log(
+    `Built catalog (${result.catalogDoc.entries.length} plugins, ${result.advisoriesDoc.advisories.length} advisories, signed=${result.signed}) -> ${outDir}`,
+  );
+}

@@ -1,0 +1,31 @@
+name: Verify Registry PR
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run indexer and validator unit tests
+        run: node --test scripts/build-catalog.test.mjs
+
+      - name: Validate registry pointers and advisories
+        run: node scripts/plugin-check.mjs --all
+
+      - name: Dry-run offline catalog build
+        run: node scripts/build-catalog.mjs --offline --out-dir dist-check

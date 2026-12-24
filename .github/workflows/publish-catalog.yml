@@ -1,0 +1,61 @@
+name: Publish Signed Plugin Catalog
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-catalog-dist
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run validator checks
+        run: |
+          node --test scripts/build-catalog.test.mjs
+          node scripts/plugin-check.mjs --all
+
+      - name: Build and sign catalog artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VIBEX_CATALOG_SIGNING_KEY: ${{ secrets.VIBEX_CATALOG_SIGNING_KEY }}
+        run: |
+          node scripts/build-catalog.mjs --out-dir dist-out
+          test -f dist-out/catalog.v1.json
+          test -f dist-out/catalog.v1.json.sig
+          test -f dist-out/advisories.v1.json
+          test -f dist-out/advisories.v1.json.sig
+
+      - name: Publish single-commit orphan dist branch
+        run: |
+          WORK_DIR="$(mktemp -d)"
+          cp -r dist-out/. "$WORK_DIR/"
+          cp KEYS.md "$WORK_DIR/KEYS.md"
+          cd "$WORK_DIR"
+          git init -b dist
+          git config user.name "vibex-plugins-bot"
+          git config user.email "bot@vibex.ai"
+          git add -A
+          git commit -m "chore(catalog): publish signed catalog snapshot"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin dist:dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

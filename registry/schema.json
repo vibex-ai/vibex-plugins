@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vibex-ai/vibex-plugins/blob/main/registry/schema.json",
+  "title": "Vibex Plugin Registry Entry Pointer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "slug", "repository", "trustTier"],
+  "properties": {
+    "schemaVersion": {
+      "const": "vibex-plugin-registry-entry.v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Globally unique plugin identifier (<publisher>.<slug>)."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 48,
+      "description": "Kebab-case slug matching the filename <slug>.json and id suffix."
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+      "description": "Public GitHub repository URL hosting vibex-plugin.json and release assets."
+    },
+    "trustTier": {
+      "type": "string",
+      "enum": ["official", "verified", "community"]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 500
+    }
+  }
+}
