@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.todo",
+  "slug": "todo",
+  "repository": "https://github.com/vibex-ai/vibex-plugin-todo",
+  "trustTier": "official",
+  "notes": "Official Vibex native GPUI Workspace TODO checklist panel plugin."
+}
