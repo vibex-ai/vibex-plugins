@@ -59,3 +59,11 @@ jobs:
           git push --force origin dist:dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Purge jsDelivr CDN cache for dist artifacts
+        run: |
+          for file in catalog.v1.json catalog.v1.json.sig advisories.v1.json advisories.v1.json.sig KEYS.md; do
+            echo "Purging jsDelivr cache for ${file}..."
+            curl -fsS --max-time 15 "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@dist/${file}" || echo "WARN: jsDelivr purge failed for ${file} (non-fatal)"
+            echo ""
+          done
