@@ -15,14 +15,14 @@
     "pt-BR": "Conector Notion",
     "ru": "Коннектор Notion"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
   "license": "MIT",
-  "description": "Official zero-dependency Notion connector with Keychain-backed host HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools (search/read/create/append), native GPUI explorer & floating reader, one-click Send to Agent, Command Palette actions, skills, prompts, and 10-language UI.",
+  "description": "Official zero-dependency Notion connector with Keychain-backed HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools, native GPUI explorer & floating reader, Send to Agent, and 10-language UI.",
   "descriptionLocales": {
-    "en": "Official zero-dependency Notion connector with Keychain-backed host HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools (search/read/create/append), native GPUI explorer & floating reader, one-click Send to Agent, Command Palette actions, skills, prompts, and 10-language UI.",
+    "en": "Official zero-dependency Notion connector with Keychain-backed HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools, native GPUI explorer & floating reader, Send to Agent, and 10-language UI.",
     "zh-CN": "官方零依赖 Notion 知识库连接器：内置系统密钥链宿主代签代理、双模认证（内部集成 Token + OAuth 2.0）、纯 JS Agent 工具（搜索/读取/创建/追加页面）、原生 GPUI 侧栏与独立浮窗阅读器、一键发送到当前 Agent 会话、命令面板与 10 语言界面。",
     "zh-TW": "官方零依賴 Notion 知識庫連接器：內建系統鑰匙圈宿主代簽代理、雙模驗證（內部整合 Token + OAuth 2.0）、純 JS Agent 工具（搜尋/讀取/建立/追加頁面）、原生 GPUI 側欄與獨立浮窗閱讀器、一鍵傳送到目前 Agent 會話、命令面板與 10 語言介面。",
     "ja": "公式ゼロ依存 Notion コネクタ：キーチェーン連動ホスト HTTP プロキシ、2 方式認証（内部トークン＋OAuth 2.0）、純 JS Agent ツール（検索/閲覧/作成/追記）、ネイティブ GPUI エクスプローラ＆フローティングリーダー、Agent へのワンクリック送信、10 言語 UI 搭載。",
@@ -179,6 +179,7 @@
     "mcpServers": [
       {
         "id": "notion-mcp",
+        "displayName": "Notion MCP",
         "transport": "http",
         "url": "https://mcp.notion.com/mcp",
         "headers": {
@@ -420,17 +421,9 @@
     }
   },
   "capabilities": {
-    "workspace": {
-      "read": true,
-      "write": false
-    },
-    "agent": {
-      "read": true,
-      "send": true
-    },
-    "theme": {
-      "read": true
-    },
+    "workspace": ["read"],
+    "agent": ["read", "send"],
+    "theme": ["read"],
     "storage": true,
     "notifications": true,
     "clipboard": true,

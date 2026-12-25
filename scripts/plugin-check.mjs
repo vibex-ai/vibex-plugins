@@ -249,8 +249,23 @@ export function validateManifest(manifest) {
       message: `publisher "${manifest.publisher}" must match id prefix "${idCheck.publisher}"`,
     });
   }
-  if (typeof manifest.name !== "string" || !manifest.name.trim()) {
-    errors.push({ code: "plugin_manifest_name_missing", path: "name", message: "name is required" });
+  if (typeof manifest.name !== "string" || !manifest.name.trim() || [...manifest.name].length > 80) {
+    errors.push({
+      code: "plugin_manifest_name_invalid",
+      path: "name",
+      message: "name must be non-empty and at most 80 characters",
+    });
+  }
+  if (
+    typeof manifest.description !== "string" ||
+    !manifest.description.trim() ||
+    [...manifest.description].length > 240
+  ) {
+    errors.push({
+      code: "plugin_manifest_description_invalid",
+      path: "description",
+      message: "description must be non-empty and at most 240 characters",
+    });
   }
   if (!isValidSemver(manifest.version)) {
     errors.push({
@@ -392,6 +407,13 @@ export function validateManifest(manifest) {
     }
   }
   for (const server of contributes.mcpServers || []) {
+    if (typeof server.displayName !== "string" || !server.displayName.trim()) {
+      errors.push({
+        code: "plugin_manifest_mcp_display_name_missing",
+        path: "contributes.mcpServers",
+        message: `MCP server "${server.id}" requires a non-empty displayName`,
+      });
+    }
     if (server.transport === "stdio") {
       if (typeof server.command !== "string" || !server.command.trim()) {
         errors.push({
@@ -512,6 +534,21 @@ export function validateManifest(manifest) {
         path: "contributes",
         message: `contributed path "${p}" must be a safe relative path`,
       });
+    }
+  }
+  const capabilities = manifest.capabilities || {};
+  for (const listField of ["workspace", "git", "agent", "theme"]) {
+    if (capabilities[listField] != null) {
+      if (
+        !Array.isArray(capabilities[listField]) ||
+        !capabilities[listField].every((s) => typeof s === "string" && s.trim().length > 0)
+      ) {
+        errors.push({
+          code: "plugin_manifest_capability_invalid",
+          path: `capabilities.${listField}`,
+          message: `capabilities.${listField} must be an array of scope strings (e.g. ["read"])`,
+        });
+      }
     }
   }
   return errors;
