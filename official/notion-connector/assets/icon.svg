@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2028"/>
+      <stop offset="100%" stop-color="#111319"/>
+    </linearGradient>
+    <linearGradient id="page" x1="30" y1="24" x2="96" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF9F6"/>
+      <stop offset="100%" stop-color="#EAE6DD"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="82" y1="78" x2="114" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)" stroke="#323646" stroke-width="3"/>
+  <!-- Architectural isometric document cube inspired by Notion -->
+  <path d="M29 31.5C29 28.4 31.4 25.8 34.5 25.5L78.5 22C80.6 21.8 82.7 22.6 84.2 24.1L93.5 33.4C94.9 34.8 95.7 36.8 95.7 38.8V93.5C95.7 96.8 93.1 99.6 89.8 99.8L38.2 103.5C34.7 103.8 31.7 101 31.7 97.5L29 31.5Z" fill="#2A2D39"/>
+  <rect x="33" y="30" width="58" height="68" rx="9" fill="url(#page)" stroke="#191B22" stroke-width="3"/>
+  <!-- Crisp serif-inspired architectural N glyph -->
+  <path d="M47 81V47H54.2L71.2 70.6V47H77.8V81H71L53.6 56.8V81H47Z" fill="#171921"/>
+  <path d="M44 47H56M69 47H80M44 81H56" stroke="#171921" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Vibex connector live badge -->
+  <circle cx="96" cy="94" r="19" fill="#111319"/>
+  <circle cx="96" cy="94" r="15.5" fill="url(#spark)"/>
+  <path d="M90.5 94.5L94.3 98.3L102 90.2" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

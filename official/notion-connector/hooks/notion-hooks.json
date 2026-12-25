@@ -1,0 +1,12 @@
+{
+  "hooks": [
+    {
+      "event": "workspace.changed",
+      "viewId": "notion-explorer"
+    },
+    {
+      "event": "session.changed",
+      "viewId": "notion-explorer"
+    }
+  ]
+}

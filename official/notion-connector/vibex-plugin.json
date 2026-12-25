@@ -1,0 +1,453 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.notion-connector",
+  "slug": "notion-connector",
+  "name": "Notion Connector",
+  "nameLocales": {
+    "en": "Notion Connector",
+    "zh-CN": "Notion 知识库连接器",
+    "zh-TW": "Notion 知識庫連接器",
+    "ja": "Notion コネクタ",
+    "ko": "Notion 커넥터",
+    "de": "Notion-Connector",
+    "fr": "Connecteur Notion",
+    "es": "Conector de Notion",
+    "pt-BR": "Conector Notion",
+    "ru": "Коннектор Notion"
+  },
+  "version": "0.1.0",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Official zero-dependency Notion connector with Keychain-backed host HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools (search/read/create/append), native GPUI explorer & floating reader, one-click Send to Agent, Command Palette actions, skills, prompts, and 10-language UI.",
+  "descriptionLocales": {
+    "en": "Official zero-dependency Notion connector with Keychain-backed host HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools (search/read/create/append), native GPUI explorer & floating reader, one-click Send to Agent, Command Palette actions, skills, prompts, and 10-language UI.",
+    "zh-CN": "官方零依赖 Notion 知识库连接器：内置系统密钥链宿主代签代理、双模认证（内部集成 Token + OAuth 2.0）、纯 JS Agent 工具（搜索/读取/创建/追加页面）、原生 GPUI 侧栏与独立浮窗阅读器、一键发送到当前 Agent 会话、命令面板与 10 语言界面。",
+    "zh-TW": "官方零依賴 Notion 知識庫連接器：內建系統鑰匙圈宿主代簽代理、雙模驗證（內部整合 Token + OAuth 2.0）、純 JS Agent 工具（搜尋/讀取/建立/追加頁面）、原生 GPUI 側欄與獨立浮窗閱讀器、一鍵傳送到目前 Agent 會話、命令面板與 10 語言介面。",
+    "ja": "公式ゼロ依存 Notion コネクタ：キーチェーン連動ホスト HTTP プロキシ、2 方式認証（内部トークン＋OAuth 2.0）、純 JS Agent ツール（検索/閲覧/作成/追記）、ネイティブ GPUI エクスプローラ＆フローティングリーダー、Agent へのワンクリック送信、10 言語 UI 搭載。",
+    "ko": "공식 무의존성 Notion 커넥터: OS 키체인 기반 호스트 HTTP 프록시, 이중 인증(내부 토큰 + OAuth 2.0), 순수 JS Agent 도구(검색/읽기/생성/추가), 네이티브 GPUI 탐색기 및 플로팅 리더, Agent 세션 원클릭 전송, 10개 언어 UI 지원.",
+    "de": "Offizieller Notion-Connector ohne Laufzeitabhängigkeiten: Keychain-gestützter Host-HTTP-Proxy, Dual-Auth (Internal Token + OAuth 2.0), reine JS-Agent-Tools (Suchen/Lesen/Erstellen/Anhängen), nativer GPUI-Explorer, schwebender Reader, Agent-Übernahme und 10-Sprachen-UI.",
+    "fr": "Connecteur Notion officiel sans dépendance externe : proxy HTTP hôte adossé au trousseau, double authentification (jeton interne + OAuth 2.0), outils Agent pur JS (rechercher/lire/créer/ajouter), explorateur GPUI natif, lecteur flottant, envoi vers l'Agent et UI 10 langues.",
+    "es": "Conector oficial de Notion sin dependencias externas: proxy HTTP firmado por el llavero del sistema, doble autenticación (Token interno + OAuth 2.0), herramientas Agent en JS puro (buscar/leer/crear/añadir), explorador GPUI nativo, lector flotante e interfaz en 10 idiomas.",
+    "pt-BR": "Conector oficial do Notion sem dependências externas: proxy HTTP do host com Keychain, autenticação dupla (Token Interno + OAuth 2.0), Agent Tools em JS puro (buscar/ler/criar/anexar), explorador GPUI nativo, leitor flutuante, envio para o Agent e interface em 10 idiomas.",
+    "ru": "Официальный коннектор Notion без внешних зависимостей: HTTP-прокси хоста с системным хранилищем ключей, двойная авторизация (внутренний токен + OAuth 2.0), JS-инструменты для агентов (поиск/чтение/создание/дополнение), нативный GPUI-обозреватель, плавающее окно чтения и 10 языков."
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md",
+    "zh-TW": "README.zh-TW.md",
+    "ja": "README.ja.md",
+    "ko": "README.ko.md",
+    "de": "README.de.md",
+    "fr": "README.fr.md",
+    "es": "README.es.md",
+    "pt-BR": "README.pt-BR.md",
+    "ru": "README.ru.md"
+  },
+  "screenshots": [
+    {
+      "path": "assets/preview-explorer.png",
+      "caption": "Notion Explorer & Markdown Reader — Search workspace pages, inspect blocks natively, and send context to your active Agent in one click",
+      "captionLocales": {
+        "en": "Notion Explorer & Markdown Reader — Search workspace pages, inspect blocks natively, and send context to your active Agent in one click",
+        "zh-CN": "Notion 侧栏浏览器与原生 Markdown 阅读器 — 快速检索页面、置顶收藏、一键将知识库正文注入当前 Agent 会话",
+        "zh-TW": "Notion 側欄瀏覽器與原生 Markdown 閱讀器 — 快速檢索頁面、置頂收藏、一鍵將知識庫正文注入目前 Agent 會話",
+        "ja": "Notion エクスプローラ＆Markdown リーダー — ページ検索・ピン留め・アクティブな Agent へのワンクリック送信",
+        "ko": "Notion 탐색기 및 Markdown 리더 — 페이지 검색, 즐겨찾기 고정, 현재 Agent 세션으로 원클릭 컨텍스트 전송",
+        "de": "Notion-Explorer & Markdown-Reader — Seiten durchsuchen, anheften und mit einem Klick an den aktiven Agent senden",
+        "fr": "Explorateur Notion & Lecteur Markdown — Recherchez vos pages, épinglez vos favoris et envoyez le contexte à l'Agent actif en un clic",
+        "es": "Explorador de Notion y Lector Markdown — Busca páginas, fija favoritas y envía el contexto al Agent activo en un clic",
+        "pt-BR": "Explorador Notion e Leitor Markdown — Pesquise páginas, fixe favoritas e envie o contexto ao Agent ativo em um clique",
+        "ru": "Обозреватель Notion и Markdown-ридер — поиск страниц, закрепление и отправка контекста в активную сессию агента в один клик"
+      }
+    },
+    {
+      "path": "assets/preview-tools.png",
+      "caption": "Zero-Dependency Agent Tools, Dual Auth & Floating Reader — Keychain-signed HTTP proxy with 4 pure-JS Notion tools ready for every Agent",
+      "captionLocales": {
+        "en": "Zero-Dependency Agent Tools, Dual Auth & Floating Reader — Keychain-signed HTTP proxy with 4 pure-JS Notion tools ready for every Agent",
+        "zh-CN": "零依赖 Agent 工具链、双模安全认证与独立浮窗 — 4 个纯 JS 工具开箱即用，密钥全程留在系统密钥链不进沙箱",
+        "zh-TW": "零依賴 Agent 工具鏈、雙模安全驗證與獨立浮窗 — 4 個純 JS 工具開箱即用，金鑰全程留在系統鑰匙圈不進沙盒",
+        "ja": "ゼロ依存 Agent ツール・2 方式認証＆フローティング窓 — キーチェーン代簽プロキシで 4 つの純 JS ツールを即利用可能",
+        "ko": "무의존성 Agent 도구·이중 인증 및 플로팅 리더 — OS 키체인 프록시와 4개의 순수 JS Notion 도구 즉시 사용 가능",
+        "de": "Agent-Tools ohne Abhängigkeiten, Dual-Auth & Schwebefenster — Keychain-Proxy mit 4 reinen JS-Tools für jeden Agent",
+        "fr": "Outils Agent sans dépendance, double auth & lecteur flottant — Proxy signé par le trousseau avec 4 outils Notion en pur JS",
+        "es": "Herramientas Agent sin dependencias, doble auth y lector flotante — Proxy con llavero y 4 herramientas Notion en JS puro",
+        "pt-BR": "Agent Tools sem dependências, dupla auth e leitor flutuante — Proxy assinado pelo Keychain com 4 ferramentas Notion em JS puro",
+        "ru": "Инструменты агента без зависимостей, двойная авторизация и плавающее окно — прокси с Keychain и 4 JS-инструмента Notion"
+      }
+    }
+  ],
+  "category": "mcp_bundle",
+  "tags": [
+    "notion",
+    "connector",
+    "knowledge-base",
+    "docs",
+    "agent-tools",
+    "oauth",
+    "mcp",
+    "native-ui",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/notion-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "views": [
+      {
+        "id": "notion-explorer",
+        "title": "Notion",
+        "slot": "right_rail",
+        "entry": "ui/rail.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      },
+      {
+        "id": "notion-reader-float",
+        "title": "Notion Reader",
+        "slot": "floating_window",
+        "entry": "ui/float.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": false
+      },
+      {
+        "id": "notion-status",
+        "title": "Notion Status",
+        "slot": "status_bar",
+        "entry": "ui/status.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": false
+      }
+    ],
+    "commands": [
+      {
+        "id": "notion.search",
+        "title": "Search Notion Pages",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "notion.create-page",
+        "title": "Create Notion Page",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "notion.send-active-to-agent",
+        "title": "Send Active Notion Page to Agent",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "notion.open-floating-reader",
+        "title": "Pop Out Notion Reader",
+        "icon": "assets/icon.svg"
+      }
+    ],
+    "menus": [
+      {
+        "location": "rightRail/header",
+        "command": "notion.create-page"
+      },
+      {
+        "location": "rightRail/header",
+        "command": "notion.open-floating-reader"
+      }
+    ],
+    "hooks": [
+      "hooks/notion-hooks.json"
+    ],
+    "skills": [
+      "skills/notion-kb.md"
+    ],
+    "prompts": [
+      "prompts/sync-spec-to-notion.md",
+      "prompts/summarize-notion-page.md"
+    ],
+    "oauth": {
+      "providerName": "Notion",
+      "authorizeUrl": "https://api.notion.com/v1/oauth/authorize",
+      "tokenUrl": "https://api.notion.com/v1/oauth/token",
+      "scopes": [],
+      "pkce": false,
+      "tokenAuthMethod": "basic",
+      "clientIdSetting": "oauthClientId",
+      "clientSecretSetting": "oauthClientSecret",
+      "extraAuthorizeParams": {
+        "owner": "user"
+      }
+    },
+    "mcpServers": [
+      {
+        "id": "notion-mcp",
+        "transport": "http",
+        "url": "https://mcp.notion.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${secret:notionToken}"
+        },
+        "exposeToAgentsByDefault": false
+      }
+    ],
+    "agentTools": [
+      {
+        "name": "search_pages",
+        "description": "Search pages and databases in the connected Notion workspace by keyword.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Search keyword (leave empty to list recently edited pages)."
+            },
+            "filter": {
+              "type": "string",
+              "enum": ["all", "page", "database"],
+              "description": "Optional Notion object type filter."
+            },
+            "pageSize": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "Maximum results to return (default 10)."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_page",
+        "description": "Fetch a Notion page's metadata and block contents rendered as clean Markdown.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["pageId"],
+          "properties": {
+            "pageId": {
+              "type": "string",
+              "description": "Notion page ID (UUID with or without hyphens)."
+            },
+            "maxBlocks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Maximum top-level child blocks to retrieve (default 60)."
+            }
+          }
+        }
+      },
+      {
+        "name": "create_page",
+        "description": "Create a new Notion page under a parent page with a title and Markdown body.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["title"],
+          "properties": {
+            "parentPageId": {
+              "type": "string",
+              "description": "Parent Notion page ID. Falls back to the plugin's defaultParentPageId setting."
+            },
+            "title": {
+              "type": "string",
+              "description": "Title of the new Notion page."
+            },
+            "markdown": {
+              "type": "string",
+              "description": "Optional Markdown body converted into native Notion blocks."
+            }
+          }
+        }
+      },
+      {
+        "name": "append_blocks",
+        "description": "Append structured Markdown sections, checklists, or code blocks to an existing Notion page.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["pageId", "markdown"],
+          "properties": {
+            "pageId": {
+              "type": "string",
+              "description": "Target Notion page ID."
+            },
+            "markdown": {
+              "type": "string",
+              "description": "Markdown content converted into Notion blocks and appended at the end of the page."
+            }
+          }
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "notionToken": {
+          "type": "string",
+          "format": "secret",
+          "title": "Internal Integration Token",
+          "titleLocales": {
+            "zh-CN": "Notion 内部集成令牌（Token）",
+            "zh-TW": "Notion 內部整合權杖（Token）",
+            "ja": "内部インテグレーショントークン",
+            "ko": "Notion 내부 통합 토큰",
+            "de": "Internes Integrations-Token",
+            "fr": "Jeton d'intégration interne",
+            "es": "Token de integración interna",
+            "pt-BR": "Token de integração interna",
+            "ru": "Токен внутренней интеграции"
+          },
+          "description": "Create a Notion Internal Integration at notion.so/profile/integrations and paste its token here. Stored exclusively in your OS Keychain.",
+          "descriptionLocales": {
+            "zh-CN": "在 notion.so/profile/integrations 创建内部集成后粘贴 Token（ntn_ / secret_）。密钥仅保存在系统密钥链中，绝不进入插件沙箱。",
+            "zh-TW": "在 notion.so/profile/integrations 建立內部整合後貼上 Token（ntn_ / secret_）。金鑰僅保存在系統鑰匙圈中，絕不進入外掛沙盒。",
+            "ja": "notion.so/profile/integrations で内部インテグレーションを作成してトークンを貼り付けてください。OS キーチェーンに安全に保管されます。",
+            "ko": "notion.so/profile/integrations에서 내부 통합을 생성한 뒤 토큰을 붙여넣으세요. OS 키체인에만 안전하게 저장됩니다.",
+            "de": "Erstelle eine interne Notion-Integration unter notion.so/profile/integrations und füge das Token hier ein. Wird nur im OS-Schlüsselbund gespeichert.",
+            "fr": "Créez une intégration interne sur notion.so/profile/integrations et collez le jeton ici. Stocké uniquement dans le trousseau du système.",
+            "es": "Crea una integración interna en notion.so/profile/integrations y pega el token aquí. Se guarda únicamente en el llavero del sistema.",
+            "pt-BR": "Crie uma integração interna em notion.so/profile/integrations e cole o token aqui. Armazenado apenas no Keychain do sistema.",
+            "ru": "Создайте внутреннюю интеграцию на notion.so/profile/integrations и вставьте токен сюда. Хранится исключительно в системном хранилище ключей."
+          }
+        },
+        "defaultParentPageId": {
+          "type": "string",
+          "title": "Default Parent Page ID",
+          "titleLocales": {
+            "zh-CN": "默认父页面 ID（创建页面时使用）",
+            "zh-TW": "預設父頁面 ID（建立頁面時使用）",
+            "ja": "デフォルト親ページ ID",
+            "ko": "기본 상위 페이지 ID",
+            "de": "Standard-Elternseiten-ID",
+            "fr": "ID de page parente par défaut",
+            "es": "ID de página padre predeterminada",
+            "pt-BR": "ID da página pai padrão",
+            "ru": "ID родительской страницы по умолчанию"
+          },
+          "description": "Optional Notion page ID used as the default destination for Quick Create and Agent create_page calls.",
+          "descriptionLocales": {
+            "zh-CN": "可选：快速创建页面或 Agent 调用 create_page 未指定父页面时使用的默认 Notion 页面 ID。",
+            "zh-TW": "選填：快速建立頁面或 Agent 呼叫 create_page 未指定父頁面時使用的預設 Notion 頁面 ID。",
+            "ja": "任意：クイック作成や Agent の create_page 呼び出し時の既定の親ページ ID。",
+            "ko": "선택 사항: 빠른 생성 또는 Agent의 create_page 호출 시 기본으로 사용할 상위 Notion 페이지 ID입니다.",
+            "de": "Optional: Standard-Zielseiten-ID für Schnellerstellung und Agent-create_page-Aufrufe.",
+            "fr": "Optionnel : ID de page Notion utilisée par défaut lors de la création rapide ou des appels Agent create_page.",
+            "es": "Opcional: ID de página Notion usada por defecto en creación rápida y llamadas Agent create_page.",
+            "pt-BR": "Opcional: ID da página Notion usada por padrão na criação rápida e nas chamadas Agent create_page.",
+            "ru": "Необязательно: ID страницы Notion по умолчанию для быстрого создания и вызовов агента create_page."
+          },
+          "default": ""
+        },
+        "oauthClientId": {
+          "type": "string",
+          "title": "OAuth Client ID (Optional)",
+          "titleLocales": {
+            "zh-CN": "OAuth Client ID（可选，用于公开集成授权）",
+            "zh-TW": "OAuth Client ID（選填，用於公開整合授權）",
+            "ja": "OAuth クライアント ID（任意）",
+            "ko": "OAuth 클라이언트 ID(선택)",
+            "de": "OAuth-Client-ID (Optional)",
+            "fr": "Client ID OAuth (Optionnel)",
+            "es": "Client ID OAuth (Opcional)",
+            "pt-BR": "OAuth Client ID (Opcional)",
+            "ru": "OAuth Client ID (необязательно)"
+          },
+          "description": "Only required if you prefer Notion Public OAuth instead of an Internal Integration Token.",
+          "descriptionLocales": {
+            "zh-CN": "仅当你使用 Notion 公开集成的浏览器 OAuth 授权时填写；使用上方内部集成 Token 时无需填写。",
+            "zh-TW": "僅當你使用 Notion 公開整合的瀏覽器 OAuth 授權時填寫；使用上方內部整合 Token 時無需填寫。",
+            "ja": "内部トークンの代わりに Notion OAuth を使う場合のみ入力してください。",
+            "ko": "내부 통합 토큰 대신 Notion OAuth 연결을 사용할 때만 입력하세요.",
+            "de": "Nur erforderlich, wenn du Notion OAuth statt eines internen Integrationstokens verwendest.",
+            "fr": "Requis uniquement si vous utilisez Notion OAuth plutôt qu'un jeton d'intégration interne.",
+            "es": "Solo necesario si prefieres conectar por Notion OAuth en lugar de un token interno.",
+            "pt-BR": "Necessário apenas se preferir usar Notion OAuth em vez de um Token Interno.",
+            "ru": "Требуется только при использовании Notion OAuth вместо внутреннего токена."
+          },
+          "default": ""
+        },
+        "oauthClientSecret": {
+          "type": "string",
+          "format": "secret",
+          "title": "OAuth Client Secret (Optional)",
+          "titleLocales": {
+            "zh-CN": "OAuth Client Secret（可选，存于密钥链）",
+            "zh-TW": "OAuth Client Secret（選填，存於鑰匙圈）",
+            "ja": "OAuth クライアントシークレット（任意）",
+            "ko": "OAuth 클라이언트 시크릿(선택)",
+            "de": "OAuth-Client-Secret (Optional)",
+            "fr": "Client Secret OAuth (Optionnel)",
+            "es": "Client Secret OAuth (Opcional)",
+            "pt-BR": "OAuth Client Secret (Opcional)",
+            "ru": "OAuth Client Secret (необязательно)"
+          },
+          "description": "Notion OAuth Client Secret stored in your OS Keychain for HTTP Basic token exchange.",
+          "descriptionLocales": {
+            "zh-CN": "Notion OAuth 公开集成密钥，安全保存在系统密钥链中，仅由宿主换取令牌时使用。",
+            "zh-TW": "Notion OAuth 公開整合密鑰，安全保存在系統鑰匙圈中，僅由宿主換取權杖時使用。",
+            "ja": "トークン交換時にホスト側のみで使用される OAuth クライアントシークレットです。",
+            "ko": "호스트의 토큰 교환 시에만 사용되는 OAuth 클라이언트 시크릿입니다(OS 키체인 보관).",
+            "de": "Notion-OAuth-Client-Secret im OS-Schlüsselbund für den Host-seitigen Token-Austausch.",
+            "fr": "Secret client OAuth Notion stocké dans le trousseau système pour l'échange de jetons côté hôte.",
+            "es": "Secreto de cliente OAuth de Notion almacenado en el llavero del sistema para el intercambio en el host.",
+            "pt-BR": "Segredo de cliente OAuth Notion armazenado no Keychain para troca de tokens no host.",
+            "ru": "Секрет клиента Notion OAuth в системном хранилище ключей для обмена токенов на хосте."
+          }
+        },
+        "showStatusBadge": {
+          "type": "boolean",
+          "title": "Show Status Bar Indicator",
+          "titleLocales": {
+            "zh-CN": "在状态栏显示 Notion 连接状态",
+            "zh-TW": "在狀態列顯示 Notion 連線狀態",
+            "ja": "ステータスバーに Notion 状態を表示",
+            "ko": "상태 표시줄에 Notion 상태 표시",
+            "de": "Statusleisten-Indikator anzeigen",
+            "fr": "Afficher l'indicateur dans la barre d'état",
+            "es": "Mostrar indicador en la barra de estado",
+            "pt-BR": "Exibir indicador na barra de status",
+            "ru": "Показывать индикатор в строке состояния"
+          },
+          "description": "Display connection status and pinned page count in the Vibex workbench footer.",
+          "descriptionLocales": {
+            "zh-CN": "在 Vibex 底部状态栏显示 Notion 连接状态与收藏页数，点击可直达侧栏面板。",
+            "zh-TW": "在 Vibex 底部狀態列顯示 Notion 連線狀態與收藏頁數，點擊可直達側欄面板。",
+            "ja": "フッターに Notion 接続状態とピン留め件数を表示します。",
+            "ko": "하단 상태 표시줄에 Notion 연결 상태와 고정 페이지 수를 표시합니다.",
+            "de": "Zeigt Verbindungsstatus und angeheftete Seiten in der Fußzeile an.",
+            "fr": "Affiche l'état de connexion Notion et le nombre de pages épinglées dans le pied de page.",
+            "es": "Muestra el estado de conexión de Notion y las páginas fijadas en la barra inferior.",
+            "pt-BR": "Exibe o status da conexão Notion e páginas fixadas no rodapé.",
+            "ru": "Показывает статус подключения Notion и число закреплённых страниц в нижней панели."
+          },
+          "default": true
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "workspace": {
+      "read": true,
+      "write": false
+    },
+    "agent": {
+      "read": true,
+      "send": true
+    },
+    "theme": {
+      "read": true
+    },
+    "storage": true,
+    "notifications": true,
+    "clipboard": true,
+    "windows": {
+      "maxCount": 1
+    },
+    "openUrl": {
+      "schemes": ["https"]
+    },
+    "network": {
+      "http": [
+        {
+          "host": "api.notion.com",
+          "methods": ["GET", "POST", "PATCH"],
+          "pathPrefixes": ["/v1/"]
+        }
+      ]
+    }
+  }
+}

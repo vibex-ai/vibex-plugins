@@ -415,6 +415,77 @@ export function validateManifest(manifest) {
         message: `MCP server "${server.id}" uses unsupported transport "${server.transport}"`,
       });
     }
+    for (const field of ["env", "headers"]) {
+      if (server[field] != null) {
+        if (typeof server[field] !== "object" || Array.isArray(server[field])) {
+          errors.push({
+            code: "plugin_manifest_mcp_map_invalid",
+            path: `contributes.mcpServers.${field}`,
+            message: `MCP server "${server.id}" ${field} must be a string map`,
+          });
+        } else {
+          for (const [k, v] of Object.entries(server[field])) {
+            if (!k.trim() || typeof v !== "string") {
+              errors.push({
+                code: "plugin_manifest_mcp_map_invalid",
+                path: `contributes.mcpServers.${field}.${k}`,
+                message: `MCP server "${server.id}" ${field} entries must be non-empty string key/value pairs`,
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+  if (contributes.oauth != null) {
+    const oauth = contributes.oauth;
+    if (typeof oauth !== "object" || Array.isArray(oauth)) {
+      errors.push({
+        code: "plugin_manifest_oauth_invalid",
+        path: "contributes.oauth",
+        message: "contributes.oauth must be an object",
+      });
+    } else {
+      if (typeof oauth.providerName !== "string" || !oauth.providerName.trim()) {
+        errors.push({
+          code: "plugin_manifest_oauth_invalid",
+          path: "contributes.oauth.providerName",
+          message: "contributes.oauth.providerName must be non-empty",
+        });
+      }
+      if (!isValidPublicHttpsUrl(oauth.authorizeUrl) || !isValidPublicHttpsUrl(oauth.tokenUrl)) {
+        errors.push({
+          code: "plugin_url_rejected",
+          path: "contributes.oauth",
+          message: "contributes.oauth authorizeUrl and tokenUrl must be public https:// URLs",
+        });
+      }
+      if (oauth.tokenAuthMethod != null && !["body", "basic"].includes(oauth.tokenAuthMethod)) {
+        errors.push({
+          code: "plugin_manifest_oauth_invalid",
+          path: "contributes.oauth.tokenAuthMethod",
+          message: `unsupported tokenAuthMethod "${oauth.tokenAuthMethod}" (expected "body" or "basic")`,
+        });
+      }
+    }
+  }
+  for (const cmd of contributes.commands || []) {
+    if (!cmd || typeof cmd.id !== "string" || !cmd.id.trim() || typeof cmd.title !== "string" || !cmd.title.trim()) {
+      errors.push({
+        code: "plugin_manifest_command_invalid",
+        path: "contributes.commands",
+        message: "each command must declare non-empty id and title",
+      });
+    }
+  }
+  for (const menu of contributes.menus || []) {
+    if (!menu || typeof menu.location !== "string" || !menu.location.trim() || typeof menu.command !== "string" || !menu.command.trim()) {
+      errors.push({
+        code: "plugin_manifest_menu_invalid",
+        path: "contributes.menus",
+        message: "each menu item must declare non-empty location and command",
+      });
+    }
   }
   for (const tool of contributes.agentTools || []) {
     if (

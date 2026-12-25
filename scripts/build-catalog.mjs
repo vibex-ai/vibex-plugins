@@ -242,6 +242,7 @@ export function buildCatalogEntryFromReleases({
     validVersions.push({
       version: ver,
       minVibexVersion: manifest.minVibexVersion,
+      ...(manifest.nshRuntimeVersion ? { nshRuntimeVersion: manifest.nshRuntimeVersion } : {}),
       downloadUrl: asset.browser_download_url,
       sha256,
       sizeBytes,

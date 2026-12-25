@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.notion-connector",
+  "slug": "notion-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/notion-connector",
+  "trustTier": "official",
+  "notes": "Official Vibex Notion Connector featuring host-signed Keychain HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools (search/get/create/append), native GPUI explorer & floating reader, command palette actions, skills, prompts, and 10-language UI."
+}
