@@ -1,0 +1,193 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.aurora-night-theme",
+  "slug": "aurora-night-theme",
+  "name": "Aurora Night",
+  "nameLocales": {
+    "en": "Aurora Night",
+    "zh-CN": "极光暗夜主题",
+    "zh-TW": "極光暗夜主題",
+    "ja": "オーロラナイト テーマ",
+    "ko": "오로라 나이트 테마",
+    "de": "Aurora-Nacht-Theme",
+    "fr": "Thème Nuit Boréale",
+    "es": "Tema Noche Aurora",
+    "pt-BR": "Tema Noite Aurora",
+    "ru": "Тема Северное сияние"
+  },
+  "version": "0.1.0",
+  "minVibexVersion": "0.2.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Nordic Aurora Theme Pack v2 crafted for everyday coding: Arctic Borealis Dark & Nordic Dawn Light wallpapers, drifting aurora atmosphere, emerald-cyan-violet composer glow, minimalist polar ornaments, and all 5 custom icon overrides.",
+  "descriptionLocales": {
+    "en": "Nordic Aurora Theme Pack v2 crafted for everyday coding: Arctic Borealis Dark & Nordic Dawn Light wallpapers, drifting aurora atmosphere, emerald-cyan-violet composer glow, minimalist polar ornaments, and all 5 custom icon overrides.",
+    "zh-CN": "专为日常编码打磨的北欧极光深度主题包 v2：包含极光暗夜 / 极光晨曦深浅双壁纸、流动极光氛围层、翡翠青紫渐变输入框流光、克制精致的极星挂件，以及全部 5 个自定义图标槽位覆写。",
+    "zh-TW": "專為日常開發打磨的北歐極光深度主題包 v2：包含極光暗夜／極光晨曦深淺雙桌布、流動極光氛圍層、翡翠青紫漸層輸入框流光、克制精緻的極星掛件，以及全部 5 個自訂圖示槽位覆寫。",
+    "ja": "毎日のコーディング向けに仕上げた北欧オーロラテーマパック v2：オーロラナイト／北欧ドーンのダーク＆ライト壁紙、揺らめくオーロラ演出、エメラルド〜バイオレットの入力欄グロー、極星オーナメント、全5種のアイコン差し替えを収録。",
+    "ko": "매일의 코딩을 위해 다듬은 북유럽 오로라 테마 팩 v2: 오로라 나이트 / 노르딕 던 다크·라이트 배경화면, 흐르는 오로라 분위기 효과, 에메랄드-시안-바이올렛 입력창 글로우, 미니멀 극성 장식 및 5개 커스텀 아이콘 교체 포함.",
+    "de": "Nordisches Aurora-Theme-Paket v2 für den Programmieralltag: Arktis-Nacht- & Morgendämmerungs-Hintergründe, sanfte Polarlicht-Atmosphäre, smaragd-violettes Eingabe-Leuchten, dezente Polar-Ornamente und alle 5 benutzerdefinierten Icon-Overrides.",
+    "fr": "Pack de thème Aurore Boréale v2 conçu pour coder au quotidien : fonds clair/sombre nordiques, voiles d'aurore animés, lueur émeraude-cyan-violette sur la saisie, ornements polaires discrets et 5 icônes personnalisées.",
+    "es": "Paquete temático Aurora Nórdica v2 diseñado para programar a diario: fondos claro/oscuro árticos, atmósfera de aurora en movimiento, brillo esmeralda-cian-violeta en el editor, detalles polares minimalistas y 5 iconos personalizados.",
+    "pt-BR": "Pacote de tema Aurora Nórdica v2 feito para programar todos os dias: papéis de parede claro e escuro, atmosfera de aurora boreal, brilho esmeralda-ciano-violeta no editor, detalhes polares minimalistas e todos os 5 ícones personalizados.",
+    "ru": "Скандинавская тема «Северное сияние» v2 для повседневной работы: светлые и тёмные арктические обои, анимация полярного сияния, изумрудно-фиолетовое свечение поля ввода, сдержанные полярные акценты и все 5 замен иконок."
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md",
+    "zh-TW": "README.zh-TW.md",
+    "ja": "README.ja.md",
+    "ko": "README.ko.md",
+    "de": "README.de.md",
+    "fr": "README.fr.md",
+    "es": "README.es.md",
+    "pt-BR": "README.pt-BR.md",
+    "ru": "README.ru.md"
+  },
+  "screenshots": [
+    {
+      "path": "assets/preview-dark.png",
+      "caption": "Aurora Borealis Night — Deep obsidian palette, emerald-violet aurora ribbons, and glowing composer halo",
+      "captionLocales": {
+        "en": "Aurora Borealis Night — Deep obsidian palette, emerald-violet aurora ribbons, and glowing composer halo",
+        "zh-CN": "极光暗夜深色模式 — 深邃黑曜石界面、流动极光背景、翡翠青紫输入框流光与极星挂件",
+        "zh-TW": "極光暗夜深色模式 — 深邃黑曜石介面、流動極光背景、翡翠青紫輸入框流光與極星掛件",
+        "ja": "Aurora Borealis Night — 深海オブシディアン配色・オーロラ壁紙・入力欄グローと極星アクセント",
+        "ko": "Aurora Borealis Night — 깊은 옵시디언 팔레트, 오로라 리본 배경화면 및 입력창 글로우",
+        "de": "Aurora Borealis Night — Tiefe Obsidian-Palette, Polarlicht-Hintergrund und leuchtendes Eingabefeld",
+        "fr": "Aurora Borealis Night — Palette obsidienne, voiles boréaux et halo lumineux de saisie",
+        "es": "Aurora Borealis Night — Paleta obsidiana, auroras boreales y halo luminoso en el editor",
+        "pt-BR": "Aurora Borealis Night — Paleta obsidiana, auroras boreais e brilho suave no editor",
+        "ru": "Aurora Borealis Night — Глубокая обсидиановая палитра, полярное сияние и свечение поля ввода"
+      }
+    },
+    {
+      "path": "assets/preview-light.png",
+      "caption": "Aurora Nordic Dawn — Crisp Scandinavian frost alabaster palette with glacial teal syntax accents",
+      "captionLocales": {
+        "en": "Aurora Nordic Dawn — Crisp Scandinavian frost alabaster palette with glacial teal syntax accents",
+        "zh-CN": "极光晨曦浅色模式 — 通透北欧雪雾浅色壁纸、冰川青高对比度语法高亮与精致极光点缀",
+        "zh-TW": "極光晨曦淺色模式 — 通透北歐雪霧淺色桌布、冰川青高對比度語法高亮與精緻極光點綴",
+        "ja": "Aurora Nordic Dawn — 澄んだ北欧フロスト配色と氷河ティールの高コントラスト構文ハイライト",
+        "ko": "Aurora Nordic Dawn — 쾌적한 북유럽 새벽 라이트 팔레트와 빙하 틸 구문 강조",
+        "de": "Aurora Nordic Dawn — Klare skandinavische Frost-Palette mit Gletscher-Türkis-Akzenten",
+        "fr": "Aurora Nordic Dawn — Palette claire givrée scandinave aux accents sarcelle glaciaire",
+        "es": "Aurora Nordic Dawn — Paleta clara nórdica escarchada con acentos verde azulado glacial",
+        "pt-BR": "Aurora Nordic Dawn — Paleta clara nórdica com acentos verde-azulado glacial",
+        "ru": "Aurora Nordic Dawn — Светлая скандинавская палитра рассвета с бирюзовой подсветкой кода"
+      }
+    }
+  ],
+  "category": "theme",
+  "tags": [
+    "theme",
+    "aurora",
+    "nordic",
+    "dark",
+    "light",
+    "wallpaper",
+    "effects",
+    "icons",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/aurora-night-theme",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "themes": [
+      {
+        "path": "themes/aurora-night.json",
+        "wallpaper": {
+          "dark": "assets/wallpaper-dark.jpg",
+          "light": "assets/wallpaper-light.jpg",
+          "fit": "cover",
+          "dimPercent": 38,
+          "blurPercent": 0
+        },
+        "iconOverrides": {
+          "composer_send": "assets/icons/send-aurora.svg",
+          "composer_sparkle": "assets/icons/sparkle-aurora.svg",
+          "brand_mark": "assets/icons/brand-aurora.svg",
+          "sidebar_new_session": "assets/icons/new-session-star.svg",
+          "sidebar_plugins": "assets/icons/plugins-crystal.svg"
+        },
+        "decorations": [
+          {
+            "slot": "composer_top_edge",
+            "asset": "assets/aurora-ribbon.png",
+            "width": 460,
+            "height": 14,
+            "offsetX": 28,
+            "offsetY": -6,
+            "opacity": 0.82
+          },
+          {
+            "slot": "composer_top_left",
+            "asset": "assets/polar-star.png",
+            "width": 28,
+            "height": 28,
+            "offsetX": -8,
+            "offsetY": -13,
+            "opacity": 0.92
+          },
+          {
+            "slot": "composer_top_right",
+            "asset": "assets/frost-prism.png",
+            "width": 24,
+            "height": 24,
+            "offsetX": -6,
+            "offsetY": -11,
+            "opacity": 0.86
+          },
+          {
+            "slot": "sidebar_footer",
+            "asset": "assets/nordic-compass.png",
+            "width": 36,
+            "height": 36,
+            "offsetX": 10,
+            "offsetY": 10,
+            "opacity": 0.62
+          },
+          {
+            "slot": "window_top_right",
+            "asset": "assets/constellation-corner.png",
+            "mode": "dark",
+            "width": 96,
+            "height": 52,
+            "offsetX": 14,
+            "offsetY": 6,
+            "opacity": 0.48
+          }
+        ],
+        "effects": {
+          "composerBorder": {
+            "kind": "glow",
+            "colors": [
+              "#2dd4bf",
+              "#38bdf8",
+              "#a78bfa"
+            ],
+            "intensity": 0.72,
+            "animated": true
+          },
+          "ambient": {
+            "kind": "aurora",
+            "colors": [
+              "#2dd4bf",
+              "#38bdf8",
+              "#a78bfa"
+            ],
+            "density": 0.55,
+            "speed": 0.65,
+            "opacity": 0.48
+          }
+        }
+      }
+    ]
+  },
+  "capabilities": {
+    "theme": [
+      "provide"
+    ]
+  }
+}

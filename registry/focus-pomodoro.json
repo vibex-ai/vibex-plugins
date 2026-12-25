@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.focus-pomodoro",
+  "slug": "focus-pomodoro",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/focus-pomodoro",
+  "trustTier": "official",
+  "notes": "Official Vibex Focus Pomodoro timer & floating Markdown scratchpad studio with Canvas radial dial, independent pop-out windows, and 7-day analytics."
+}

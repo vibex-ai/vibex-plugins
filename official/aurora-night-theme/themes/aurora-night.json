@@ -1,0 +1,265 @@
+{
+  "schemaVersion": "vibex-theme-file.v1",
+  "name": "Aurora Night",
+  "author": "vibex-ai",
+  "themes": [
+    {
+      "id": "aurora-borealis-dark",
+      "name": "Aurora Borealis Night",
+      "mode": "dark",
+      "semanticColors": {
+        "background": "#070c14",
+        "foreground": "#e8f3fb",
+        "composer-queue": "#0b1320",
+        "composer-surface": "#0e1726",
+        "card": "#0e1726",
+        "card-foreground": "#e8f3fb",
+        "popover": "#121e31",
+        "popover-foreground": "#eef7fd",
+        "primary": "#2dd4bf",
+        "primary-foreground": "#041614",
+        "secondary": "#162438",
+        "secondary-foreground": "#dbeaf6",
+        "muted": "#101b2b",
+        "muted-foreground": "#88a2bc",
+        "accent": "#182a42",
+        "accent-foreground": "#7ef3e3",
+        "destructive": "#f4637a",
+        "warning": "#f5c976",
+        "warning-foreground": "#1b1404",
+        "border": "#9fe7ff / 13%",
+        "input": "#9fe7ff / 18%",
+        "ring": "#38e8d2",
+        "chart-1": "#2dd4bf",
+        "chart-2": "#38bdf8",
+        "chart-3": "#a78bfa",
+        "chart-4": "#f48fb1",
+        "chart-5": "#f5c976",
+        "sidebar": "#050a11",
+        "sidebar-foreground": "#dcebf7",
+        "sidebar-primary": "#2dd4bf",
+        "sidebar-primary-foreground": "#041614",
+        "sidebar-accent": "#132136",
+        "sidebar-accent-foreground": "#8cf5e7",
+        "sidebar-border": "#9fe7ff / 11%",
+        "sidebar-ring": "#38e8d2",
+        "right-rail-surface": "#060b13",
+        "right-rail-status-added": "#34e0b8",
+        "right-rail-status-modified": "#5cc8ff",
+        "right-rail-status-untracked": "#f48fb1"
+      },
+      "syntaxHighlight": {
+        "editor.foreground": "#e6f1fa",
+        "editor.background": "#070c14",
+        "editor.active_line.background": "#101c2d",
+        "editor.line_number": "#56708a",
+        "editor.active_line_number": "#38e8d2",
+        "editor.invisible": "#56708a55",
+        "conflict": "#f4637a",
+        "created": "#34e0b8",
+        "hidden": "#56708a",
+        "hint": "#5cc8ff",
+        "modified": "#f5c976",
+        "predictive": "#56708a",
+        "warning": "#f5c976",
+        "syntax": {
+          "attribute": {
+            "color": "#a78bfa"
+          },
+          "boolean": {
+            "color": "#f48fb1"
+          },
+          "comment": {
+            "color": "#647f9a",
+            "font_style": "italic"
+          },
+          "comment.doc": {
+            "color": "#7492b0",
+            "font_style": "italic"
+          },
+          "constant": {
+            "color": "#f5c976"
+          },
+          "constructor": {
+            "color": "#34e0b8"
+          },
+          "embedded": {
+            "color": "#e6f1fa"
+          },
+          "emphasis": {
+            "font_style": "italic"
+          },
+          "emphasis.strong": {
+            "font_weight": 700
+          },
+          "function": {
+            "color": "#5cc8ff"
+          },
+          "keyword": {
+            "color": "#b78bfa"
+          },
+          "link_text": {
+            "color": "#5cc8ff",
+            "font_style": "normal"
+          },
+          "number": {
+            "color": "#f7b267"
+          },
+          "operator": {
+            "color": "#94d9e8"
+          },
+          "property": {
+            "color": "#7ee8dc"
+          },
+          "punctuation": {
+            "color": "#8ea9c4"
+          },
+          "string": {
+            "color": "#4ce4be"
+          },
+          "string.escape": {
+            "color": "#f5c976"
+          },
+          "tag": {
+            "color": "#f48fb1"
+          },
+          "type": {
+            "color": "#7dd3fc"
+          },
+          "variable": {
+            "color": "#e6f1fa"
+          }
+        }
+      }
+    },
+    {
+      "id": "aurora-nordic-light",
+      "name": "Aurora Nordic Dawn",
+      "mode": "light",
+      "semanticColors": {
+        "background": "#f5f9fc",
+        "foreground": "#0f2030",
+        "composer-queue": "#eaf2f8",
+        "composer-surface": "#ffffff",
+        "card": "#ffffff",
+        "card-foreground": "#0f2030",
+        "popover": "#ffffff",
+        "popover-foreground": "#0f2030",
+        "primary": "#0d9488",
+        "primary-foreground": "#ffffff",
+        "secondary": "#e4f0f7",
+        "secondary-foreground": "#113245",
+        "muted": "#edf4f9",
+        "muted-foreground": "#4d6780",
+        "accent": "#dff3f1",
+        "accent-foreground": "#0a5c55",
+        "destructive": "#d63858",
+        "warning": "#d99216",
+        "warning-foreground": "#1f1402",
+        "border": "#0f2030 / 11%",
+        "input": "#0f2030 / 16%",
+        "ring": "#0d9488",
+        "chart-1": "#0d9488",
+        "chart-2": "#0284c7",
+        "chart-3": "#7c3aed",
+        "chart-4": "#db2777",
+        "chart-5": "#d97706",
+        "sidebar": "#ebf2f8",
+        "sidebar-foreground": "#132638",
+        "sidebar-primary": "#0d9488",
+        "sidebar-primary-foreground": "#ffffff",
+        "sidebar-accent": "#dceaf3",
+        "sidebar-accent-foreground": "#0a5c55",
+        "sidebar-border": "#0f2030 / 11%",
+        "sidebar-ring": "#0d9488",
+        "right-rail-surface": "#eef5fa",
+        "right-rail-status-added": "#0b876a",
+        "right-rail-status-modified": "#0369a1",
+        "right-rail-status-untracked": "#be2854"
+      },
+      "syntaxHighlight": {
+        "editor.foreground": "#0f2030",
+        "editor.background": "#f5f9fc",
+        "editor.active_line.background": "#e9f2f8",
+        "editor.line_number": "#738ea6",
+        "editor.active_line_number": "#0d9488",
+        "editor.invisible": "#738ea655",
+        "conflict": "#d63858",
+        "created": "#0b876a",
+        "hidden": "#738ea6",
+        "hint": "#0284c7",
+        "modified": "#b46d09",
+        "predictive": "#738ea6",
+        "warning": "#b46d09",
+        "syntax": {
+          "attribute": {
+            "color": "#6d28d9"
+          },
+          "boolean": {
+            "color": "#be2854"
+          },
+          "comment": {
+            "color": "#668099",
+            "font_style": "italic"
+          },
+          "comment.doc": {
+            "color": "#55718a",
+            "font_style": "italic"
+          },
+          "constant": {
+            "color": "#a85a08"
+          },
+          "constructor": {
+            "color": "#0b7a68"
+          },
+          "embedded": {
+            "color": "#0f2030"
+          },
+          "emphasis": {
+            "font_style": "italic"
+          },
+          "emphasis.strong": {
+            "font_weight": 700
+          },
+          "function": {
+            "color": "#0369a1"
+          },
+          "keyword": {
+            "color": "#6d28d9"
+          },
+          "link_text": {
+            "color": "#0284c7",
+            "font_style": "normal"
+          },
+          "number": {
+            "color": "#b45309"
+          },
+          "operator": {
+            "color": "#1e4b63"
+          },
+          "property": {
+            "color": "#0e7490"
+          },
+          "punctuation": {
+            "color": "#4d6780"
+          },
+          "string": {
+            "color": "#0b7a5e"
+          },
+          "string.escape": {
+            "color": "#a85a08"
+          },
+          "tag": {
+            "color": "#be2854"
+          },
+          "type": {
+            "color": "#0369a1"
+          },
+          "variable": {
+            "color": "#0f2030"
+          }
+        }
+      }
+    }
+  ]
+}

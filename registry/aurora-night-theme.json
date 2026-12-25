@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.aurora-night-theme",
+  "slug": "aurora-night-theme",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/aurora-night-theme",
+  "trustTier": "official",
+  "notes": "Official Vibex Aurora Borealis Night & Aurora Nordic Dawn Theme Pack v2 with aurora ambient ribbons, glow border, wallpapers, decorations, and full icon overrides."
+}

@@ -1,0 +1,379 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.focus-pomodoro",
+  "slug": "focus-pomodoro",
+  "name": "Focus Pomodoro & Scratchpad",
+  "nameLocales": {
+    "en": "Focus Pomodoro & Scratchpad",
+    "zh-CN": "番茄专注钟与浮窗便签",
+    "zh-TW": "番茄專注鐘與浮窗便籤",
+    "ja": "ポモドーロ集中＆フローティングメモ",
+    "ko": "포모도로 집중 타이머 & 플로팅 메모",
+    "de": "Fokus-Pomodoro & Schwebenotizen",
+    "fr": "Minuteur Pomodoro & Bloc-notes flottant",
+    "es": "Pomodoro Focus y Notas Flotantes",
+    "pt-BR": "Pomodoro Focus e Notas Flutuantes",
+    "ru": "Помодоро-таймер и заметки в окне"
+  },
+  "version": "0.1.0",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Native GPUI Pomodoro timer & floating Markdown scratchpad studio with Canvas radial dial, independent pop-out floating windows, live status-bar countdown, color-coded sticky notes, 7-day focus analytics, and live 10-language UI.",
+  "descriptionLocales": {
+    "en": "Native GPUI Pomodoro timer & floating Markdown scratchpad studio with Canvas radial dial, independent pop-out floating windows, live status-bar countdown, color-coded sticky notes, 7-day focus analytics, and live 10-language UI.",
+    "zh-CN": "原生 GPUI 番茄专注钟与浮窗便签工作台：配备 Canvas 环形进度表盘、可一键弹出的独立专注浮窗与便签浮窗、状态栏实时倒计时角标、彩色便签与 Markdown 实时预览、7 日专注统计图表与 10 语种即时切换。",
+    "zh-TW": "原生 GPUI 番茄專注鐘與浮窗便籤工作台：配備 Canvas 環形進度錶盤、可一鍵彈出的獨立專注浮窗與便籤浮窗、狀態列即時倒數角標、彩色便籤與 Markdown 即時預覽、7 日專注統計圖表與 10 語種即時切換。",
+    "ja": "ネイティブ GPUI ポモドーロタイマー＆フローティング Markdown メモ：Canvas 円形ダイヤル、独立フローティング窓のポップアウト、ステータスバーのカウントダウン、色分け付箋、7 日間集中グラフ、10 言語ライブ切替に対応。",
+    "ko": "네이티브 GPUI 포모도로 타이머 및 플로팅 Markdown 메모: Canvas 원형 다이얼, 독립 플로팅 창 팝아웃, 상태 표시줄 카운트다운 배지, 색상별 메모 카드, 7일 집중 통계 차트, 10개 언어 실시간 전환 지원.",
+    "de": "Nativer GPUI-Pomodoro-Timer & schwebendes Markdown-Notizstudio mit Canvas-Ringanzeige, unabhängigen Pop-out-Fenstern, Live-Statusleisten-Badge, farbigen Haftnotizen, 7-Tage-Fokusanalyse und 10 Sprachen live.",
+    "fr": "Minuteur Pomodoro GPUI natif et bloc-notes Markdown flottant avec cadran Canvas, fenêtres flottantes indépendantes, badge d'état en direct, notes colorées, statistiques sur 7 jours et 10 langues en direct.",
+    "es": "Temporizador Pomodoro nativo en GPUI y bloc de notas Markdown flotante con dial circular Canvas, ventanas flotantes independientes, contador en barra de estado, notas por color, analítica de 7 días e interfaz en 10 idiomas.",
+    "pt-BR": "Timer Pomodoro nativo em GPUI e bloco de notas Markdown flutuante com mostrador circular Canvas, janelas flutuantes independentes, contador na barra de status, notas coloridas, gráfico de 7 dias e 10 idiomas ao vivo.",
+    "ru": "Нативный GPUI Помодоро-таймер и плавающие Markdown-заметки: круговой Canvas-циферблат, независимые плавающие окна, таймер в строке состояния, цветные стикеры, статистика за 7 дней и 10 языков в реальном времени."
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md",
+    "zh-TW": "README.zh-TW.md",
+    "ja": "README.ja.md",
+    "ko": "README.ko.md",
+    "de": "README.de.md",
+    "fr": "README.fr.md",
+    "es": "README.es.md",
+    "pt-BR": "README.pt-BR.md",
+    "ru": "README.ru.md"
+  },
+  "screenshots": [
+    {
+      "path": "assets/preview-timer.png",
+      "caption": "Focus Pomodoro Studio — Canvas radial progress dial, floating timer window, and live status badge",
+      "captionLocales": {
+        "en": "Focus Pomodoro Studio — Canvas radial progress dial, floating timer window, and live status badge",
+        "zh-CN": "番茄专注钟工作台 — 原生 Canvas 环形计时表盘、一键弹出独立浮窗、专注目标与状态栏倒计时角标",
+        "zh-TW": "番茄專注鐘工作台 — 原生 Canvas 環形計時錶盤、一鍵彈出獨立浮窗、專注目標與狀態列倒數角標",
+        "ja": "ポモドーロ集中スタジオ — Canvas 円形ダイヤル・独立フローティング窓・ステータスバー連動",
+        "ko": "포모도로 집중 스튜디오 — Canvas 원형 타이머 다이얼, 독립 플로팅 창 및 상태 표시줄 연동",
+        "de": "Fokus-Pomodoro-Studio — Canvas-Ringtimer, schwebendes Fenster und Live-Statusleisten-Badge",
+        "fr": "Studio Pomodoro — Cadran circulaire Canvas, fenêtre flottante et badge de statut en direct",
+        "es": "Estudio Pomodoro — Dial circular Canvas, ventana flotante y contador en barra de estado",
+        "pt-BR": "Estúdio Pomodoro — Mostrador circular Canvas, janela flutuante e selo na barra de status",
+        "ru": "Помодоро-студия — Круговой Canvas-таймер, отдельное плавающее окно и значок в строке состояния"
+      }
+    },
+    {
+      "path": "assets/preview-scratchpad.png",
+      "caption": "Floating Scratchpad & 7-Day Insights — Color-coded Markdown sticky notes paired with focus rhythm analytics",
+      "captionLocales": {
+        "en": "Floating Scratchpad & 7-Day Insights — Color-coded Markdown sticky notes paired with focus rhythm analytics",
+        "zh-CN": "独立浮窗便签与 7 日专注统计 — 彩色分组便签、Markdown 实时预览与 7 日专注节奏柱状图",
+        "zh-TW": "獨立浮窗便籤與 7 日專注統計 — 彩色分組便籤、Markdown 即時預覽與 7 日專注節奏長條圖",
+        "ja": "フローティングメモ＆7日間インサイト — 色分け Markdown 付箋と集中リズムグラフ",
+        "ko": "플로팅 메모 & 7일 집중 인사이트 — 색상별 Markdown 메모 카드와 7일 집중 리듬 차트",
+        "de": "Schwebende Notizen & 7-Tage-Statistik — Farbige Markdown-Notizen und Fokus-Rhythmus-Diagramm",
+        "fr": "Bloc-notes flottant & Statistiques 7 jours — Notes Markdown colorées et rythme de concentration",
+        "es": "Notas flotantes y Analítica de 7 días — Notas Markdown por color y gráfico de ritmo de enfoque",
+        "pt-BR": "Notas flutuantes e Insights de 7 dias — Notas Markdown coloridas e gráfico de ritmo de foco",
+        "ru": "Плавающие заметки и аналитика за 7 дней — Цветные Markdown-стикеры и график ритма фокуса"
+      }
+    }
+  ],
+  "category": "productivity",
+  "tags": [
+    "pomodoro",
+    "focus",
+    "timer",
+    "scratchpad",
+    "notes",
+    "floating-window",
+    "productivity",
+    "native-ui",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/focus-pomodoro",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "views": [
+      {
+        "id": "focus-studio",
+        "title": "Focus",
+        "slot": "right_rail",
+        "entry": "ui/rail.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      },
+      {
+        "id": "focus-float",
+        "title": "Focus Timer",
+        "slot": "floating_window",
+        "entry": "ui/float-timer.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": false
+      },
+      {
+        "id": "notes-float",
+        "title": "Scratchpad",
+        "slot": "floating_window",
+        "entry": "ui/float-notes.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": false
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "focusMinutes": {
+          "type": "number",
+          "title": "Focus Duration (minutes)",
+          "titleLocales": {
+            "zh-CN": "标准专注时长（分钟）",
+            "zh-TW": "標準專注時長（分鐘）",
+            "ja": "標準フォーカス時間（分）",
+            "ko": "표준 집중 시간(분)",
+            "de": "Fokusdauer (Minuten)",
+            "fr": "Durée de concentration (minutes)",
+            "es": "Duración de enfoque (minutos)",
+            "pt-BR": "Duração do foco (minutos)",
+            "ru": "Длительность фокуса (мин)"
+          },
+          "description": "Length of a standard Pomodoro focus sprint.",
+          "descriptionLocales": {
+            "zh-CN": "单个标准番茄专注周期的分钟数（默认 25 分钟）。",
+            "zh-TW": "單個標準番茄專注週期的分鐘數（預設 25 分鐘）。",
+            "ja": "標準的なポモドーロ集中セッションの長さ（既定 25 分）。",
+            "ko": "표준 포모도로 집중 세션의 길이(기본 25분).",
+            "de": "Länge einer Standard-Pomodoro-Fokusphase (Standard: 25 Min.).",
+            "fr": "Durée d'une session Pomodoro standard (25 min par défaut).",
+            "es": "Duración de una sesión estándar de Pomodoro (25 min por defecto).",
+            "pt-BR": "Duração de um ciclo Pomodoro padrão (25 min por padrão).",
+            "ru": "Продолжительность стандартной сессии Помодоро (по умолчанию 25 мин)."
+          },
+          "minimum": 5,
+          "maximum": 120,
+          "default": 25
+        },
+        "deepFocusMinutes": {
+          "type": "number",
+          "title": "Deep Flow Duration (minutes)",
+          "titleLocales": {
+            "zh-CN": "深度心流时长（分钟）",
+            "zh-TW": "深度心流時長（分鐘）",
+            "ja": "ディープフロー時間（分）",
+            "ko": "딥 플로우 시간(분)",
+            "de": "Deep-Flow-Dauer (Minuten)",
+            "fr": "Durée Deep Flow (minutes)",
+            "es": "Duración Deep Flow (minutos)",
+            "pt-BR": "Duração Deep Flow (minutos)",
+            "ru": "Глубокий фокус (мин)"
+          },
+          "description": "Length of an extended Deep Flow coding session.",
+          "descriptionLocales": {
+            "zh-CN": "适合复杂编码与架构思考的深度心流周期时长（默认 50 分钟）。",
+            "zh-TW": "適合複雜開發與架構思考的深度心流週期時長（預設 50 分鐘）。",
+            "ja": "複雑な実装や設計向けのロング集中セッション（既定 50 分）。",
+            "ko": "복잡한 코딩과 설계에 적합한 장시간 집중 세션 길이(기본 50분).",
+            "de": "Länge einer längeren Deep-Flow-Programmiersitzung (Standard: 50 Min.).",
+            "fr": "Durée d'une session prolongée de concentration profonde (50 min par défaut).",
+            "es": "Duración de una sesión extendida de flujo profundo (50 min por defecto).",
+            "pt-BR": "Duração de uma sessão estendida de fluxo profundo (50 min por padrão).",
+            "ru": "Длительность расширенной сессии глубокой работы (по умолчанию 50 мин)."
+          },
+          "minimum": 15,
+          "maximum": 120,
+          "default": 50
+        },
+        "shortBreakMinutes": {
+          "type": "number",
+          "title": "Short Break (minutes)",
+          "titleLocales": {
+            "zh-CN": "短休息时长（分钟）",
+            "zh-TW": "短休息時長（分鐘）",
+            "ja": "小休憩（分）",
+            "ko": "짧은 휴식(분)",
+            "de": "Kurze Pause (Minuten)",
+            "fr": "Pause courte (minutes)",
+            "es": "Descanso corto (minutos)",
+            "pt-BR": "Pausa curta (minutos)",
+            "ru": "Короткий перерыв (мин)"
+          },
+          "description": "Duration of the short break between focus sprints.",
+          "descriptionLocales": {
+            "zh-CN": "两次专注之间的短休息分钟数（默认 5 分钟）。",
+            "zh-TW": "兩次專注之間的短休息分鐘數（預設 5 分鐘）。",
+            "ja": "集中セッション間の短い休憩時間（既定 5 分）。",
+            "ko": "집중 세션 사이의 짧은 휴식 시간(기본 5분).",
+            "de": "Dauer der kurzen Pause zwischen Fokusphasen (Standard: 5 Min.).",
+            "fr": "Durée de la courte pause entre deux sessions (5 min par défaut).",
+            "es": "Duración del descanso corto entre sesiones (5 min por defecto).",
+            "pt-BR": "Duração da pausa curta entre ciclos de foco (5 min por padrão).",
+            "ru": "Длительность короткого перерыва между сессиями (по умолчанию 5 мин)."
+          },
+          "minimum": 1,
+          "maximum": 30,
+          "default": 5
+        },
+        "longBreakMinutes": {
+          "type": "number",
+          "title": "Long Break (minutes)",
+          "titleLocales": {
+            "zh-CN": "长休息时长（分钟）",
+            "zh-TW": "長休息時長（分鐘）",
+            "ja": "長い休憩（分）",
+            "ko": "긴 휴식(분)",
+            "de": "Lange Pause (Minuten)",
+            "fr": "Pause longue (minutes)",
+            "es": "Descanso largo (minutos)",
+            "pt-BR": "Pausa longa (minutos)",
+            "ru": "Длинный перерыв (мин)"
+          },
+          "description": "Duration of the long break after completing a full Pomodoro cycle.",
+          "descriptionLocales": {
+            "zh-CN": "完成一整轮番茄循环后的长休息分钟数（默认 15 分钟）。",
+            "zh-TW": "完成一整輪番茄循環後的長休息分鐘數（預設 15 分鐘）。",
+            "ja": "1 サイクル完了後の長めの休憩時間（既定 15 分）。",
+            "ko": "전체 포모도로 사이클 완료 후 긴 휴식 시간(기본 15분).",
+            "de": "Dauer der langen Pause nach einem vollständigen Zyklus (Standard: 15 Min.).",
+            "fr": "Durée de la grande pause après un cycle complet (15 min par défaut).",
+            "es": "Duración del descanso largo tras completar un ciclo (15 min por defecto).",
+            "pt-BR": "Duração da pausa longa após um ciclo completo (15 min por padrão).",
+            "ru": "Длительность длинного перерыва после полного цикла (по умолчанию 15 мин)."
+          },
+          "minimum": 5,
+          "maximum": 60,
+          "default": 15
+        },
+        "longBreakInterval": {
+          "type": "number",
+          "title": "Sprints per Long Break",
+          "titleLocales": {
+            "zh-CN": "长休息间隔番茄数",
+            "zh-TW": "長休息間隔番茄數",
+            "ja": "長い休憩までの回数",
+            "ko": "긴 휴식까지 집중 횟수",
+            "de": "Sprints bis zur langen Pause",
+            "fr": "Sessions avant pause longue",
+            "es": "Ciclos antes del descanso largo",
+            "pt-BR": "Ciclos até a pausa longa",
+            "ru": "Сессий до длинного перерыва"
+          },
+          "description": "How many completed focus sessions trigger a Long Break.",
+          "descriptionLocales": {
+            "zh-CN": "每完成多少个专注周期自动推荐一次长休息（默认 4 个）。",
+            "zh-TW": "每完成多少個專注週期自動推薦一次長休息（預設 4 個）。",
+            "ja": "何回の集中完了ごとに長い休憩を提案するか（既定 4 回）。",
+            "ko": "몇 번의 집중 완료마다 긴 휴식을 제안할지 설정합니다(기본 4회).",
+            "de": "Nach wie vielen Fokusphasen eine lange Pause vorgeschlagen wird (Standard: 4).",
+            "fr": "Nombre de sessions avant de proposer une pause longue (4 par défaut).",
+            "es": "Cuántas sesiones completadas activan un descanso largo (4 por defecto).",
+            "pt-BR": "Quantos ciclos concluídos acionam uma pausa longa (4 por padrão).",
+            "ru": "Сколько фокус-сессий до автоматического длинного перерыва (по умолчанию 4)."
+          },
+          "minimum": 2,
+          "maximum": 8,
+          "default": 4
+        },
+        "dailyGoalSessions": {
+          "type": "number",
+          "title": "Daily Goal (sprints)",
+          "titleLocales": {
+            "zh-CN": "每日目标番茄数",
+            "zh-TW": "每日目標番茄數",
+            "ja": "1日の目標セッション数",
+            "ko": "일일 목표 세션 수",
+            "de": "Tagesziel (Sprints)",
+            "fr": "Objectif quotidien (sessions)",
+            "es": "Meta diaria (sesiones)",
+            "pt-BR": "Meta diária (ciclos)",
+            "ru": "Дневная цель (сессий)"
+          },
+          "description": "Target number of completed focus sprints per day shown in Insights.",
+          "descriptionLocales": {
+            "zh-CN": "在统计页和 7 日图表中展示的每日专注达标线（默认 8 个）。",
+            "zh-TW": "在統計頁與 7 日圖表中顯示的每日專注達標線（預設 8 個）。",
+            "ja": "統計ページと 7 日グラフに表示する 1 日の目標回数（既定 8 回）。",
+            "ko": "통계 및 7일 차트에 표시되는 일일 목표 집중 횟수(기본 8회).",
+            "de": "Tägliches Fokusziel für die Auswertung und das 7-Tage-Diagramm (Standard: 8).",
+            "fr": "Objectif quotidien affiché dans les statistiques et le graphique sur 7 jours (8 par défaut).",
+            "es": "Meta diaria mostrada en las estadísticas y el gráfico de 7 días (8 por defecto).",
+            "pt-BR": "Meta diária exibida nas estatísticas e no gráfico de 7 dias (8 por padrão).",
+            "ru": "Дневная цель, отображаемая в статистике и на 7-дневном графике (по умолчанию 8)."
+          },
+          "minimum": 1,
+          "maximum": 20,
+          "default": 8
+        },
+        "autoStartBreaks": {
+          "type": "boolean",
+          "title": "Auto-Start Breaks",
+          "titleLocales": {
+            "zh-CN": "专注结束后自动开始休息",
+            "zh-TW": "專注結束後自動開始休息",
+            "ja": "集中終了後に自動で休憩開始",
+            "ko": "집중 종료 시 휴식 자동 시작",
+            "de": "Pausen automatisch starten",
+            "fr": "Démarrer les pauses automatiquement",
+            "es": "Iniciar descansos automáticamente",
+            "pt-BR": "Iniciar pausas automaticamente",
+            "ru": "Автозапуск перерывов"
+          },
+          "description": "Automatically begin the break countdown when a focus sprint completes.",
+          "descriptionLocales": {
+            "zh-CN": "当专注倒计时归零时自动切入休息阶段并开始计时。",
+            "zh-TW": "當專注倒數歸零時自動切入休息階段並開始計時。",
+            "ja": "集中タイマーが 0 になったとき自動で休憩カウントダウンを開始します。",
+            "ko": "집중 타이머가 끝나면 자동으로 휴식 카운트다운을 시작합니다.",
+            "de": "Startet die Pause automatisch, sobald ein Fokus-Sprint abgeschlossen ist.",
+            "fr": "Lance automatiquement le décompte de pause à la fin d'une session.",
+            "es": "Inicia automáticamente la cuenta regresiva de descanso al terminar el enfoque.",
+            "pt-BR": "Inicia automaticamente a contagem de pausa ao concluir um ciclo de foco.",
+            "ru": "Автоматически запускать обратный отсчёт перерыва по окончании фокуса."
+          },
+          "default": false
+        },
+        "showStatusBadge": {
+          "type": "boolean",
+          "title": "Show Countdown Status Badge",
+          "titleLocales": {
+            "zh-CN": "在状态栏显示实时倒计时角标",
+            "zh-TW": "在狀態列顯示即時倒數角標",
+            "ja": "ステータスバーに残り時間を表示",
+            "ko": "상태 표시줄에 카운트다운 배지 표시",
+            "de": "Countdown in der Statusleiste anzeigen",
+            "fr": "Afficher le décompte dans la barre d'état",
+            "es": "Mostrar contador en la barra de estado",
+            "pt-BR": "Exibir contagem na barra de status",
+            "ru": "Показывать таймер в строке состояния"
+          },
+          "description": "Display the remaining countdown in the Vibex status bar while a timer is active.",
+          "descriptionLocales": {
+            "zh-CN": "计时进行中时在 Vibex 底部状态栏同步展示剩余时间。",
+            "zh-TW": "計時進行中時在 Vibex 底部狀態列同步顯示剩餘時間。",
+            "ja": "タイマー実行中に Vibex ステータスバーへ残り時間を同期表示します。",
+            "ko": "타이머 실행 중 Vibex 상태 표시줄에 남은 시간을 실시간으로 표시합니다.",
+            "de": "Zeigt die verbleibende Zeit während aktiver Timer in der Vibex-Statusleiste an.",
+            "fr": "Affiche le temps restant dans la barre d'état Vibex lorsqu'un minuteur est actif.",
+            "es": "Muestra el tiempo restante en la barra de estado de Vibex mientras el temporizador corre.",
+            "pt-BR": "Mostra o tempo restante na barra de status do Vibex enquanto o timer está ativo.",
+            "ru": "Отображать оставшееся время в строке состояния Vibex во время работы таймера."
+          },
+          "default": true
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "workspace": [
+      "read"
+    ],
+    "theme": [
+      "read"
+    ],
+    "storage": true,
+    "notifications": true,
+    "windows": {
+      "maxCount": 2
+    }
+  }
+}

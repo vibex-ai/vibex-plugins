@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101d"/>
+      <stop offset="55%" stop-color="#0d1e33"/>
+      <stop offset="100%" stop-color="#141736"/>
+    </linearGradient>
+    <linearGradient id="ribbon1" x1="0" y1="0.8" x2="1" y2="0.1">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.15"/>
+      <stop offset="35%" stop-color="#2dd4bf" stop-opacity="0.92"/>
+      <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="0.1" y1="1" x2="0.95" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1"/>
+      <stop offset="45%" stop-color="#a78bfa" stop-opacity="0.82"/>
+      <stop offset="85%" stop-color="#2dd4bf" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#142942"/>
+      <stop offset="100%" stop-color="#060c14"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#38e8d2" stroke-opacity="0.28" stroke-width="2"/>
+  <path d="M18 76 C34 40, 56 58, 76 34 C90 18, 104 22, 112 28 L112 52 C98 44, 86 44, 72 60 C54 80, 36 68, 18 92 Z" fill="url(#ribbon1)"/>
+  <path d="M22 60 C42 28, 66 42, 86 24 C96 16, 104 16, 110 20 L110 34 C96 30, 84 36, 68 50 C50 66, 36 56, 22 72 Z" fill="url(#ribbon2)"/>
+  <path d="M12 104 L42 74 L60 90 L86 64 L116 98 L116 106 C116 113 111 118 104 118 L24 118 C17 118 12 113 12 106 Z" fill="url(#peak)"/>
+  <path d="M36 24 L38.4 30.6 L45 33 L38.4 35.4 L36 42 L33.6 35.4 L27 33 L33.6 30.6 Z" fill="#e8f9ff"/>
+  <circle cx="94" cy="48" r="2.2" fill="#8cf5e7" opacity="0.9"/>
+  <circle cx="26" cy="48" r="1.6" fill="#c4b5fd" opacity="0.8"/>
+  <circle cx="58" cy="24" r="1.4" fill="#e0f2fe" opacity="0.75"/>
+</svg>
