@@ -10,6 +10,7 @@ import {
   buildCatalogEntryFromReleases,
   buildDistArtifacts,
   extractReleaseSemver,
+  extractThemeSwatch,
   joinRepoPath,
   parseChecksumsSha256,
   splitDateWindow,
@@ -496,4 +497,74 @@ test("manifest validation and catalog output support localized names, READMEs, a
     "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@christmas-theme-v0.3.0/official/christmas-theme/assets/preview-dark.png",
   );
   assert.equal(entry.screenshots[0].captionLocales["zh-CN"], "深色主题预览");
+});
+
+test("extractThemeSwatch extracts distinct dark and light palettes for catalog theme cards", () => {
+  const christmasDoc = JSON.parse(
+    fs.readFileSync(
+      path.join(REPO_ROOT, "official/christmas-theme/themes/christmas.json"),
+      "utf8",
+    ),
+  );
+  const christmasSwatch = extractThemeSwatch(christmasDoc);
+  assert.deepEqual(christmasSwatch, {
+    dark: ["#0c1410", "#1c2d25", "#c7343a", "#4ea874", "#e6b85c"],
+    light: ["#fcf9f2", "#e7f0ea", "#b3242b", "#1d6b45", "#b88214"],
+  });
+
+  const auroraDoc = JSON.parse(
+    fs.readFileSync(
+      path.join(REPO_ROOT, "official/aurora-night-theme/themes/aurora-night.json"),
+      "utf8",
+    ),
+  );
+  const auroraSwatch = extractThemeSwatch(auroraDoc);
+  assert.deepEqual(auroraSwatch, {
+    dark: ["#070c14", "#162438", "#2dd4bf", "#38bdf8", "#a78bfa"],
+    light: ["#f5f9fc", "#e4f0f7", "#0d9488", "#0284c7", "#7c3aed"],
+  });
+
+  const sha = "d".repeat(64);
+  const manifest = {
+    ...sampleManifest("0.1.0"),
+    id: "vibex-ai.aurora-night-theme",
+    slug: "aurora-night-theme",
+    publisher: "vibex-ai",
+  };
+  const indexed = buildCatalogEntryFromReleases({
+    repoMeta: {
+      owner: "vibex-ai",
+      repo: "vibex-plugins",
+      repositoryUrl: "https://github.com/vibex-ai/vibex-plugins",
+      subpath: "official/aurora-night-theme",
+      stars: 1,
+      trustTier: "official",
+      expectedId: "vibex-ai.aurora-night-theme",
+      expectedSlug: "aurora-night-theme",
+    },
+    releases: [
+      {
+        tag_name: "aurora-night-theme-v0.1.0",
+        draft: false,
+        prerelease: false,
+        published_at: "2026-12-25T00:00:00Z",
+        assets: [
+          {
+            name: "aurora-night-theme-0.1.0.vbxpkg",
+            size: 16384,
+            download_count: 2,
+            browser_download_url:
+              "https://github.com/vibex-ai/vibex-plugins/releases/download/aurora-night-theme-v0.1.0/aurora-night-theme-0.1.0.vbxpkg",
+          },
+        ],
+      },
+    ],
+    advisories: [],
+    manifestByTag: new Map([["aurora-night-theme-v0.1.0", manifest]]),
+    checksumsByTag: new Map([
+      ["aurora-night-theme-v0.1.0", parseChecksumsSha256(`${sha}  aurora-night-theme-0.1.0.vbxpkg\n`)],
+    ]),
+    themeDocByTag: new Map([["aurora-night-theme-v0.1.0", auroraDoc]]),
+  });
+  assert.deepEqual(indexed.entry.themeSwatch, auroraSwatch);
 });

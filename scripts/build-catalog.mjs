@@ -187,12 +187,97 @@ async function discoverTopicRepos(token, nowIso) {
   return repos;
 }
 
+function parseSwatchHexRgb(raw) {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.includes("/")) return null;
+  if (!trimmed.startsWith("#")) return null;
+  const hex = trimmed.slice(1);
+  let r;
+  let g;
+  let b;
+  if (hex.length === 3) {
+    r = Number.parseInt(hex[0], 16) * 17;
+    g = Number.parseInt(hex[1], 16) * 17;
+    b = Number.parseInt(hex[2], 16) * 17;
+  } else if (hex.length === 6 || hex.length === 8) {
+    r = Number.parseInt(hex.slice(0, 2), 16);
+    g = Number.parseInt(hex.slice(2, 4), 16);
+    b = Number.parseInt(hex.slice(4, 6), 16);
+  } else {
+    return null;
+  }
+  if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return null;
+  const toHex = (n) => n.toString(16).padStart(2, "0");
+  return { r, g, b, hex: `#${toHex(r)}${toHex(g)}${toHex(b)}` };
+}
+
+function swatchColorDistSq(a, b) {
+  const dr = a.r - b.r;
+  const dg = a.g - b.g;
+  const db = a.b - b.b;
+  return dr * dr + dg * dg + db * db;
+}
+
+function extractVariantSwatch(semantic) {
+  if (!semantic || typeof semantic !== "object") return [];
+  const picked = [];
+  const pushFirst = (keys, minDistSq) => {
+    for (const key of keys) {
+      const parsed = parseSwatchHexRgb(semantic[key]);
+      if (!parsed) continue;
+      if (picked.every((prev) => swatchColorDistSq(prev, parsed) >= minDistSq)) {
+        picked.push(parsed);
+        return;
+      }
+    }
+  };
+
+  pushFirst(["background", "sidebar"], 0);
+  pushFirst(["secondary", "card", "sidebar", "muted", "accent"], 64);
+  pushFirst(["primary", "sidebar-primary"], 64);
+
+  for (const key of ["chart-1", "chart-2", "chart-3", "ring", "warning", "accent"]) {
+    if (picked.length >= 5) break;
+    const parsed = parseSwatchHexRgb(semantic[key]);
+    if (!parsed) continue;
+    if (picked.every((prev) => swatchColorDistSq(prev, parsed) >= 2500)) {
+      picked.push(parsed);
+    }
+  }
+
+  return picked.map((p) => p.hex);
+}
+
+export function extractThemeSwatch(themeDoc) {
+  if (!themeDoc || !Array.isArray(themeDoc.themes)) return null;
+  let dark = [];
+  let light = [];
+  for (const entry of themeDoc.themes) {
+    if (!entry || typeof entry !== "object") continue;
+    const colors = extractVariantSwatch(entry.semanticColors);
+    if (colors.length < 2) continue;
+    const mode = String(entry.mode || "").trim().toLowerCase();
+    if (mode === "light") {
+      if (light.length === 0) light = colors;
+    } else if (dark.length === 0) {
+      dark = colors;
+    }
+  }
+  if (dark.length === 0 && light.length === 0) return null;
+  return {
+    ...(dark.length > 0 ? { dark } : {}),
+    ...(light.length > 0 ? { light } : {}),
+  };
+}
+
 export function buildCatalogEntryFromReleases({
   repoMeta,
   releases,
   advisories,
   manifestByTag,
   checksumsByTag,
+  themeDocByTag = new Map(),
 }) {
   const subpath = normalizeSubpath(repoMeta.subpath);
   const requireSlugPrefix = Boolean(subpath);
@@ -294,6 +379,7 @@ export function buildCatalogEntryFromReleases({
   const repositoryUrl = subpath
     ? `${repoMeta.repositoryUrl}/tree/${encodedTag}/${subpath}`
     : repoMeta.repositoryUrl;
+  const themeSwatch = extractThemeSwatch(themeDocByTag.get(latestTag));
 
   return {
     entry: {
@@ -321,6 +407,7 @@ export function buildCatalogEntryFromReleases({
       hasMcpServers:
         (Array.isArray(contributes.mcpServers) && contributes.mcpServers.length > 0) ||
         (Array.isArray(contributes.agentTools) && contributes.agentTools.length > 0),
+      ...(themeSwatch ? { themeSwatch } : {}),
       updatedAtMs: newest.publishedAtMs,
     },
     manifest: latestManifest,
@@ -438,13 +525,37 @@ async function indexSingleRepository(repoMeta, advisories, token, repoCache = ne
     }
   }
 
-  return buildCatalogEntryFromReleases({
+  const indexed = buildCatalogEntryFromReleases({
     repoMeta: { ...repoMeta, subpath, stars },
     releases,
     advisories,
     manifestByTag,
     checksumsByTag,
   });
+  if (indexed && indexed.entry.hasThemes && !indexed.entry.themeSwatch) {
+    const firstThemePath = indexed.manifest?.contributes?.themes?.[0]?.path;
+    const latestTag = releases.find(
+      (r) =>
+        r &&
+        !r.draft &&
+        !r.prerelease &&
+        manifestByTag.get(r.tag_name)?.version === indexed.entry.latestVersion,
+    )?.tag_name;
+    if (typeof firstThemePath === "string" && firstThemePath.trim() && latestTag) {
+      const themeRel = joinRepoPath(subpath, firstThemePath.trim());
+      const rawThemeUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(latestTag)}/${themeRel}`;
+      try {
+        const rawTheme = await fetchText(rawThemeUrl, token, 512 * 1024);
+        const swatch = extractThemeSwatch(JSON.parse(rawTheme));
+        if (swatch) {
+          indexed.entry.themeSwatch = swatch;
+        }
+      } catch {
+        // Best-effort swatch enrichment; omit when theme JSON is unreadable.
+      }
+    }
+  }
+  return indexed;
 }
 
 const TRUST_TIER_RANK = { official: 3, verified: 2, community: 1 };
