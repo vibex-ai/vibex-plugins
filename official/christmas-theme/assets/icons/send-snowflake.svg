@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="12" y1="2" x2="12" y2="22"/>
+  <line x1="3.34" y1="7" x2="20.66" y2="17"/>
+  <line x1="20.66" y1="7" x2="3.34" y2="17"/>
+  <polyline points="9.5 4.5 12 7 14.5 4.5"/>
+  <polyline points="9.5 19.5 12 17 14.5 19.5"/>
+  <polyline points="4.5 10.5 7.8 9.6 6.9 6.3"/>
+  <polyline points="19.5 13.5 16.2 14.4 17.1 17.7"/>
+  <polyline points="17.1 6.3 16.2 9.6 19.5 10.5"/>
+  <polyline points="6.9 17.7 7.8 14.4 4.5 13.5"/>
+</svg>

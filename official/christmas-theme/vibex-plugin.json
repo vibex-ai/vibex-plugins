@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.christmas-theme",
+  "slug": "christmas-theme",
+  "name": "Christmas Theme",
+  "version": "0.2.2",
+  "minVibexVersion": "0.2.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Festive Christmas Theme Pack v2 with Light & Dark winter pine wallpapers, composer Santa hat & fairy lights, snowfall atmosphere, festive border glow, and holiday icon overrides.",
+  "descriptionLocales": {
+    "en": "Festive Christmas Theme Pack v2 with Light & Dark winter pine wallpapers, composer Santa hat & fairy lights, snowfall atmosphere, festive border glow, and holiday icon overrides.",
+    "zh-CN": "圣诞节深度主题包 v2：包含圣诞夜深浅双色壁纸、输入框圣诞帽与彩灯挂件、飘雪氛围特效、暖金红绿输入框流光与雪花/圣诞星图标替换。",
+    "zh-TW": "聖誕節深度主題包 v2：包含聖誕夜深淺雙色桌布、輸入框聖誕帽與彩燈掛件、飄雪氛圍特效、暖金紅綠輸入框流光與雪花/聖誕星圖示替換。",
+    "ja": "クリスマス仕様のテーマパック v2：ライト／ダークの冬松壁紙、入力欄のサンタ帽とイルミネーション装飾、雪の舞う演出、ホリデー仕様のボーダー発光とアイコン差し替えを収録。",
+    "ko": "크리스마스 테마 팩 v2: 라이트/다크 겨울 소나무 배경화면, 입력창 산타 모자 및 전구 장식, 눈 내리는 분위기 효과, 축제 테두리 글로우 및 홀리데이 아이콘 교체 포함.",
+    "de": "Festliches Weihnachts-Theme-Paket v2 mit hellen & dunklen Winterkiefern-Hintergründen, Weihnachtsmütze & Lichterkette am Eingabefeld, Schneefall-Atmosphäre, festlichem Rahmenleuchten und Feiertags-Icons.",
+    "fr": "Pack de thème de Noël v2 avec fonds d'écran de pins hivernaux clair/sombre, bonnet de Noël et guirlande sur la zone de saisie, chutes de neige, lueur festive et icônes de saison.",
+    "es": "Paquete temático navideño v2 con fondos de pinos invernales claro y oscuro, gorro de Papá Noel y luces en el editor, efecto de nieve, brillo festivo en el borde e iconos navideños.",
+    "pt-BR": "Pacote de tema natalino v2 com papéis de parede de pinheiros no modo claro e escuro, gorro de Papai Noel e pisca-pisca no campo de texto, neve caindo, brilho festivo na borda e ícones temáticos.",
+    "ru": "Праздничная рождественская тема v2: светлые и тёмные зимние обои с хвойным лесом, шапка Санты и гирлянда у поля ввода, эффект снегопада, праздничное свечение рамки и сезонные иконки."
+  },
+  "category": "theme",
+  "tags": [
+    "theme",
+    "christmas",
+    "holiday",
+    "wallpaper",
+    "decorations",
+    "effects",
+    "light",
+    "dark",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/christmas-theme",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "themes": [
+      {
+        "path": "themes/christmas.json",
+        "wallpaper": {
+          "dark": "assets/wallpaper-dark.jpg",
+          "light": "assets/wallpaper-light.jpg",
+          "fit": "cover",
+          "dimPercent": 36,
+          "blurPercent": 0
+        },
+        "iconOverrides": {
+          "composer_send": "assets/icons/send-snowflake.svg",
+          "composer_sparkle": "assets/icons/sparkle-star.svg",
+          "brand_mark": "assets/icons/brand-pine.svg"
+        },
+        "decorations": [
+          {
+            "slot": "composer_top_left",
+            "asset": "assets/santa-hat.png",
+            "width": 52,
+            "height": 46,
+            "offsetX": -14,
+            "offsetY": -24,
+            "opacity": 0.98
+          },
+          {
+            "slot": "composer_top_right",
+            "asset": "assets/holly-corner.png",
+            "width": 32,
+            "height": 32,
+            "offsetX": -6,
+            "offsetY": -14,
+            "opacity": 0.94
+          },
+          {
+            "slot": "composer_top_edge",
+            "asset": "assets/composer-lights.png",
+            "width": 440,
+            "height": 18,
+            "offsetX": 40,
+            "offsetY": -7,
+            "opacity": 0.86
+          },
+          {
+            "slot": "sidebar_footer",
+            "asset": "assets/sidebar-tree.png",
+            "width": 44,
+            "height": 52,
+            "offsetX": 10,
+            "offsetY": 10,
+            "opacity": 0.85
+          }
+        ],
+        "effects": {
+          "composerBorder": {
+            "kind": "festive_shimmer",
+            "colors": ["#c7343a", "#e6b85c", "#3ca367"],
+            "intensity": 0.78,
+            "animated": true
+          },
+          "ambient": {
+            "kind": "snowfall",
+            "colors": ["#ffffff", "#f7e5b4", "#cce6ff"],
+            "density": 0.58,
+            "speed": 0.82,
+            "opacity": 0.46
+          }
+        }
+      }
+    ]
+  },
+  "capabilities": {
+    "theme": ["provide"]
+  }
+}

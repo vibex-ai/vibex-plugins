@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.todo",
+  "slug": "todo",
+  "name": "Workspace TODO",
+  "version": "0.1.2",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Native GPUI workspace TODO checklist panel with per-workspace KV persistence, priority cycling, filtering, and status badge sync.",
+  "descriptionLocales": {
+    "en": "Native GPUI workspace TODO checklist panel with per-workspace KV persistence, priority cycling, filtering, and status badge sync.",
+    "zh-CN": "基于 nsh(js) 构建的原生工作区 TODO 面板插件，支持按工作区持久化存储、优先级切换、筛选过滤与状态栏角标同步。",
+    "zh-TW": "基於 nsh(js) 建構的原生工作區 TODO 面板外掛，支援依工作區持久化儲存、優先級切換、篩選與狀態列角標同步。",
+    "ja": "ワークスペースごとの永続保存、優先度切り替え、フィルタリング、ステータスバッジ同期を備えたネイティブ GPUI の TODO チェックリストパネル。",
+    "ko": "워크스페이스별 영구 저장, 우선순위 전환, 필터링 및 상태 표시줄 배지 동기화를 지원하는 네이티브 GPUI 워크스페이스 TODO 체크리스트 패널.",
+    "de": "Natives GPUI-TODO-Checklistenpanel mit arbeitsbereichsbezogener Speicherung, Prioritätswechsel, Filterung und Statusleisten-Badge-Synchronisation.",
+    "fr": "Panneau natif GPUI de liste de tâches par espace de travail avec persistance locale, gestion des priorités, filtrage et synchronisation du badge de statut.",
+    "es": "Panel nativo GPUI de lista de tareas por espacio de trabajo con almacenamiento persistente, rotación de prioridades, filtrado y sincronización de insignia de estado.",
+    "pt-BR": "Painel nativo GPUI de lista de tarefas por workspace com persistência local, alternância de prioridade, filtragem e sincronização do selo de status.",
+    "ru": "Нативная GPUI-панель списка задач рабочего пространства с локальным сохранением по проектам, переключением приоритетов, фильтрацией и синхронизацией счётчика в строке состояния."
+  },
+  "category": "native_ui",
+  "tags": [
+    "todo",
+    "tasks",
+    "checklist",
+    "productivity",
+    "native-ui",
+    "nsh",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/todo",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "views": [
+      {
+        "id": "todo-panel",
+        "title": "TODO",
+        "slot": "right_rail",
+        "entry": "ui/bundle.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "defaultPriority": {
+          "type": "string",
+          "title": "Default Task Priority",
+          "description": "Priority assigned to newly created tasks.",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "medium"
+        },
+        "showStatusBadge": {
+          "type": "boolean",
+          "title": "Show Open Count Badge",
+          "description": "Display the remaining task count in the Vibex status bar.",
+          "default": true
+        },
+        "autoSortCompleted": {
+          "type": "boolean",
+          "title": "Move Completed Tasks to Bottom",
+          "description": "Keep unfinished items grouped above completed items.",
+          "default": true
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "workspace": [
+      "read"
+    ],
+    "storage": true,
+    "notifications": true
+  }
+}

@@ -2,7 +2,8 @@
   "schemaVersion": "vibex-plugin-registry-entry.v1",
   "id": "vibex-ai.christmas-theme",
   "slug": "christmas-theme",
-  "repository": "https://github.com/vibex-ai/vibex-plugin-christmas-theme",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/christmas-theme",
   "trustTier": "official",
   "notes": "Official Vibex Christmas Hearth Dark and Christmas Snow Light theme pack."
 }
