@@ -3,7 +3,7 @@
   "id": "vibex-ai.christmas-theme",
   "slug": "christmas-theme",
   "name": "Christmas Theme",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "minVibexVersion": "0.2.0",
   "publisher": "vibex-ai",
   "license": "MIT",
@@ -92,13 +92,21 @@
         "effects": {
           "composerBorder": {
             "kind": "festive_shimmer",
-            "colors": ["#c7343a", "#e6b85c", "#3ca367"],
+            "colors": [
+              "#c7343a",
+              "#e6b85c",
+              "#3ca367"
+            ],
             "intensity": 0.78,
             "animated": true
           },
           "ambient": {
             "kind": "snowfall",
-            "colors": ["#ffffff", "#f7e5b4", "#cce6ff"],
+            "colors": [
+              "#ffffff",
+              "#f7e5b4",
+              "#cce6ff"
+            ],
             "density": 0.58,
             "speed": 0.82,
             "opacity": 0.46
@@ -108,6 +116,66 @@
     ]
   },
   "capabilities": {
-    "theme": ["provide"]
-  }
+    "theme": [
+      "provide"
+    ]
+  },
+  "nameLocales": {
+    "en": "Christmas Theme",
+    "zh-CN": "圣诞节主题",
+    "zh-TW": "聖誕節主題",
+    "ja": "クリスマス テーマ",
+    "ko": "크리스마스 테마",
+    "de": "Weihnachts-Theme",
+    "fr": "Thème de Noël",
+    "es": "Tema de Navidad",
+    "pt-BR": "Tema de Natal",
+    "ru": "Рождественская тема"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md",
+    "zh-TW": "README.zh-TW.md",
+    "ja": "README.ja.md",
+    "ko": "README.ko.md",
+    "de": "README.de.md",
+    "fr": "README.fr.md",
+    "es": "README.es.md",
+    "pt-BR": "README.pt-BR.md",
+    "ru": "README.ru.md"
+  },
+  "screenshots": [
+    {
+      "path": "assets/preview-dark.png",
+      "caption": "Christmas Hearth Dark — Pine wallpaper, Santa hat & snowfall glow",
+      "captionLocales": {
+        "en": "Christmas Hearth Dark — Pine wallpaper, Santa hat & snowfall glow",
+        "zh-CN": "圣诞壁炉深色模式 — 冬夜松林壁纸、输入框圣诞帽、彩灯与飘雪特效",
+        "zh-TW": "聖誕壁爐深色模式 — 冬夜松林桌布、輸入框聖誕帽、彩燈與飄雪特效",
+        "ja": "Christmas Hearth Dark — 冬松の壁紙・サンタ帽・イルミネーションと雪演出",
+        "ko": "Christmas Hearth Dark — 겨울 소나무 배경, 산타 모자, 전구 및 눈 내림 효과",
+        "de": "Christmas Hearth Dark — Kiefern-Hintergrund, Weihnachtsmütze & Schneefall",
+        "fr": "Christmas Hearth Dark — Fond de pins, bonnet de Noël et chutes de neige",
+        "es": "Christmas Hearth Dark — Fondo invernal, gorro de Papá Noel y efecto de nieve",
+        "pt-BR": "Christmas Hearth Dark — Papel de parede natalino, gorro e neve caindo",
+        "ru": "Christmas Hearth Dark — Зимние обои, шапка Санты, гирлянда и снегопад"
+      }
+    },
+    {
+      "path": "assets/preview-light.png",
+      "caption": "Christmas Snow Light — Crisp morning snow palette with festive accents",
+      "captionLocales": {
+        "en": "Christmas Snow Light — Crisp morning snow palette with festive accents",
+        "zh-CN": "圣诞晴雪浅色模式 — 柔和冬晨雪景壁纸与暖金红绿节日点缀",
+        "zh-TW": "聖誕晴雪淺色模式 — 柔和冬晨雪景桌布與暖金紅綠節日點綴",
+        "ja": "Christmas Snow Light — 澄んだ冬朝の雪景色とホリデーアクセント",
+        "ko": "Christmas Snow Light — 포근한 겨울 아침 눈 배경과 홀리데이 포인트",
+        "de": "Christmas Snow Light — Helle Wintermorgen-Palette mit festlichen Akzenten",
+        "fr": "Christmas Snow Light — Palette hivernale claire aux accents festifs",
+        "es": "Christmas Snow Light — Paleta clara de nieve matinal con acentos festivos",
+        "pt-BR": "Christmas Snow Light — Paleta clara de inverno com detalhes festivos",
+        "ru": "Christmas Snow Light — Светлая зимняя палитра с праздничными акцентами"
+      }
+    }
+  ]
 }

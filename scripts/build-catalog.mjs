@@ -265,10 +265,31 @@ export function buildCatalogEntryFromReleases({
   const newest = validVersions[0];
   const contributes = latestManifest.contributes || {};
   const encodedTag = encodeURIComponent(latestTag);
+  const rawBase = `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${encodedTag}`;
+  const cdnBase = `https://cdn.jsdelivr.net/gh/${repoMeta.owner}/${repoMeta.repo}@${encodedTag}`;
   const iconUrl = latestManifest.icon
-    ? `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${encodedTag}/${joinRepoPath(subpath, latestManifest.icon)}`
+    ? `${rawBase}/${joinRepoPath(subpath, latestManifest.icon)}`
     : `https://github.com/${repoMeta.owner}.png?size=96`;
-  const readmeUrl = `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${encodedTag}/${joinRepoPath(subpath, "README.md")}`;
+  const readmeUrl = `${rawBase}/${joinRepoPath(subpath, "README.md")}`;
+  const readmeLocales = {};
+  if (latestManifest.readmeLocales && typeof latestManifest.readmeLocales === "object") {
+    for (const [tag, rel] of Object.entries(latestManifest.readmeLocales)) {
+      if (typeof rel === "string" && rel.trim()) {
+        readmeLocales[tag] = `${rawBase}/${joinRepoPath(subpath, rel.trim())}`;
+      }
+    }
+  }
+  const screenshots = Array.isArray(latestManifest.screenshots)
+    ? latestManifest.screenshots
+        .filter((shot) => shot && typeof shot.path === "string" && shot.path.trim())
+        .map((shot) => ({
+          url: `${cdnBase}/${joinRepoPath(subpath, shot.path.trim())}`,
+          ...(shot.caption ? { caption: shot.caption } : {}),
+          ...(shot.captionLocales && Object.keys(shot.captionLocales).length > 0
+            ? { captionLocales: shot.captionLocales }
+            : {}),
+        }))
+    : [];
   const repositoryUrl = subpath
     ? `${repoMeta.repositoryUrl}/tree/${encodedTag}/${subpath}`
     : repoMeta.repositoryUrl;
@@ -278,6 +299,9 @@ export function buildCatalogEntryFromReleases({
       pluginId: latestManifest.id,
       slug: latestManifest.slug,
       name: latestManifest.name,
+      ...(latestManifest.nameLocales && Object.keys(latestManifest.nameLocales).length > 0
+        ? { nameLocales: latestManifest.nameLocales }
+        : {}),
       publisher: latestManifest.publisher,
       trustTier: repoMeta.trustTier || "community",
       category: latestManifest.category,
@@ -301,6 +325,8 @@ export function buildCatalogEntryFromReleases({
     manifest: latestManifest,
     iconUrl,
     readmeUrl,
+    ...(Object.keys(readmeLocales).length > 0 ? { readmeLocales } : {}),
+    ...(screenshots.length > 0 ? { screenshots } : {}),
     versions: validVersions,
   };
 }

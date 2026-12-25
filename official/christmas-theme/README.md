@@ -1,21 +1,19 @@
 # Christmas Theme for Vibex (Theme Pack v2)
 
-Official holiday Theme Pack v2 for Vibex featuring paired **Christmas Hearth Dark** and **Christmas Snow Light** palettes, winter pine wallpapers, composer Santa hat & fairy lights decorations, gentle snowfall atmosphere, festive composer border glow, and seasonal SVG icon overrides.
+Official holiday Theme Pack v2 for Vibex featuring paired **Christmas Hearth Dark** and **Christmas Snow Light** semantic palettes, winter pine wallpapers, composer Santa hat & fairy lights, gentle snowfall, festive border shimmer, and holiday SVG icon overrides.
 
-为 Vibex 打造的官方圣诞节深度主题包（Theme Pack v2），提供深浅双色壁纸、输入框圣诞帽与彩灯挂件、柔和飘雪氛围、暖金红绿输入框流光与雪花/圣诞星图标替换。
+![Christmas Hearth Dark](./assets/preview-dark.png)
 
-## Included in v0.2.0
+![Christmas Snow Light](./assets/preview-light.png)
 
-- **Paired Palettes**: `Christmas Hearth Dark` & `Christmas Snow Light` (39 semantic roles + 21 syntax tokens, WCAG AA >= 4.5:1)
-- **Theme Wallpapers**: Midnight evergreen pine forest (`wallpaper-dark.jpg`) and serene winter snow morning (`wallpaper-light.jpg`) with automatic frosted sidebar integration
-- **Composer & Sidebar Decorations**: Plush Santa hat perched on the composer top-left corner, holly berries at top-right, fairy light garland along the top edge, and a miniature Christmas tree in the sidebar footer (non-interactive, never blocks typing or clicks)
-- **Visual Effects**: Festive crimson/gold/spruce composer border shimmer + layered snowfall ambient canvas (automatically static when Reduced Motion is enabled)
-- **Icon Overrides**: Snowflake send button (`composer_send`), Bethlehem star helper button (`composer_sparkle`), and minimalist pine brand mark (`brand_mark`)
+## Highlights
+
+- **Paired Light & Dark Palettes**: 39 semantic UI tokens and 21 syntax tokens validated against WCAG AA >= 4.5:1 contrast.
+- **Theme Wallpapers**: Midnight evergreen pine forest (Dark) and serene snow morning (Light) integrated seamlessly with the frosted sidebar.
+- **Composer & Sidebar Decorations**: Non-interactive Santa hat, holly corner, fairy lights garland, and miniature sidebar Christmas tree.
+- **Festive Visual Effects**: Crimson/gold/spruce composer border shimmer + gentle snowfall canvas (automatically static under Reduced Motion).
+- **Seasonal Icon Overrides**: Snowflake send button, star helper action, and minimalist pine brand mark.
 
 ## Installation
 
-Open **Config Center -> Plugins -> Marketplace**, search **Christmas Theme** (`vibex-ai.christmas-theme`), click **Install** (or **Update** from v0.1.0), and select **Christmas Hearth Dark** or **Christmas Snow Light** in **Settings -> Appearance**.
-
-## License
-
-MIT
+Open **Config Center → Plugins → Discover**, select **Christmas Theme**, click **Try theme** for a zero-restart live preview, or **Install & apply** directly.

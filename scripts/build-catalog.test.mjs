@@ -425,3 +425,75 @@ test("packPluginDirectory creates deterministic valid .vbxpkg archives and check
     fs.rmSync(workDir, { recursive: true, force: true });
   }
 });
+
+test("manifest validation and catalog output support localized names, READMEs, and screenshots", () => {
+  const manifest = {
+    ...sampleManifest("0.3.0"),
+    id: "vibex-ai.christmas-theme",
+    slug: "christmas-theme",
+    name: "Christmas Theme",
+    nameLocales: { "zh-CN": "圣诞主题", ja: "クリスマス テーマ" },
+    publisher: "vibex-ai",
+    readmeLocales: { "zh-CN": "README.zh-CN.md", ja: "README.ja.md" },
+    screenshots: [
+      {
+        path: "assets/preview-dark.png",
+        caption: "Dark theme preview",
+        captionLocales: { "zh-CN": "深色主题预览" },
+      },
+    ],
+  };
+  assert.deepEqual(validateManifest(manifest), []);
+
+  const badShot = { ...manifest, screenshots: [{ path: "../evil.png" }] };
+  assert.ok(validateManifest(badShot).some((e) => e.code === "plugin_manifest_screenshot_path_invalid"));
+
+  const sha = "c".repeat(64);
+  const entry = buildCatalogEntryFromReleases({
+    repoMeta: {
+      owner: "vibex-ai",
+      repo: "vibex-plugins",
+      repositoryUrl: "https://github.com/vibex-ai/vibex-plugins",
+      subpath: "official/christmas-theme",
+      stars: 10,
+      trustTier: "official",
+      expectedId: "vibex-ai.christmas-theme",
+      expectedSlug: "christmas-theme",
+    },
+    releases: [
+      {
+        tag_name: "christmas-theme-v0.3.0",
+        draft: false,
+        prerelease: false,
+        published_at: "2026-12-25T00:00:00Z",
+        assets: [
+          {
+            name: "christmas-theme-0.3.0.vbxpkg",
+            size: 16384,
+            download_count: 5,
+            browser_download_url:
+              "https://github.com/vibex-ai/vibex-plugins/releases/download/christmas-theme-v0.3.0/christmas-theme-0.3.0.vbxpkg",
+          },
+        ],
+      },
+    ],
+    advisories: [],
+    manifestByTag: new Map([["christmas-theme-v0.3.0", manifest]]),
+    checksumsByTag: new Map([
+      ["christmas-theme-v0.3.0", parseChecksumsSha256(`${sha}  christmas-theme-0.3.0.vbxpkg\n`)],
+    ]),
+  });
+
+  assert.ok(entry);
+  assert.equal(entry.entry.nameLocales["zh-CN"], "圣诞主题");
+  assert.equal(
+    entry.readmeLocales["zh-CN"],
+    "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.zh-CN.md",
+  );
+  assert.equal(entry.screenshots.length, 1);
+  assert.equal(
+    entry.screenshots[0].url,
+    "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@christmas-theme-v0.3.0/official/christmas-theme/assets/preview-dark.png",
+  );
+  assert.equal(entry.screenshots[0].captionLocales["zh-CN"], "深色主题预览");
+});

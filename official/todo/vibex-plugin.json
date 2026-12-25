@@ -3,24 +3,82 @@
   "id": "vibex-ai.todo",
   "slug": "todo",
   "name": "Workspace TODO",
-  "version": "0.1.2",
+  "nameLocales": {
+    "en": "Workspace TODO",
+    "zh-CN": "工作区待办",
+    "zh-TW": "工作區待辦",
+    "ja": "ワークスペース TODO",
+    "ko": "워크스페이스 TODO",
+    "de": "Workspace TODO",
+    "fr": "Tâches d'espace",
+    "es": "Tareas del espacio",
+    "pt-BR": "Tarefas do Workspace",
+    "ru": "Задачи проекта"
+  },
+  "version": "0.2.0",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
   "license": "MIT",
-  "description": "Native GPUI workspace TODO checklist panel with per-workspace KV persistence, priority cycling, filtering, and status badge sync.",
+  "description": "Deep native GPUI task workbench with 3-state workflow, subtasks, codebase TODO/FIXME scanner with file:line jump, TODO.md & Markdown import, smart quick-add syntax, and live 10-language UI.",
   "descriptionLocales": {
-    "en": "Native GPUI workspace TODO checklist panel with per-workspace KV persistence, priority cycling, filtering, and status badge sync.",
-    "zh-CN": "基于 nsh(js) 构建的原生工作区 TODO 面板插件，支持按工作区持久化存储、优先级切换、筛选过滤与状态栏角标同步。",
-    "zh-TW": "基於 nsh(js) 建構的原生工作區 TODO 面板外掛，支援依工作區持久化儲存、優先級切換、篩選與狀態列角標同步。",
-    "ja": "ワークスペースごとの永続保存、優先度切り替え、フィルタリング、ステータスバッジ同期を備えたネイティブ GPUI の TODO チェックリストパネル。",
-    "ko": "워크스페이스별 영구 저장, 우선순위 전환, 필터링 및 상태 표시줄 배지 동기화를 지원하는 네이티브 GPUI 워크스페이스 TODO 체크리스트 패널.",
-    "de": "Natives GPUI-TODO-Checklistenpanel mit arbeitsbereichsbezogener Speicherung, Prioritätswechsel, Filterung und Statusleisten-Badge-Synchronisation.",
-    "fr": "Panneau natif GPUI de liste de tâches par espace de travail avec persistance locale, gestion des priorités, filtrage et synchronisation du badge de statut.",
-    "es": "Panel nativo GPUI de lista de tareas por espacio de trabajo con almacenamiento persistente, rotación de prioridades, filtrado y sincronización de insignia de estado.",
-    "pt-BR": "Painel nativo GPUI de lista de tarefas por workspace com persistência local, alternância de prioridade, filtragem e sincronização do selo de status.",
-    "ru": "Нативная GPUI-панель списка задач рабочего пространства с локальным сохранением по проектам, переключением приоритетов, фильтрацией и синхронизацией счётчика в строке состояния."
+    "en": "Deep native GPUI task workbench with 3-state workflow, subtasks, codebase TODO/FIXME scanner with file:line jump, TODO.md & Markdown import, smart quick-add syntax, and live 10-language UI.",
+    "zh-CN": "深度重构的原生 GPUI 工作区待办工作台：支持三态流转、子任务清单、代码 TODO/FIXME 扫描与行号跳转、TODO.md/Markdown 导入导出、快捷语法输入与 10 语言实时切换。",
+    "zh-TW": "深度重構的原生 GPUI 工作區待辦工作台：支援三態流轉、子任務清單、程式碼 TODO/FIXME 掃描與行號跳轉、TODO.md/Markdown 匯入匯出、快捷語法與 10 語言即時切換。",
+    "ja": "3段階ステータス、サブタスク、行番号ジャンプ付きコード内 TODO/FIXME 検出、TODO.md・Markdown 取込、スマート記法、10 言語ライブ切替を備えたネイティブ GPUI タスクワークベンチ。",
+    "ko": "3단계 워크플로, 하위 작업, 줄 번호 점프 지원 코드 TODO/FIXME 스캔, TODO.md·Markdown 가져오기, 스마트 입력 문법 및 10개 언어 실시간 전환을 지원하는 네이티브 GPUI 작업 패널.",
+    "de": "Natives GPUI-Aufgaben-Workbench mit 3-Stufen-Workflow, Unteraufgaben, Code-TODO/FIXME-Scanner inkl. Zeilensprung, TODO.md- & Markdown-Import, Schnell-Syntax und 10 Sprachen live.",
+    "fr": "Atelier de tâches GPUI natif avec flux en 3 états, sous-tâches, scanner TODO/FIXME avec saut de ligne, import TODO.md/Markdown, saisie rapide intelligente et 10 langues en direct.",
+    "es": "Panel nativo GPUI de tareas con flujo de 3 estados, subtareas, escáner de TODO/FIXME con salto a línea, importación de TODO.md/Markdown, sintaxis rápida e interfaz en 10 idiomas.",
+    "pt-BR": "Painel nativo GPUI de tarefas com fluxo em 3 estados, subtarefas, scanner de TODO/FIXME com salto de linha, importação de TODO.md/Markdown, sintaxe rápida e 10 idiomas ao vivo.",
+    "ru": "Нативная GPUI-панель задач: 3-этапный статус, подзадачи, сканер TODO/FIXME в коде с переходом к строке, импорт TODO.md/Markdown, быстрый синтаксис и 10 языков в реальном времени."
   },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md",
+    "zh-TW": "README.zh-TW.md",
+    "ja": "README.ja.md",
+    "ko": "README.ko.md",
+    "de": "README.de.md",
+    "fr": "README.fr.md",
+    "es": "README.es.md",
+    "pt-BR": "README.pt-BR.md",
+    "ru": "README.ru.md"
+  },
+  "screenshots": [
+    {
+      "path": "assets/preview-workbench.png",
+      "caption": "Codebase TODO/FIXME scanner with one-click file:line jump & smart quick-add",
+      "captionLocales": {
+        "en": "Codebase TODO/FIXME scanner with one-click file:line jump & smart quick-add",
+        "zh-CN": "源码 TODO/FIXME 扫描、一键跳转到编辑器对应行、进度看板与快捷语法输入",
+        "zh-TW": "程式碼 TODO/FIXME 掃描、一鍵跳轉至編輯器對應行、進度看板與快捷語法輸入",
+        "ja": "コード内 TODO/FIXME 検出・行番号ワンクリックジャンプ・スマート入力",
+        "ko": "코드 TODO/FIXME 스캔, 원클릭 줄 번호 점프 및 스마트 빠른 입력",
+        "de": "Code-TODO/FIXME-Scanner mit Zeilensprung und smarter Schnelleingabe",
+        "fr": "Scanner TODO/FIXME avec saut de ligne en un clic et saisie intelligente",
+        "es": "Escáner TODO/FIXME con salto a línea en un clic y entrada rápida inteligente",
+        "pt-BR": "Scanner TODO/FIXME com salto para a linha em um clique e entrada rápida",
+        "ru": "Сканер TODO/FIXME в коде с переходом к строке и быстрым вводом задач"
+      }
+    },
+    {
+      "path": "assets/preview-inspector.png",
+      "caption": "Inline Task Inspector (subtasks, notes, file links, tags) & live 10-language Light/Dark UI",
+      "captionLocales": {
+        "en": "Inline Task Inspector (subtasks, notes, file links, tags) & live 10-language Light/Dark UI",
+        "zh-CN": "内联任务详情面板（子任务、备注、文件跳转、标签）与 10 语言深浅主题自适应",
+        "zh-TW": "內聯任務詳情面板（子任務、備註、檔案跳轉、標籤）與 10 語言深淺主題自適應",
+        "ja": "インライン詳細インスペクタ（サブタスク・メモ・ファイルリンク・タグ）と 10 言語ライト/ダーク対応",
+        "ko": "인라인 작업 상세 인스펙터(하위 작업·메모·파일 링크·태그) 및 10개 언어 라이트/다크 UI",
+        "de": "Inline-Aufgabeninspektor (Unteraufgaben, Notizen, Dateilinks, Tags) & 10 Sprachen Hell/Dunkel",
+        "fr": "Inspecteur de tâche intégré (sous-tâches, notes, liens fichiers, tags) et UI 10 langues",
+        "es": "Inspector integrado (subtareas, notas, enlaces de archivo, etiquetas) e interfaz en 10 idiomas",
+        "pt-BR": "Inspetor inline (subtarefas, notas, links de arquivo, tags) e interface em 10 idiomas",
+        "ru": "Встроенный инспектор задачи (подзадачи, заметки, ссылки на файлы, теги) и 10 языков"
+      }
+    }
+  ],
   "category": "native_ui",
   "tags": [
     "todo",
@@ -29,7 +87,8 @@
     "productivity",
     "native-ui",
     "nsh",
-    "official"
+    "official",
+    "i18n"
   ],
   "icon": "assets/icon.svg",
   "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/todo",
@@ -51,24 +110,124 @@
         "defaultPriority": {
           "type": "string",
           "title": "Default Task Priority",
-          "description": "Priority assigned to newly created tasks.",
+          "titleLocales": {
+            "zh-CN": "默认任务优先级",
+            "zh-TW": "預設任務優先級",
+            "ja": "デフォルトの優先度",
+            "ko": "기본 작업 우선순위",
+            "de": "Standard-Aufgabenpriorität",
+            "fr": "Priorité par défaut",
+            "es": "Prioridad predeterminada",
+            "pt-BR": "Prioridade padrão",
+            "ru": "Приоритет по умолчанию"
+          },
+          "description": "Priority assigned to newly created tasks when no !high/!med/!low token is entered.",
+          "descriptionLocales": {
+            "zh-CN": "未输入 !high/!med/!low 快捷标记时新建任务的默认优先级。",
+            "zh-TW": "未輸入 !high/!med/!low 快捷標記時新增任務的預設優先級。",
+            "ja": "!high/!med/!low を指定しない新規タスクの初期優先度です。",
+            "ko": "!high/!med/!low 토큰 없이 새 작업을 만들 때 적용되는 기본 우선순위입니다.",
+            "de": "Standardpriorität für neue Aufgaben ohne !high/!med/!low-Token.",
+            "fr": "Priorité attribuée aux nouvelles tâches sans jeton !high/!med/!low.",
+            "es": "Prioridad asignada a nuevas tareas sin indicador !high/!med/!low.",
+            "pt-BR": "Prioridade atribuída a novas tarefas sem o marcador !high/!med/!low.",
+            "ru": "Приоритет новых задач, если не указан маркер !high/!med/!low."
+          },
           "enum": [
-            "low",
+            "high",
             "medium",
-            "high"
+            "low"
           ],
           "default": "medium"
+        },
+        "defaultFilter": {
+          "type": "string",
+          "title": "Default Status View",
+          "titleLocales": {
+            "zh-CN": "默认状态视图",
+            "zh-TW": "預設狀態檢視",
+            "ja": "デフォルトの表示フィルター",
+            "ko": "기본 상태 보기",
+            "de": "Standard-Statusansicht",
+            "fr": "Vue de statut par défaut",
+            "es": "Vista de estado predeterminada",
+            "pt-BR": "Filtro de status padrão",
+            "ru": "Фильтр статуса по умолчанию"
+          },
+          "description": "Initial status tab selected when switching workspaces.",
+          "descriptionLocales": {
+            "zh-CN": "切换工作区时默认选中的任务状态筛选标签。",
+            "zh-TW": "切換工作區時預設選中的任務狀態篩選標籤。",
+            "ja": "ワークスペース切り替え時に初期選択されるステータスです。",
+            "ko": "워크스페이스를 전환할 때 기본으로 선택되는 상태 탭입니다.",
+            "de": "Beim Wechsel des Arbeitsbereichs vorausgewählte Status-Registerkarte.",
+            "fr": "Onglet de statut sélectionné par défaut au changement d'espace.",
+            "es": "Pestaña de estado seleccionada al cambiar de espacio de trabajo.",
+            "pt-BR": "Aba de status selecionada ao trocar de workspace.",
+            "ru": "Вкладка статуса, выбираемая при переключении проекта."
+          },
+          "enum": [
+            "all",
+            "todo",
+            "doing",
+            "done"
+          ],
+          "default": "all"
         },
         "showStatusBadge": {
           "type": "boolean",
           "title": "Show Open Count Badge",
+          "titleLocales": {
+            "zh-CN": "在状态栏显示未完成角标",
+            "zh-TW": "在狀態列顯示未完成角標",
+            "ja": "ステータスバーに未完了件数を表示",
+            "ko": "상태 표시줄에 미완료 개수 배지 표시",
+            "de": "Anzahl offener Aufgaben in der Statusleiste anzeigen",
+            "fr": "Afficher le badge du nombre de tâches ouvertes",
+            "es": "Mostrar insignia de tareas pendientes",
+            "pt-BR": "Exibir selo de tarefas abertas",
+            "ru": "Показывать счётчик открытых задач в строке состояния"
+          },
           "description": "Display the remaining task count in the Vibex status bar.",
+          "descriptionLocales": {
+            "zh-CN": "在 Vibex 底部状态栏同步展示当前工作区剩余待办数。",
+            "zh-TW": "在 Vibex 底部狀態列同步顯示目前工作區剩餘待辦數。",
+            "ja": "現在のワークスペースの未完了タスク数をステータスバーに表示します。",
+            "ko": "현재 워크스페이스의 남은 작업 수를 상태 표시줄에 표시합니다.",
+            "de": "Zeigt die Anzahl offener Aufgaben dieses Arbeitsbereichs in der Statusleiste an.",
+            "fr": "Affiche le nombre de tâches restantes dans la barre d'état Vibex.",
+            "es": "Muestra la cantidad de tareas restantes en la barra de estado de Vibex.",
+            "pt-BR": "Mostra a quantidade de tarefas restantes na barra de status do Vibex.",
+            "ru": "Отображает число незавершённых задач в строке состояния Vibex."
+          },
           "default": true
         },
         "autoSortCompleted": {
           "type": "boolean",
           "title": "Move Completed Tasks to Bottom",
-          "description": "Keep unfinished items grouped above completed items.",
+          "titleLocales": {
+            "zh-CN": "自动将已完成任务沉底",
+            "zh-TW": "自動將已完成任務沉底",
+            "ja": "完了タスクを自動で下部に移動",
+            "ko": "완료된 작업 자동으로 아래로 이동",
+            "de": "Erledigte Aufgaben nach unten verschieben",
+            "fr": "Déplacer les tâches terminées en bas",
+            "es": "Mover tareas completadas al final",
+            "pt-BR": "Mover tarefas concluídas para o final",
+            "ru": "Перемещать выполненные задачи вниз"
+          },
+          "description": "Keep in-progress and pending items grouped above completed items.",
+          "descriptionLocales": {
+            "zh-CN": "保持进行中与待开始的任务始终排在已完成任务上方。",
+            "zh-TW": "保持進行中與待開始的任務始終排在已完成任務上方。",
+            "ja": "進行中・未着手のタスクを常に完了済みより上に並べます。",
+            "ko": "진행 중 및 대기 작업을 완료된 작업 위에 유지합니다.",
+            "de": "Hält aktive und offene Aufgaben über erledigten Einträgen.",
+            "fr": "Garde les tâches actives et en attente au-dessus des tâches terminées.",
+            "es": "Mantiene las tareas activas y pendientes encima de las completadas.",
+            "pt-BR": "Mantém tarefas ativas e pendentes acima das concluídas.",
+            "ru": "Удерживает активные и запланированные задачи выше завершённых."
+          },
           "default": true
         }
       }

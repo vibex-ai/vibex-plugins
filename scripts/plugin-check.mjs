@@ -294,6 +294,51 @@ export function validateManifest(manifest) {
       message: "icon must be a safe relative package path",
     });
   }
+  if (manifest.readmeLocales != null) {
+    if (typeof manifest.readmeLocales !== "object" || Array.isArray(manifest.readmeLocales)) {
+      errors.push({
+        code: "plugin_manifest_readme_path_invalid",
+        path: "readmeLocales",
+        message: "readmeLocales must be an object mapping locale tags to relative paths",
+      });
+    } else {
+      for (const [tag, relPath] of Object.entries(manifest.readmeLocales)) {
+        if (!isSafeRelativePath(relPath)) {
+          errors.push({
+            code: "plugin_manifest_readme_path_invalid",
+            path: `readmeLocales.${tag}`,
+            message: `localized README path "${relPath}" must be a safe relative package path`,
+          });
+        }
+      }
+    }
+  }
+  if (manifest.screenshots != null) {
+    if (!Array.isArray(manifest.screenshots)) {
+      errors.push({
+        code: "plugin_manifest_screenshot_path_invalid",
+        path: "screenshots",
+        message: "screenshots must be an array",
+      });
+    } else {
+      if (manifest.screenshots.length > 8) {
+        errors.push({
+          code: "plugin_manifest_screenshots_limit",
+          path: "screenshots",
+          message: "at most 8 preview screenshots may be declared",
+        });
+      }
+      for (const [idx, shot] of manifest.screenshots.entries()) {
+        if (!shot || typeof shot !== "object" || !isSafeRelativePath(shot.path)) {
+          errors.push({
+            code: "plugin_manifest_screenshot_path_invalid",
+            path: `screenshots[${idx}].path`,
+            message: `screenshot path "${shot?.path}" must be a safe relative package path`,
+          });
+        }
+      }
+    }
+  }
   if (manifest.homepage != null && !isValidPublicHttpsUrl(manifest.homepage)) {
     errors.push({
       code: "plugin_url_rejected",
