@@ -429,6 +429,17 @@ export function validateRegistryPointer(entry, expectedFilenameSlug = null) {
   ) {
     errors.push("repository must be a canonical https://github.com/<owner>/<repo> URL");
   }
+  if (entry.path !== undefined && entry.path !== null) {
+    if (
+      typeof entry.path !== "string" ||
+      entry.path.length === 0 ||
+      entry.path.length > 200 ||
+      entry.path !== entry.path.trim() ||
+      !isSafeRelativePath(entry.path)
+    ) {
+      errors.push("path must be a safe relative subdirectory path without leading/trailing slashes (<=200 chars)");
+    }
+  }
   if (!ALLOWED_TRUST_TIERS.has(entry.trustTier)) {
     errors.push(`trustTier "${entry.trustTier}" must be official, verified, or community`);
   }
@@ -547,6 +558,7 @@ function checkRepository(repoRoot) {
   const registryDir = path.join(repoRoot, "registry");
   const seenIds = new Set();
   const seenSlugs = new Set();
+  const seenTargets = new Set();
   if (fs.existsSync(registryDir)) {
     const files = fs
       .readdirSync(registryDir)
@@ -576,6 +588,47 @@ function checkRepository(repoRoot) {
           allErrors.push(`registry/${file}: duplicate plugin slug "${entry.slug}"`);
         }
         seenSlugs.add(entry.slug);
+      }
+      if (typeof entry?.repository === "string") {
+        const targetKey = `${entry.repository.toLowerCase()}#${entry.path || ""}`;
+        if (seenTargets.has(targetKey)) {
+          allErrors.push(
+            `registry/${file}: duplicate repository target "${entry.repository}"${entry.path ? ` (path "${entry.path}")` : ""}`,
+          );
+        }
+        seenTargets.add(targetKey);
+      }
+      if (
+        typeof entry?.repository === "string" &&
+        entry.repository.toLowerCase() === "https://github.com/vibex-ai/vibex-plugins" &&
+        typeof entry?.path === "string" &&
+        isSafeRelativePath(entry.path)
+      ) {
+        const localManifestPath = path.join(repoRoot, entry.path, "vibex-plugin.json");
+        if (!fs.existsSync(localManifestPath)) {
+          allErrors.push(
+            `registry/${file}: monorepo plugin manifest not found at "${entry.path}/vibex-plugin.json"`,
+          );
+        } else {
+          try {
+            const manifest = JSON.parse(fs.readFileSync(localManifestPath, "utf8"));
+            for (const err of validateManifest(manifest)) {
+              allErrors.push(`${entry.path}/vibex-plugin.json: [${err.code}] ${err.message}`);
+            }
+            if (manifest.id !== entry.id) {
+              allErrors.push(
+                `registry/${file}: id "${entry.id}" does not match ${entry.path}/vibex-plugin.json id "${manifest.id}"`,
+              );
+            }
+            if (manifest.slug !== entry.slug) {
+              allErrors.push(
+                `registry/${file}: slug "${entry.slug}" does not match ${entry.path}/vibex-plugin.json slug "${manifest.slug}"`,
+              );
+            }
+          } catch (err) {
+            allErrors.push(`${entry.path}/vibex-plugin.json: invalid JSON (${err.message})`);
+          }
+        }
       }
     }
   }

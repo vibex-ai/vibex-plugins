@@ -1,0 +1,109 @@
+name: Release Official Monorepo Plugin
+
+on:
+  push:
+    tags:
+      - "*-v[0-9]*.[0-9]*.[0-9]*"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Plugin slug registered in registry/<slug>.json with a monorepo path"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Resolve plugin directory and validate version
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_SLUG: ${{ github.event.inputs.slug }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import fs from "node:fs";
+          import path from "node:path";
+
+          let slug = "";
+          let tagVersion = "";
+          if (process.env.EVENT_NAME === "push") {
+            const m = /^([a-z0-9]+(?:-[a-z0-9]+)*)-v(.+)$/.exec(process.env.REF_NAME || "");
+            if (!m) {
+              throw new Error(`Unsupported tag format: ${process.env.REF_NAME} (expected <slug>-v<semver>)`);
+            }
+            slug = m[1];
+            tagVersion = m[2];
+          } else {
+            slug = (process.env.INPUT_SLUG || "").trim();
+          }
+
+          const ptrPath = path.join("registry", `${slug}.json`);
+          if (!fs.existsSync(ptrPath)) {
+            throw new Error(`Registry pointer not found: ${ptrPath}`);
+          }
+          const ptr = JSON.parse(fs.readFileSync(ptrPath, "utf8"));
+          if (!ptr.path) {
+            throw new Error(`${ptrPath} does not declare a monorepo "path" field`);
+          }
+          if (ptr.repository.toLowerCase() !== "https://github.com/vibex-ai/vibex-plugins") {
+            throw new Error(`${ptrPath} repository must be https://github.com/vibex-ai/vibex-plugins for this workflow`);
+          }
+
+          const manifestPath = path.join(ptr.path, "vibex-plugin.json");
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+          if (manifest.slug !== slug) {
+            throw new Error(`Manifest slug "${manifest.slug}" does not match "${slug}"`);
+          }
+          if (tagVersion && manifest.version !== tagVersion) {
+            throw new Error(`Tag version "${tagVersion}" does not match manifest version "${manifest.version}"`);
+          }
+
+          const version = manifest.version;
+          const tag = `${slug}-v${version}`;
+          const out = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(out, `slug=${slug}\n`);
+          fs.appendFileSync(out, `name=${manifest.name}\n`);
+          fs.appendFileSync(out, `version=${version}\n`);
+          fs.appendFileSync(out, `tag=${tag}\n`);
+          fs.appendFileSync(out, `plugin_path=${ptr.path}\n`);
+          console.log(`Resolved ${manifest.id} (${ptr.path}) -> ${tag}`);
+          EOF
+
+      - name: Run registry validator and pack deterministic .vbxpkg
+        run: |
+          node scripts/plugin-check.mjs --all
+          node scripts/pack-plugin.mjs --dir "${{ steps.resolve.outputs.plugin_path }}" --out-dir dist-release
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.resolve.outputs.tag }}"
+          ARCHIVE="dist-release/${{ steps.resolve.outputs.slug }}-${{ steps.resolve.outputs.version }}.vbxpkg"
+          CHECKSUMS="dist-release/CHECKSUMS.sha256"
+          TITLE="${{ steps.resolve.outputs.name }} v${{ steps.resolve.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ARCHIVE" "$CHECKSUMS" --clobber
+          else
+            gh release create "$TAG" "$ARCHIVE" "$CHECKSUMS" \
+              --title "$TITLE" \
+              --notes "Official Vibex plugin release for \`${{ steps.resolve.outputs.slug }}\` v${{ steps.resolve.outputs.version }}."
+          fi
+
+  publish-catalog:
+    needs: release-plugin
+    uses: ./.github/workflows/publish-catalog.yml
+    secrets: inherit

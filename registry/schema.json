@@ -25,6 +25,13 @@
       "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
       "description": "Public GitHub repository URL hosting vibex-plugin.json and release assets."
     },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+      "description": "Optional relative subdirectory inside a monorepo hosting vibex-plugin.json and plugin assets (for example, 'official/my-plugin'). Omit when the plugin lives at the repository root."
+    },
     "trustTier": {
       "type": "string",
       "enum": ["official", "verified", "community"]

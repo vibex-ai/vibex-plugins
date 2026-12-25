@@ -9,9 +9,12 @@ import { fileURLToPath } from "node:url";
 import {
   buildCatalogEntryFromReleases,
   buildDistArtifacts,
+  extractReleaseSemver,
+  joinRepoPath,
   parseChecksumsSha256,
   splitDateWindow,
 } from "./build-catalog.mjs";
+import { packPluginDirectory } from "./pack-plugin.mjs";
 import {
   PLUGIN_MANIFEST_SCHEMA_VERSION,
   signPayload,
@@ -213,5 +216,212 @@ test("offline build signs catalog and advisories with Ed25519 and detects tamper
     assert.equal(directSig, catalogSig.trim());
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test("registry pointer accepts safe monorepo path and rejects traversal", () => {
+  assert.deepEqual(
+    validateRegistryPointer(
+      {
+        schemaVersion: "vibex-plugin-registry-entry.v1",
+        id: "vibex-ai.nord-frost",
+        slug: "nord-frost",
+        repository: "https://github.com/vibex-ai/vibex-plugins",
+        path: "official/nord-frost",
+        trustTier: "official",
+      },
+      "nord-frost",
+    ),
+    [],
+  );
+
+  for (const badPath of ["", "/official/nord-frost", "official/nord-frost/", "../escape", "a\\b"]) {
+    const errs = validateRegistryPointer(
+      {
+        schemaVersion: "vibex-plugin-registry-entry.v1",
+        id: "vibex-ai.nord-frost",
+        slug: "nord-frost",
+        repository: "https://github.com/vibex-ai/vibex-plugins",
+        path: badPath,
+        trustTier: "official",
+      },
+      "nord-frost",
+    );
+    assert.ok(errs.length > 0, `expected invalid path to fail: ${JSON.stringify(badPath)}`);
+  }
+});
+
+test("extractReleaseSemver enforces slug prefix for monorepo plugins", () => {
+  assert.equal(extractReleaseSemver("v1.2.3", "alpha", false), "1.2.3");
+  assert.equal(extractReleaseSemver("alpha-v1.2.3", "alpha", false), "1.2.3");
+  assert.equal(extractReleaseSemver("alpha@1.2.3", "alpha", false), "1.2.3");
+
+  assert.equal(extractReleaseSemver("alpha-v1.2.3", "alpha", true), "1.2.3");
+  assert.equal(extractReleaseSemver("alpha@v1.2.3", "alpha", true), "1.2.3");
+  assert.equal(extractReleaseSemver("alpha@1.2.3", "alpha", true), "1.2.3");
+  assert.equal(extractReleaseSemver("v1.2.3", "alpha", true), null);
+  assert.equal(extractReleaseSemver("beta-v1.2.3", "alpha", true), null);
+  assert.equal(joinRepoPath("official/alpha", "assets/icon.svg"), "official/alpha/assets/icon.svg");
+  assert.equal(joinRepoPath("", "assets/icon.svg"), "assets/icon.svg");
+});
+
+test("monorepo indexing isolates releases and builds subdirectory raw URLs per plugin", () => {
+  const shaAlpha = "1".repeat(64);
+  const shaBeta = "2".repeat(64);
+  const manifestAlpha = {
+    ...sampleManifest("0.3.0"),
+    id: "vibex-ai.alpha-theme",
+    slug: "alpha-theme",
+    name: "Alpha Theme",
+    publisher: "vibex-ai",
+    repository: "https://github.com/vibex-ai/vibex-plugins",
+  };
+  const manifestBeta = {
+    ...sampleManifest("1.0.0"),
+    id: "vibex-ai.beta-panel",
+    slug: "beta-panel",
+    name: "Beta Panel",
+    publisher: "vibex-ai",
+    category: "native_ui",
+    repository: "https://github.com/vibex-ai/vibex-plugins",
+    contributes: {
+      views: [{ id: "beta-main", title: "Beta", slot: "right_rail", entry: "ui/bundle.js" }],
+    },
+  };
+
+  const sharedReleases = [
+    {
+      tag_name: "v9.9.9",
+      draft: false,
+      prerelease: false,
+      published_at: "2026-12-20T00:00:00Z",
+      assets: [],
+    },
+    {
+      tag_name: "alpha-theme-v0.3.0",
+      draft: false,
+      prerelease: false,
+      published_at: "2026-12-24T00:00:00Z",
+      body: "Alpha release",
+      assets: [
+        {
+          name: "alpha-theme-0.3.0.vbxpkg",
+          size: 4096,
+          download_count: 19,
+          browser_download_url:
+            "https://github.com/vibex-ai/vibex-plugins/releases/download/alpha-theme-v0.3.0/alpha-theme-0.3.0.vbxpkg",
+        },
+      ],
+    },
+    {
+      tag_name: "beta-panel-v1.0.0",
+      draft: false,
+      prerelease: false,
+      published_at: "2026-12-25T00:00:00Z",
+      body: "Beta release",
+      assets: [
+        {
+          name: "beta-panel-1.0.0.vbxpkg",
+          size: 8192,
+          download_count: 42,
+          browser_download_url:
+            "https://github.com/vibex-ai/vibex-plugins/releases/download/beta-panel-v1.0.0/beta-panel-1.0.0.vbxpkg",
+        },
+      ],
+    },
+  ];
+
+  const alphaEntry = buildCatalogEntryFromReleases({
+    repoMeta: {
+      owner: "vibex-ai",
+      repo: "vibex-plugins",
+      repositoryUrl: "https://github.com/vibex-ai/vibex-plugins",
+      subpath: "official/alpha-theme",
+      stars: 120,
+      trustTier: "official",
+      expectedId: "vibex-ai.alpha-theme",
+      expectedSlug: "alpha-theme",
+    },
+    releases: sharedReleases,
+    advisories: [],
+    manifestByTag: new Map([["alpha-theme-v0.3.0", manifestAlpha]]),
+    checksumsByTag: new Map([
+      ["alpha-theme-v0.3.0", parseChecksumsSha256(`${shaAlpha}  alpha-theme-0.3.0.vbxpkg\n`)],
+    ]),
+  });
+
+  const betaEntry = buildCatalogEntryFromReleases({
+    repoMeta: {
+      owner: "vibex-ai",
+      repo: "vibex-plugins",
+      repositoryUrl: "https://github.com/vibex-ai/vibex-plugins",
+      subpath: "official/beta-panel",
+      stars: 120,
+      trustTier: "official",
+      expectedId: "vibex-ai.beta-panel",
+      expectedSlug: "beta-panel",
+    },
+    releases: sharedReleases,
+    advisories: [],
+    manifestByTag: new Map([["beta-panel-v1.0.0", manifestBeta]]),
+    checksumsByTag: new Map([
+      ["beta-panel-v1.0.0", parseChecksumsSha256(`${shaBeta}  beta-panel-1.0.0.vbxpkg\n`)],
+    ]),
+  });
+
+  assert.ok(alphaEntry && betaEntry);
+  assert.equal(alphaEntry.entry.latestVersion, "0.3.0");
+  assert.equal(alphaEntry.entry.downloads, 19);
+  assert.equal(
+    alphaEntry.iconUrl,
+    "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/alpha-theme-v0.3.0/official/alpha-theme/assets/icon.svg",
+  );
+  assert.equal(
+    alphaEntry.readmeUrl,
+    "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/alpha-theme-v0.3.0/official/alpha-theme/README.md",
+  );
+  assert.equal(
+    alphaEntry.entry.repositoryUrl,
+    "https://github.com/vibex-ai/vibex-plugins/tree/alpha-theme-v0.3.0/official/alpha-theme",
+  );
+
+  assert.equal(betaEntry.entry.latestVersion, "1.0.0");
+  assert.equal(betaEntry.entry.downloads, 42);
+  assert.equal(
+    betaEntry.readmeUrl,
+    "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/beta-panel-v1.0.0/official/beta-panel/README.md",
+  );
+});
+
+test("packPluginDirectory creates deterministic valid .vbxpkg archives and checksums", () => {
+  const tmpBase = path.join(os.homedir(), "tmp");
+  fs.mkdirSync(tmpBase, { recursive: true });
+  const workDir = fs.mkdtempSync(path.join(tmpBase, "vibex-pack-test-"));
+  try {
+    const pluginDir = path.join(workDir, "plugin");
+    fs.mkdirSync(path.join(pluginDir, "assets"), { recursive: true });
+    fs.mkdirSync(path.join(pluginDir, "themes"), { recursive: true });
+    fs.writeFileSync(
+      path.join(pluginDir, "vibex-plugin.json"),
+      JSON.stringify(sampleManifest("1.2.3"), null, 2),
+      "utf8",
+    );
+    fs.writeFileSync(path.join(pluginDir, "assets", "icon.svg"), "<svg/>", "utf8");
+    fs.writeFileSync(path.join(pluginDir, "themes", "ink-mountain.json"), "{}", "utf8");
+    fs.writeFileSync(path.join(pluginDir, ".gitignore"), "*.log\n", "utf8");
+
+    const out1 = path.join(workDir, "out1");
+    const out2 = path.join(workDir, "out2");
+    const r1 = packPluginDirectory({ pluginDir, outDir: out1 });
+    const r2 = packPluginDirectory({ pluginDir, outDir: out2 });
+
+    assert.equal(r1.archiveName, "ink-mountain-1.2.3.vbxpkg");
+    assert.equal(r1.fileCount, 3);
+    assert.equal(r1.sha256, r2.sha256);
+    assert.deepEqual(fs.readFileSync(r1.archivePath), fs.readFileSync(r2.archivePath));
+    const checksumLine = fs.readFileSync(r1.checksumPath, "utf8").trim();
+    assert.equal(checksumLine, `${r1.sha256}  ink-mountain-1.2.3.vbxpkg`);
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true });
   }
 });

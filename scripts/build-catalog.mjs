@@ -40,12 +40,29 @@ export function parseGitHubRepoUrl(url) {
   return { owner: m[1], repo: m[2] };
 }
 
-export function extractReleaseSemver(tagName, slug) {
+export function normalizeSubpath(subpath) {
+  if (typeof subpath !== "string") return "";
+  return subpath.trim().replace(/^\/+|\/+$/g, "");
+}
+
+export function joinRepoPath(subpath, relPath) {
+  const cleanSub = normalizeSubpath(subpath);
+  const cleanRel = String(relPath || "").replace(/^\/+/, "");
+  return cleanSub ? `${cleanSub}/${cleanRel}` : cleanRel;
+}
+
+export function extractReleaseSemver(tagName, slug, requireSlugPrefix = false) {
   if (typeof tagName !== "string") return null;
   const candidates = [];
-  if (tagName.startsWith("v")) candidates.push(tagName.slice(1));
-  if (slug && tagName.startsWith(`${slug}@`)) candidates.push(tagName.slice(slug.length + 1));
-  candidates.push(tagName);
+  if (slug) {
+    if (tagName.startsWith(`${slug}-v`)) candidates.push(tagName.slice(slug.length + 2));
+    if (tagName.startsWith(`${slug}@v`)) candidates.push(tagName.slice(slug.length + 2));
+    if (tagName.startsWith(`${slug}@`)) candidates.push(tagName.slice(slug.length + 1));
+  }
+  if (!requireSlugPrefix) {
+    if (tagName.startsWith("v")) candidates.push(tagName.slice(1));
+    candidates.push(tagName);
+  }
   for (const c of candidates) {
     if (isValidSemver(c)) return c;
   }
@@ -133,13 +150,15 @@ async function discoverTopicRepos(token, nowIso) {
     }
     for (const item of first.items || []) {
       if (item && !item.private && item.html_url) {
-        repos.set(item.html_url.toLowerCase(), {
+        repos.set(`${item.html_url.toLowerCase()}#`, {
           owner: item.owner.login,
           repo: item.name,
           repositoryUrl: item.html_url,
+          subpath: "",
           stars: Number(item.stargazers_count || 0),
           trustTier: "community",
           expectedId: null,
+          expectedSlug: null,
         });
       }
     }
@@ -151,13 +170,15 @@ async function discoverTopicRepos(token, nowIso) {
       );
       for (const item of next.items || []) {
         if (item && !item.private && item.html_url) {
-          repos.set(item.html_url.toLowerCase(), {
+          repos.set(`${item.html_url.toLowerCase()}#`, {
             owner: item.owner.login,
             repo: item.name,
             repositoryUrl: item.html_url,
+            subpath: "",
             stars: Number(item.stargazers_count || 0),
             trustTier: "community",
             expectedId: null,
+            expectedSlug: null,
           });
         }
       }
@@ -173,6 +194,8 @@ export function buildCatalogEntryFromReleases({
   manifestByTag,
   checksumsByTag,
 }) {
+  const subpath = normalizeSubpath(repoMeta.subpath);
+  const requireSlugPrefix = Boolean(subpath);
   const validVersions = [];
   let latestManifest = null;
   let latestTag = null;
@@ -184,8 +207,9 @@ export function buildCatalogEntryFromReleases({
     if (!manifest) continue;
     if (validateManifest(manifest).length > 0) continue;
     if (repoMeta.expectedId && manifest.id !== repoMeta.expectedId) continue;
+    if (repoMeta.expectedSlug && manifest.slug !== repoMeta.expectedSlug) continue;
 
-    const ver = extractReleaseSemver(rel.tag_name, manifest.slug);
+    const ver = extractReleaseSemver(rel.tag_name, manifest.slug, requireSlugPrefix);
     if (!ver || ver !== manifest.version) continue;
 
     const archiveName = `${manifest.slug}-${ver}.vbxpkg`;
@@ -240,10 +264,14 @@ export function buildCatalogEntryFromReleases({
   validVersions.sort((a, b) => compareSemver(b.version, a.version));
   const newest = validVersions[0];
   const contributes = latestManifest.contributes || {};
+  const encodedTag = encodeURIComponent(latestTag);
   const iconUrl = latestManifest.icon
-    ? `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${latestTag}/${latestManifest.icon}`
+    ? `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${encodedTag}/${joinRepoPath(subpath, latestManifest.icon)}`
     : `https://github.com/${repoMeta.owner}.png?size=96`;
-  const readmeUrl = `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${latestTag}/README.md`;
+  const readmeUrl = `https://raw.githubusercontent.com/${repoMeta.owner}/${repoMeta.repo}/${encodedTag}/${joinRepoPath(subpath, "README.md")}`;
+  const repositoryUrl = subpath
+    ? `${repoMeta.repositoryUrl}/tree/${encodedTag}/${subpath}`
+    : repoMeta.repositoryUrl;
 
   return {
     entry: {
@@ -258,7 +286,7 @@ export function buildCatalogEntryFromReleases({
       latestVersion: newest.version,
       compatibleVersion: newest.version,
       minVibexVersion: latestManifest.minVibexVersion,
-      repositoryUrl: repoMeta.repositoryUrl,
+      repositoryUrl,
       homepageUrl: latestManifest.homepage || null,
       license: latestManifest.license || null,
       stars: Number(repoMeta.stars || 0),
@@ -320,24 +348,52 @@ function loadAdvisories(repoRoot, nowIso, nowMs) {
   };
 }
 
-async function indexSingleRepository(repoMeta, advisories, token) {
-  const { owner, repo } = repoMeta;
-  let stars = repoMeta.stars;
-  if (stars == null) {
-    const repoInfo = await githubFetchJson(`${GITHUB_API}/repos/${owner}/${repo}`, token);
-    if (repoInfo.private || repoInfo.archived) return null;
-    stars = Number(repoInfo.stargazers_count || 0);
+async function fetchRepositorySnapshot(owner, repo, token, cache) {
+  const key = `${owner}/${repo}`.toLowerCase();
+  if (cache.has(key)) return cache.get(key);
+
+  const repoInfo = await githubFetchJson(`${GITHUB_API}/repos/${owner}/${repo}`, token);
+  if (repoInfo.private || repoInfo.archived) {
+    cache.set(key, null);
+    return null;
   }
-  const releases = await githubFetchJson(
-    `${GITHUB_API}/repos/${owner}/${repo}/releases?per_page=30`,
-    token,
-  );
+  const stars = Number(repoInfo.stargazers_count || 0);
+  const releases = [];
+  for (let page = 1; page <= 3; page += 1) {
+    const batch = await githubFetchJson(
+      `${GITHUB_API}/repos/${owner}/${repo}/releases?per_page=100&page=${page}`,
+      token,
+    );
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    releases.push(...batch);
+    if (batch.length < 100) break;
+  }
+  const snapshot = { stars, releases };
+  cache.set(key, snapshot);
+  return snapshot;
+}
+
+async function indexSingleRepository(repoMeta, advisories, token, repoCache = new Map()) {
+  const { owner, repo } = repoMeta;
+  const subpath = normalizeSubpath(repoMeta.subpath);
+  const requireSlugPrefix = Boolean(subpath);
+  const snapshot = await fetchRepositorySnapshot(owner, repo, token, repoCache);
+  if (!snapshot) return null;
+
+  const stars = repoMeta.stars ?? snapshot.stars;
+  const releases = snapshot.releases;
   const manifestByTag = new Map();
   const checksumsByTag = new Map();
+  const manifestRelPath = joinRepoPath(subpath, "vibex-plugin.json");
 
   for (const rel of releases) {
     if (!rel || rel.draft || rel.prerelease) continue;
-    const rawManifestUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(rel.tag_name)}/vibex-plugin.json`;
+    if (requireSlugPrefix && repoMeta.expectedSlug) {
+      if (!extractReleaseSemver(rel.tag_name, repoMeta.expectedSlug, true)) {
+        continue;
+      }
+    }
+    const rawManifestUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(rel.tag_name)}/${manifestRelPath}`;
     try {
       const rawManifest = await fetchText(rawManifestUrl, token, 256 * 1024);
       manifestByTag.set(rel.tag_name, JSON.parse(rawManifest));
@@ -356,13 +412,15 @@ async function indexSingleRepository(repoMeta, advisories, token) {
   }
 
   return buildCatalogEntryFromReleases({
-    repoMeta: { ...repoMeta, stars },
+    repoMeta: { ...repoMeta, subpath, stars },
     releases,
     advisories,
     manifestByTag,
     checksumsByTag,
   });
 }
+
+const TRUST_TIER_RANK = { official: 3, verified: 2, community: 1 };
 
 export async function buildDistArtifacts({
   repoRoot,
@@ -387,33 +445,50 @@ export async function buildDistArtifacts({
   for (const ptr of pointers) {
     const parsed = parseGitHubRepoUrl(ptr.repository);
     if (!parsed) continue;
-    const key = ptr.repository.toLowerCase();
+    const subpath = normalizeSubpath(ptr.path);
+    const key = `${ptr.repository.toLowerCase()}#${subpath}`;
     const existing = candidates.get(key);
     candidates.set(key, {
       owner: parsed.owner,
       repo: parsed.repo,
       repositoryUrl: ptr.repository,
+      subpath,
       stars: existing?.stars ?? null,
       trustTier: ptr.trustTier,
       expectedId: ptr.id,
+      expectedSlug: ptr.slug,
     });
   }
 
-  const entries = [];
+  const entriesById = new Map();
   if (!offline) {
+    const repoCache = new Map();
     for (const repoMeta of candidates.values()) {
       try {
         const indexed = await indexSingleRepository(
           repoMeta,
           advisoriesDoc.advisories,
           githubToken,
+          repoCache,
         );
-        if (indexed) entries.push(indexed);
+        if (indexed) {
+          const prev = entriesById.get(indexed.entry.pluginId);
+          if (
+            !prev ||
+            (TRUST_TIER_RANK[indexed.entry.trustTier] || 0) >
+              (TRUST_TIER_RANK[prev.entry.trustTier] || 0)
+          ) {
+            entriesById.set(indexed.entry.pluginId, indexed);
+          }
+        }
       } catch (err) {
-        console.warn(`WARN: skipped ${repoMeta.repositoryUrl}: ${err.message}`);
+        const suffix = repoMeta.subpath ? ` (${repoMeta.subpath})` : "";
+        console.warn(`WARN: skipped ${repoMeta.repositoryUrl}${suffix}: ${err.message}`);
       }
     }
   }
+
+  const entries = Array.from(entriesById.values());
 
   entries.sort((a, b) => {
     if (b.entry.stars !== a.entry.stars) return b.entry.stars - a.entry.stars;

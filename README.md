@@ -12,10 +12,12 @@ Vibex discovers plugins and themes through two tracks, indexed automatically eve
    - Publish a GitHub Release tagged `v<semver>` (or `<slug>@<semver>`) attaching:
      - `<slug>-<version>.vbxpkg` (ZIP or `.tar.gz` package archive)
      - `CHECKSUMS.sha256` (matching `<sha256>  <slug>-<version>.vbxpkg`)
-2. **Fast-Track Curated Registry PR (Official / Verified)**
+2. **Fast-Track Curated Registry PR (Official / Verified — Single-Repo or Monorepo)**
    - Open a Pull Request adding `registry/<slug>.json` conforming to `registry/schema.json`.
-   - `verify-pr.yml` validates the pointer, repository URL, and metadata automatically.
-   - Merging to `main` triggers immediate catalog indexing and Ed25519 signing.
+   - For single-plugin repositories, omit `path` and tag releases `v<semver>`.
+   - For monorepo plugins (including official plugins hosted under [`official/<slug>/`](official/README.md)), set `"path": "official/<slug>"` and tag releases `<slug>-v<semver>` (URL- and CDN-safe).
+   - `verify-pr.yml` validates the pointer, repository URL, optional monorepo manifest, and metadata automatically.
+   - Merging to `main` or pushing `<slug>-v<semver>` triggers catalog indexing, Ed25519 signing, and jsDelivr CDN cache purging.
 
 ## Static Catalog Endpoints (`dist` branch)
 
