@@ -15,7 +15,7 @@
     "pt-BR": "Conector Notion",
     "ru": "Коннектор Notion"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
