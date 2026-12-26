@@ -568,3 +568,68 @@ test("extractThemeSwatch extracts distinct dark and light palettes for catalog t
   });
   assert.deepEqual(indexed.entry.themeSwatch, auroraSwatch);
 });
+
+test("validateManifest and buildCatalogEntryFromReleases support iconLight and iconDark variants", () => {
+  const manifest = {
+    schemaVersion: "vibex-plugin.v1",
+    id: "acme.themed-tool",
+    slug: "themed-tool",
+    name: "Themed Tool",
+    version: "1.0.0",
+    minVibexVersion: "0.2.0",
+    publisher: "acme",
+    license: "MIT",
+    description: "Dual-mode icon plugin",
+    category: "productivity",
+    icon: "assets/icon.svg",
+    iconLight: "assets/icon-light.svg",
+    iconDark: "assets/icon-dark.svg",
+  };
+  assert.deepEqual(validateManifest(manifest), []);
+  assert.ok(
+    validateManifest({ ...manifest, iconLight: "../evil.svg" }).some(
+      (e) => e.code === "plugin_manifest_icon_path_invalid",
+    ),
+  );
+  const sha = "d".repeat(64);
+  const entry = buildCatalogEntryFromReleases({
+    repoMeta: {
+      owner: "acme",
+      repo: "vibex-plugin-themed-tool",
+      repositoryUrl: "https://github.com/acme/vibex-plugin-themed-tool",
+      subpath: "",
+      stars: 0,
+      trustTier: "community",
+      expectedId: null,
+      expectedSlug: null,
+    },
+    releases: [
+      {
+        tag_name: "v1.0.0",
+        draft: false,
+        prerelease: false,
+        published_at: "2026-12-26T00:00:00Z",
+        assets: [
+          {
+            name: "themed-tool-1.0.0.vbxpkg",
+            size: 1024,
+            download_count: 1,
+            browser_download_url:
+              "https://github.com/acme/vibex-plugin-themed-tool/releases/download/v1.0.0/themed-tool-1.0.0.vbxpkg",
+          },
+        ],
+      },
+    ],
+    advisories: [],
+    manifestByTag: new Map([["v1.0.0", manifest]]),
+    checksumsByTag: new Map([["v1.0.0", parseChecksumsSha256(`${sha}  themed-tool-1.0.0.vbxpkg\n`)]]),
+  });
+  assert.equal(
+    entry.iconLightUrl,
+    "https://raw.githubusercontent.com/acme/vibex-plugin-themed-tool/v1.0.0/assets/icon-light.svg",
+  );
+  assert.equal(
+    entry.iconDarkUrl,
+    "https://raw.githubusercontent.com/acme/vibex-plugin-themed-tool/v1.0.0/assets/icon-dark.svg",
+  );
+});

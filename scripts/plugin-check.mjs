@@ -302,12 +302,14 @@ export function validateManifest(manifest) {
       message: `category "${manifest.category}" is invalid`,
     });
   }
-  if (manifest.icon != null && !isSafeRelativePath(manifest.icon)) {
-    errors.push({
-      code: "plugin_manifest_icon_path_invalid",
-      path: "icon",
-      message: "icon must be a safe relative package path",
-    });
+  for (const field of ["icon", "iconLight", "iconDark"]) {
+    if (manifest[field] != null && !isSafeRelativePath(manifest[field])) {
+      errors.push({
+        code: "plugin_manifest_icon_path_invalid",
+        path: field,
+        message: `${field} must be a safe relative package path`,
+      });
+    }
   }
   if (manifest.readmeLocales != null) {
     if (typeof manifest.readmeLocales !== "object" || Array.isArray(manifest.readmeLocales)) {
@@ -384,6 +386,15 @@ export function validateManifest(manifest) {
         path: "contributes.views",
         message: `view entry "${view.entry}" must be a safe relative path`,
       });
+    }
+    for (const field of ["icon", "iconLight", "iconDark"]) {
+      if (view[field] != null && !isSafeRelativePath(view[field])) {
+        errors.push({
+          code: "plugin_manifest_icon_path_invalid",
+          path: `contributes.views.${field}`,
+          message: `view ${field} "${view[field]}" must be a safe relative package path`,
+        });
+      }
     }
   }
   for (const theme of contributes.themes || []) {

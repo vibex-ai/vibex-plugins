@@ -356,6 +356,12 @@ export function buildCatalogEntryFromReleases({
   const iconUrl = latestManifest.icon
     ? `${rawBase}/${joinRepoPath(subpath, latestManifest.icon)}`
     : `https://github.com/${repoMeta.owner}.png?size=96`;
+  const iconLightUrl = latestManifest.iconLight
+    ? `${rawBase}/${joinRepoPath(subpath, latestManifest.iconLight)}`
+    : null;
+  const iconDarkUrl = latestManifest.iconDark
+    ? `${rawBase}/${joinRepoPath(subpath, latestManifest.iconDark)}`
+    : null;
   const readmeUrl = `${rawBase}/${joinRepoPath(subpath, "README.md")}`;
   const readmeLocales = {};
   if (latestManifest.readmeLocales && typeof latestManifest.readmeLocales === "object") {
@@ -412,6 +418,8 @@ export function buildCatalogEntryFromReleases({
     },
     manifest: latestManifest,
     iconUrl,
+    ...(iconLightUrl ? { iconLightUrl } : {}),
+    ...(iconDarkUrl ? { iconDarkUrl } : {}),
     readmeUrl,
     ...(Object.keys(readmeLocales).length > 0 ? { readmeLocales } : {}),
     ...(screenshots.length > 0 ? { screenshots } : {}),
