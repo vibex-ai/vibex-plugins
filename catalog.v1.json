@@ -1,0 +1,2110 @@
+{
+  "schemaVersion": "vibex-plugin-catalog.v1",
+  "generatedAt": "2026-12-26T22:33:09.177Z",
+  "generatedAtMs": 1798324389177,
+  "registryRepo": "vibex-ai/vibex-plugins",
+  "entries": [
+    {
+      "entry": {
+        "pluginId": "vibex-ai.christmas-theme",
+        "slug": "christmas-theme",
+        "name": "Christmas Theme",
+        "nameLocales": {
+          "en": "Christmas Theme",
+          "zh-CN": "圣诞节主题",
+          "zh-TW": "聖誕節主題",
+          "ja": "クリスマス テーマ",
+          "ko": "크리스마스 테마",
+          "de": "Weihnachts-Theme",
+          "fr": "Thème de Noël",
+          "es": "Tema de Navidad",
+          "pt-BR": "Tema de Natal",
+          "ru": "Рождественская тема"
+        },
+        "publisher": "vibex-ai",
+        "trustTier": "official",
+        "category": "theme",
+        "description": "Festive Christmas Theme Pack v2 with Light & Dark winter pine wallpapers, composer Santa hat & fairy lights, snowfall atmosphere, festive border glow, and holiday icon overrides.",
+        "descriptionLocales": {
+          "en": "Festive Christmas Theme Pack v2 with Light & Dark winter pine wallpapers, composer Santa hat & fairy lights, snowfall atmosphere, festive border glow, and holiday icon overrides.",
+          "zh-CN": "圣诞节深度主题包 v2：包含圣诞夜深浅双色壁纸、输入框圣诞帽与彩灯挂件、飘雪氛围特效、暖金红绿输入框流光与雪花/圣诞星图标替换。",
+          "zh-TW": "聖誕節深度主題包 v2：包含聖誕夜深淺雙色桌布、輸入框聖誕帽與彩燈掛件、飄雪氛圍特效、暖金紅綠輸入框流光與雪花/聖誕星圖示替換。",
+          "ja": "クリスマス仕様のテーマパック v2：ライト／ダークの冬松壁紙、入力欄のサンタ帽とイルミネーション装飾、雪の舞う演出、ホリデー仕様のボーダー発光とアイコン差し替えを収録。",
+          "ko": "크리스마스 테마 팩 v2: 라이트/다크 겨울 소나무 배경화면, 입력창 산타 모자 및 전구 장식, 눈 내리는 분위기 효과, 축제 테두리 글로우 및 홀리데이 아이콘 교체 포함.",
+          "de": "Festliches Weihnachts-Theme-Paket v2 mit hellen & dunklen Winterkiefern-Hintergründen, Weihnachtsmütze & Lichterkette am Eingabefeld, Schneefall-Atmosphäre, festlichem Rahmenleuchten und Feiertags-Icons.",
+          "fr": "Pack de thème de Noël v2 avec fonds d'écran de pins hivernaux clair/sombre, bonnet de Noël et guirlande sur la zone de saisie, chutes de neige, lueur festive et icônes de saison.",
+          "es": "Paquete temático navideño v2 con fondos de pinos invernales claro y oscuro, gorro de Papá Noel y luces en el editor, efecto de nieve, brillo festivo en el borde e iconos navideños.",
+          "pt-BR": "Pacote de tema natalino v2 com papéis de parede de pinheiros no modo claro e escuro, gorro de Papai Noel e pisca-pisca no campo de texto, neve caindo, brilho festivo na borda e ícones temáticos.",
+          "ru": "Праздничная рождественская тема v2: светлые и тёмные зимние обои с хвойным лесом, шапка Санты и гирлянда у поля ввода, эффект снегопада, праздничное свечение рамки и сезонные иконки."
+        },
+        "latestVersion": "0.3.0",
+        "compatibleVersion": "0.3.0",
+        "minVibexVersion": "0.2.0",
+        "repositoryUrl": "https://github.com/vibex-ai/vibex-plugins/tree/christmas-theme-v0.3.0/official/christmas-theme",
+        "homepageUrl": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/christmas-theme",
+        "license": "MIT",
+        "stars": 0,
+        "downloads": 9,
+        "hasNativeUi": false,
+        "hasThemes": true,
+        "hasMcpServers": false,
+        "updatedAtMs": 1798172397000,
+        "themeSwatch": {
+          "dark": [
+            "#0c1410",
+            "#1c2d25",
+            "#c7343a",
+            "#4ea874",
+            "#e6b85c"
+          ],
+          "light": [
+            "#fcf9f2",
+            "#e7f0ea",
+            "#b3242b",
+            "#1d6b45",
+            "#b88214"
+          ]
+        }
+      },
+      "manifest": {
+        "schemaVersion": "vibex-plugin.v1",
+        "id": "vibex-ai.christmas-theme",
+        "slug": "christmas-theme",
+        "name": "Christmas Theme",
+        "version": "0.3.0",
+        "minVibexVersion": "0.2.0",
+        "publisher": "vibex-ai",
+        "license": "MIT",
+        "description": "Festive Christmas Theme Pack v2 with Light & Dark winter pine wallpapers, composer Santa hat & fairy lights, snowfall atmosphere, festive border glow, and holiday icon overrides.",
+        "descriptionLocales": {
+          "en": "Festive Christmas Theme Pack v2 with Light & Dark winter pine wallpapers, composer Santa hat & fairy lights, snowfall atmosphere, festive border glow, and holiday icon overrides.",
+          "zh-CN": "圣诞节深度主题包 v2：包含圣诞夜深浅双色壁纸、输入框圣诞帽与彩灯挂件、飘雪氛围特效、暖金红绿输入框流光与雪花/圣诞星图标替换。",
+          "zh-TW": "聖誕節深度主題包 v2：包含聖誕夜深淺雙色桌布、輸入框聖誕帽與彩燈掛件、飄雪氛圍特效、暖金紅綠輸入框流光與雪花/聖誕星圖示替換。",
+          "ja": "クリスマス仕様のテーマパック v2：ライト／ダークの冬松壁紙、入力欄のサンタ帽とイルミネーション装飾、雪の舞う演出、ホリデー仕様のボーダー発光とアイコン差し替えを収録。",
+          "ko": "크리스마스 테마 팩 v2: 라이트/다크 겨울 소나무 배경화면, 입력창 산타 모자 및 전구 장식, 눈 내리는 분위기 효과, 축제 테두리 글로우 및 홀리데이 아이콘 교체 포함.",
+          "de": "Festliches Weihnachts-Theme-Paket v2 mit hellen & dunklen Winterkiefern-Hintergründen, Weihnachtsmütze & Lichterkette am Eingabefeld, Schneefall-Atmosphäre, festlichem Rahmenleuchten und Feiertags-Icons.",
+          "fr": "Pack de thème de Noël v2 avec fonds d'écran de pins hivernaux clair/sombre, bonnet de Noël et guirlande sur la zone de saisie, chutes de neige, lueur festive et icônes de saison.",
+          "es": "Paquete temático navideño v2 con fondos de pinos invernales claro y oscuro, gorro de Papá Noel y luces en el editor, efecto de nieve, brillo festivo en el borde e iconos navideños.",
+          "pt-BR": "Pacote de tema natalino v2 com papéis de parede de pinheiros no modo claro e escuro, gorro de Papai Noel e pisca-pisca no campo de texto, neve caindo, brilho festivo na borda e ícones temáticos.",
+          "ru": "Праздничная рождественская тема v2: светлые и тёмные зимние обои с хвойным лесом, шапка Санты и гирлянда у поля ввода, эффект снегопада, праздничное свечение рамки и сезонные иконки."
+        },
+        "category": "theme",
+        "tags": [
+          "theme",
+          "christmas",
+          "holiday",
+          "wallpaper",
+          "decorations",
+          "effects",
+          "light",
+          "dark",
+          "official"
+        ],
+        "icon": "assets/icon.svg",
+        "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/christmas-theme",
+        "repository": "https://github.com/vibex-ai/vibex-plugins",
+        "contributes": {
+          "themes": [
+            {
+              "path": "themes/christmas.json",
+              "wallpaper": {
+                "dark": "assets/wallpaper-dark.jpg",
+                "light": "assets/wallpaper-light.jpg",
+                "fit": "cover",
+                "dimPercent": 36,
+                "blurPercent": 0
+              },
+              "iconOverrides": {
+                "composer_send": "assets/icons/send-snowflake.svg",
+                "composer_sparkle": "assets/icons/sparkle-star.svg",
+                "brand_mark": "assets/icons/brand-pine.svg"
+              },
+              "decorations": [
+                {
+                  "slot": "composer_top_left",
+                  "asset": "assets/santa-hat.png",
+                  "width": 52,
+                  "height": 46,
+                  "offsetX": -14,
+                  "offsetY": -24,
+                  "opacity": 0.98
+                },
+                {
+                  "slot": "composer_top_right",
+                  "asset": "assets/holly-corner.png",
+                  "width": 32,
+                  "height": 32,
+                  "offsetX": -6,
+                  "offsetY": -14,
+                  "opacity": 0.94
+                },
+                {
+                  "slot": "composer_top_edge",
+                  "asset": "assets/composer-lights.png",
+                  "width": 440,
+                  "height": 18,
+                  "offsetX": 40,
+                  "offsetY": -7,
+                  "opacity": 0.86
+                },
+                {
+                  "slot": "sidebar_footer",
+                  "asset": "assets/sidebar-tree.png",
+                  "width": 44,
+                  "height": 52,
+                  "offsetX": 10,
+                  "offsetY": 10,
+                  "opacity": 0.85
+                }
+              ],
+              "effects": {
+                "composerBorder": {
+                  "kind": "festive_shimmer",
+                  "colors": [
+                    "#c7343a",
+                    "#e6b85c",
+                    "#3ca367"
+                  ],
+                  "intensity": 0.78,
+                  "animated": true
+                },
+                "ambient": {
+                  "kind": "snowfall",
+                  "colors": [
+                    "#ffffff",
+                    "#f7e5b4",
+                    "#cce6ff"
+                  ],
+                  "density": 0.58,
+                  "speed": 0.82,
+                  "opacity": 0.46
+                }
+              }
+            }
+          ]
+        },
+        "capabilities": {
+          "theme": [
+            "provide"
+          ]
+        },
+        "nameLocales": {
+          "en": "Christmas Theme",
+          "zh-CN": "圣诞节主题",
+          "zh-TW": "聖誕節主題",
+          "ja": "クリスマス テーマ",
+          "ko": "크리스마스 테마",
+          "de": "Weihnachts-Theme",
+          "fr": "Thème de Noël",
+          "es": "Tema de Navidad",
+          "pt-BR": "Tema de Natal",
+          "ru": "Рождественская тема"
+        },
+        "readmeLocales": {
+          "en": "README.md",
+          "zh-CN": "README.zh-CN.md",
+          "zh-TW": "README.zh-TW.md",
+          "ja": "README.ja.md",
+          "ko": "README.ko.md",
+          "de": "README.de.md",
+          "fr": "README.fr.md",
+          "es": "README.es.md",
+          "pt-BR": "README.pt-BR.md",
+          "ru": "README.ru.md"
+        },
+        "screenshots": [
+          {
+            "path": "assets/preview-dark.png",
+            "caption": "Christmas Hearth Dark — Pine wallpaper, Santa hat & snowfall glow",
+            "captionLocales": {
+              "en": "Christmas Hearth Dark — Pine wallpaper, Santa hat & snowfall glow",
+              "zh-CN": "圣诞壁炉深色模式 — 冬夜松林壁纸、输入框圣诞帽、彩灯与飘雪特效",
+              "zh-TW": "聖誕壁爐深色模式 — 冬夜松林桌布、輸入框聖誕帽、彩燈與飄雪特效",
+              "ja": "Christmas Hearth Dark — 冬松の壁紙・サンタ帽・イルミネーションと雪演出",
+              "ko": "Christmas Hearth Dark — 겨울 소나무 배경, 산타 모자, 전구 및 눈 내림 효과",
+              "de": "Christmas Hearth Dark — Kiefern-Hintergrund, Weihnachtsmütze & Schneefall",
+              "fr": "Christmas Hearth Dark — Fond de pins, bonnet de Noël et chutes de neige",
+              "es": "Christmas Hearth Dark — Fondo invernal, gorro de Papá Noel y efecto de nieve",
+              "pt-BR": "Christmas Hearth Dark — Papel de parede natalino, gorro e neve caindo",
+              "ru": "Christmas Hearth Dark — Зимние обои, шапка Санты, гирлянда и снегопад"
+            }
+          },
+          {
+            "path": "assets/preview-light.png",
+            "caption": "Christmas Snow Light — Crisp morning snow palette with festive accents",
+            "captionLocales": {
+              "en": "Christmas Snow Light — Crisp morning snow palette with festive accents",
+              "zh-CN": "圣诞晴雪浅色模式 — 柔和冬晨雪景壁纸与暖金红绿节日点缀",
+              "zh-TW": "聖誕晴雪淺色模式 — 柔和冬晨雪景桌布與暖金紅綠節日點綴",
+              "ja": "Christmas Snow Light — 澄んだ冬朝の雪景色とホリデーアクセント",
+              "ko": "Christmas Snow Light — 포근한 겨울 아침 눈 배경과 홀리데이 포인트",
+              "de": "Christmas Snow Light — Helle Wintermorgen-Palette mit festlichen Akzenten",
+              "fr": "Christmas Snow Light — Palette hivernale claire aux accents festifs",
+              "es": "Christmas Snow Light — Paleta clara de nieve matinal con acentos festivos",
+              "pt-BR": "Christmas Snow Light — Paleta clara de inverno com detalhes festivos",
+              "ru": "Christmas Snow Light — Светлая зимняя палитра с праздничными акцентами"
+            }
+          }
+        ]
+      },
+      "iconUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/assets/icon.svg",
+      "readmeUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.md",
+      "readmeLocales": {
+        "en": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.md",
+        "zh-CN": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.zh-CN.md",
+        "zh-TW": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.zh-TW.md",
+        "ja": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.ja.md",
+        "ko": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.ko.md",
+        "de": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.de.md",
+        "fr": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.fr.md",
+        "es": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.es.md",
+        "pt-BR": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.pt-BR.md",
+        "ru": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/christmas-theme-v0.3.0/official/christmas-theme/README.ru.md"
+      },
+      "screenshots": [
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@christmas-theme-v0.3.0/official/christmas-theme/assets/preview-dark.png",
+          "caption": "Christmas Hearth Dark — Pine wallpaper, Santa hat & snowfall glow",
+          "captionLocales": {
+            "en": "Christmas Hearth Dark — Pine wallpaper, Santa hat & snowfall glow",
+            "zh-CN": "圣诞壁炉深色模式 — 冬夜松林壁纸、输入框圣诞帽、彩灯与飘雪特效",
+            "zh-TW": "聖誕壁爐深色模式 — 冬夜松林桌布、輸入框聖誕帽、彩燈與飄雪特效",
+            "ja": "Christmas Hearth Dark — 冬松の壁紙・サンタ帽・イルミネーションと雪演出",
+            "ko": "Christmas Hearth Dark — 겨울 소나무 배경, 산타 모자, 전구 및 눈 내림 효과",
+            "de": "Christmas Hearth Dark — Kiefern-Hintergrund, Weihnachtsmütze & Schneefall",
+            "fr": "Christmas Hearth Dark — Fond de pins, bonnet de Noël et chutes de neige",
+            "es": "Christmas Hearth Dark — Fondo invernal, gorro de Papá Noel y efecto de nieve",
+            "pt-BR": "Christmas Hearth Dark — Papel de parede natalino, gorro e neve caindo",
+            "ru": "Christmas Hearth Dark — Зимние обои, шапка Санты, гирлянда и снегопад"
+          }
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@christmas-theme-v0.3.0/official/christmas-theme/assets/preview-light.png",
+          "caption": "Christmas Snow Light — Crisp morning snow palette with festive accents",
+          "captionLocales": {
+            "en": "Christmas Snow Light — Crisp morning snow palette with festive accents",
+            "zh-CN": "圣诞晴雪浅色模式 — 柔和冬晨雪景壁纸与暖金红绿节日点缀",
+            "zh-TW": "聖誕晴雪淺色模式 — 柔和冬晨雪景桌布與暖金紅綠節日點綴",
+            "ja": "Christmas Snow Light — 澄んだ冬朝の雪景色とホリデーアクセント",
+            "ko": "Christmas Snow Light — 포근한 겨울 아침 눈 배경과 홀리데이 포인트",
+            "de": "Christmas Snow Light — Helle Wintermorgen-Palette mit festlichen Akzenten",
+            "fr": "Christmas Snow Light — Palette hivernale claire aux accents festifs",
+            "es": "Christmas Snow Light — Paleta clara de nieve matinal con acentos festivos",
+            "pt-BR": "Christmas Snow Light — Paleta clara de inverno com detalhes festivos",
+            "ru": "Christmas Snow Light — Светлая зимняя палитра с праздничными акцентами"
+          }
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.3.0",
+          "minVibexVersion": "0.2.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/christmas-theme-v0.3.0/christmas-theme-0.3.0.vbxpkg",
+          "sha256": "877563a38727aa057a54510eb08d44a08c2364b79ae8fc9779ec3a4c6328443d",
+          "sizeBytes": 515061,
+          "publishedAtMs": 1798172397000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `christmas-theme` v0.3.0."
+        },
+        {
+          "version": "0.2.2",
+          "minVibexVersion": "0.2.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/christmas-theme-v0.2.2/christmas-theme-0.2.2.vbxpkg",
+          "sha256": "84e46346c3eb448603d56f495518c9b0021d9092dd9cac57308179e68d576cdf",
+          "sizeBytes": 151010,
+          "publishedAtMs": 1798160811000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `christmas-theme` v0.2.2."
+        }
+      ]
+    },
+    {
+      "entry": {
+        "pluginId": "vibex-ai.todo",
+        "slug": "todo",
+        "name": "Workspace TODO",
+        "nameLocales": {
+          "en": "Workspace TODO",
+          "zh-CN": "工作区待办",
+          "zh-TW": "工作區待辦",
+          "ja": "ワークスペース TODO",
+          "ko": "워크스페이스 TODO",
+          "de": "Workspace TODO",
+          "fr": "Tâches d'espace",
+          "es": "Tareas del espacio",
+          "pt-BR": "Tarefas do Workspace",
+          "ru": "Задачи проекта"
+        },
+        "publisher": "vibex-ai",
+        "trustTier": "official",
+        "category": "native_ui",
+        "description": "Deep native GPUI task workbench with 3-state workflow, subtasks, codebase TODO/FIXME scanner with file:line jump, TODO.md & Markdown import, smart quick-add syntax, and live 10-language UI.",
+        "descriptionLocales": {
+          "en": "Deep native GPUI task workbench with 3-state workflow, subtasks, codebase TODO/FIXME scanner with file:line jump, TODO.md & Markdown import, smart quick-add syntax, and live 10-language UI.",
+          "zh-CN": "深度重构的原生 GPUI 工作区待办工作台：支持三态流转、子任务清单、代码 TODO/FIXME 扫描与行号跳转、TODO.md/Markdown 导入导出、快捷语法输入与 10 语言实时切换。",
+          "zh-TW": "深度重構的原生 GPUI 工作區待辦工作台：支援三態流轉、子任務清單、程式碼 TODO/FIXME 掃描與行號跳轉、TODO.md/Markdown 匯入匯出、快捷語法與 10 語言即時切換。",
+          "ja": "3段階ステータス、サブタスク、行番号ジャンプ付きコード内 TODO/FIXME 検出、TODO.md・Markdown 取込、スマート記法、10 言語ライブ切替を備えたネイティブ GPUI タスクワークベンチ。",
+          "ko": "3단계 워크플로, 하위 작업, 줄 번호 점프 지원 코드 TODO/FIXME 스캔, TODO.md·Markdown 가져오기, 스마트 입력 문법 및 10개 언어 실시간 전환을 지원하는 네이티브 GPUI 작업 패널.",
+          "de": "Natives GPUI-Aufgaben-Workbench mit 3-Stufen-Workflow, Unteraufgaben, Code-TODO/FIXME-Scanner inkl. Zeilensprung, TODO.md- & Markdown-Import, Schnell-Syntax und 10 Sprachen live.",
+          "fr": "Atelier de tâches GPUI natif avec flux en 3 états, sous-tâches, scanner TODO/FIXME avec saut de ligne, import TODO.md/Markdown, saisie rapide intelligente et 10 langues en direct.",
+          "es": "Panel nativo GPUI de tareas con flujo de 3 estados, subtareas, escáner de TODO/FIXME con salto a línea, importación de TODO.md/Markdown, sintaxis rápida e interfaz en 10 idiomas.",
+          "pt-BR": "Painel nativo GPUI de tarefas com fluxo em 3 estados, subtarefas, scanner de TODO/FIXME com salto de linha, importação de TODO.md/Markdown, sintaxe rápida e 10 idiomas ao vivo.",
+          "ru": "Нативная GPUI-панель задач: 3-этапный статус, подзадачи, сканер TODO/FIXME в коде с переходом к строке, импорт TODO.md/Markdown, быстрый синтаксис и 10 языков в реальном времени."
+        },
+        "latestVersion": "0.2.1",
+        "compatibleVersion": "0.2.1",
+        "minVibexVersion": "0.2.0",
+        "repositoryUrl": "https://github.com/vibex-ai/vibex-plugins/tree/todo-v0.2.1/official/todo",
+        "homepageUrl": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/todo",
+        "license": "MIT",
+        "stars": 0,
+        "downloads": 8,
+        "hasNativeUi": true,
+        "hasThemes": false,
+        "hasMcpServers": false,
+        "updatedAtMs": 1798260267000
+      },
+      "manifest": {
+        "schemaVersion": "vibex-plugin.v1",
+        "id": "vibex-ai.todo",
+        "slug": "todo",
+        "name": "Workspace TODO",
+        "nameLocales": {
+          "en": "Workspace TODO",
+          "zh-CN": "工作区待办",
+          "zh-TW": "工作區待辦",
+          "ja": "ワークスペース TODO",
+          "ko": "워크스페이스 TODO",
+          "de": "Workspace TODO",
+          "fr": "Tâches d'espace",
+          "es": "Tareas del espacio",
+          "pt-BR": "Tarefas do Workspace",
+          "ru": "Задачи проекта"
+        },
+        "version": "0.2.1",
+        "minVibexVersion": "0.2.0",
+        "nshRuntimeVersion": "0.11.0",
+        "publisher": "vibex-ai",
+        "license": "MIT",
+        "description": "Deep native GPUI task workbench with 3-state workflow, subtasks, codebase TODO/FIXME scanner with file:line jump, TODO.md & Markdown import, smart quick-add syntax, and live 10-language UI.",
+        "descriptionLocales": {
+          "en": "Deep native GPUI task workbench with 3-state workflow, subtasks, codebase TODO/FIXME scanner with file:line jump, TODO.md & Markdown import, smart quick-add syntax, and live 10-language UI.",
+          "zh-CN": "深度重构的原生 GPUI 工作区待办工作台：支持三态流转、子任务清单、代码 TODO/FIXME 扫描与行号跳转、TODO.md/Markdown 导入导出、快捷语法输入与 10 语言实时切换。",
+          "zh-TW": "深度重構的原生 GPUI 工作區待辦工作台：支援三態流轉、子任務清單、程式碼 TODO/FIXME 掃描與行號跳轉、TODO.md/Markdown 匯入匯出、快捷語法與 10 語言即時切換。",
+          "ja": "3段階ステータス、サブタスク、行番号ジャンプ付きコード内 TODO/FIXME 検出、TODO.md・Markdown 取込、スマート記法、10 言語ライブ切替を備えたネイティブ GPUI タスクワークベンチ。",
+          "ko": "3단계 워크플로, 하위 작업, 줄 번호 점프 지원 코드 TODO/FIXME 스캔, TODO.md·Markdown 가져오기, 스마트 입력 문법 및 10개 언어 실시간 전환을 지원하는 네이티브 GPUI 작업 패널.",
+          "de": "Natives GPUI-Aufgaben-Workbench mit 3-Stufen-Workflow, Unteraufgaben, Code-TODO/FIXME-Scanner inkl. Zeilensprung, TODO.md- & Markdown-Import, Schnell-Syntax und 10 Sprachen live.",
+          "fr": "Atelier de tâches GPUI natif avec flux en 3 états, sous-tâches, scanner TODO/FIXME avec saut de ligne, import TODO.md/Markdown, saisie rapide intelligente et 10 langues en direct.",
+          "es": "Panel nativo GPUI de tareas con flujo de 3 estados, subtareas, escáner de TODO/FIXME con salto a línea, importación de TODO.md/Markdown, sintaxis rápida e interfaz en 10 idiomas.",
+          "pt-BR": "Painel nativo GPUI de tarefas com fluxo em 3 estados, subtarefas, scanner de TODO/FIXME com salto de linha, importação de TODO.md/Markdown, sintaxe rápida e 10 idiomas ao vivo.",
+          "ru": "Нативная GPUI-панель задач: 3-этапный статус, подзадачи, сканер TODO/FIXME в коде с переходом к строке, импорт TODO.md/Markdown, быстрый синтаксис и 10 языков в реальном времени."
+        },
+        "readmeLocales": {
+          "en": "README.md",
+          "zh-CN": "README.zh-CN.md",
+          "zh-TW": "README.zh-TW.md",
+          "ja": "README.ja.md",
+          "ko": "README.ko.md",
+          "de": "README.de.md",
+          "fr": "README.fr.md",
+          "es": "README.es.md",
+          "pt-BR": "README.pt-BR.md",
+          "ru": "README.ru.md"
+        },
+        "screenshots": [
+          {
+            "path": "assets/preview-workbench.png",
+            "caption": "Codebase TODO/FIXME scanner with one-click file:line jump & smart quick-add",
+            "captionLocales": {
+              "en": "Codebase TODO/FIXME scanner with one-click file:line jump & smart quick-add",
+              "zh-CN": "源码 TODO/FIXME 扫描、一键跳转到编辑器对应行、进度看板与快捷语法输入",
+              "zh-TW": "程式碼 TODO/FIXME 掃描、一鍵跳轉至編輯器對應行、進度看板與快捷語法輸入",
+              "ja": "コード内 TODO/FIXME 検出・行番号ワンクリックジャンプ・スマート入力",
+              "ko": "코드 TODO/FIXME 스캔, 원클릭 줄 번호 점프 및 스마트 빠른 입력",
+              "de": "Code-TODO/FIXME-Scanner mit Zeilensprung und smarter Schnelleingabe",
+              "fr": "Scanner TODO/FIXME avec saut de ligne en un clic et saisie intelligente",
+              "es": "Escáner TODO/FIXME con salto a línea en un clic y entrada rápida inteligente",
+              "pt-BR": "Scanner TODO/FIXME com salto para a linha em um clique e entrada rápida",
+              "ru": "Сканер TODO/FIXME в коде с переходом к строке и быстрым вводом задач"
+            }
+          },
+          {
+            "path": "assets/preview-inspector.png",
+            "caption": "Inline Task Inspector (subtasks, notes, file links, tags) & live 10-language Light/Dark UI",
+            "captionLocales": {
+              "en": "Inline Task Inspector (subtasks, notes, file links, tags) & live 10-language Light/Dark UI",
+              "zh-CN": "内联任务详情面板（子任务、备注、文件跳转、标签）与 10 语言深浅主题自适应",
+              "zh-TW": "內聯任務詳情面板（子任務、備註、檔案跳轉、標籤）與 10 語言深淺主題自適應",
+              "ja": "インライン詳細インスペクタ（サブタスク・メモ・ファイルリンク・タグ）と 10 言語ライト/ダーク対応",
+              "ko": "인라인 작업 상세 인스펙터(하위 작업·메모·파일 링크·태그) 및 10개 언어 라이트/다크 UI",
+              "de": "Inline-Aufgabeninspektor (Unteraufgaben, Notizen, Dateilinks, Tags) & 10 Sprachen Hell/Dunkel",
+              "fr": "Inspecteur de tâche intégré (sous-tâches, notes, liens fichiers, tags) et UI 10 langues",
+              "es": "Inspector integrado (subtareas, notas, enlaces de archivo, etiquetas) e interfaz en 10 idiomas",
+              "pt-BR": "Inspetor inline (subtarefas, notas, links de arquivo, tags) e interface em 10 idiomas",
+              "ru": "Встроенный инспектор задачи (подзадачи, заметки, ссылки на файлы, теги) и 10 языков"
+            }
+          }
+        ],
+        "category": "native_ui",
+        "tags": [
+          "todo",
+          "tasks",
+          "checklist",
+          "productivity",
+          "native-ui",
+          "nsh",
+          "official",
+          "i18n"
+        ],
+        "icon": "assets/icon.svg",
+        "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/todo",
+        "repository": "https://github.com/vibex-ai/vibex-plugins",
+        "contributes": {
+          "views": [
+            {
+              "id": "todo-panel",
+              "title": "TODO",
+              "slot": "right_rail",
+              "entry": "ui/bundle.js",
+              "icon": "assets/icon.svg",
+              "supportsCompactMobile": true
+            }
+          ],
+          "settingsSchema": {
+            "type": "object",
+            "properties": {
+              "defaultPriority": {
+                "type": "string",
+                "title": "Default Task Priority",
+                "titleLocales": {
+                  "zh-CN": "默认任务优先级",
+                  "zh-TW": "預設任務優先級",
+                  "ja": "デフォルトの優先度",
+                  "ko": "기본 작업 우선순위",
+                  "de": "Standard-Aufgabenpriorität",
+                  "fr": "Priorité par défaut",
+                  "es": "Prioridad predeterminada",
+                  "pt-BR": "Prioridade padrão",
+                  "ru": "Приоритет по умолчанию"
+                },
+                "description": "Priority assigned to newly created tasks when no !high/!med/!low token is entered.",
+                "descriptionLocales": {
+                  "zh-CN": "未输入 !high/!med/!low 快捷标记时新建任务的默认优先级。",
+                  "zh-TW": "未輸入 !high/!med/!low 快捷標記時新增任務的預設優先級。",
+                  "ja": "!high/!med/!low を指定しない新規タスクの初期優先度です。",
+                  "ko": "!high/!med/!low 토큰 없이 새 작업을 만들 때 적용되는 기본 우선순위입니다.",
+                  "de": "Standardpriorität für neue Aufgaben ohne !high/!med/!low-Token.",
+                  "fr": "Priorité attribuée aux nouvelles tâches sans jeton !high/!med/!low.",
+                  "es": "Prioridad asignada a nuevas tareas sin indicador !high/!med/!low.",
+                  "pt-BR": "Prioridade atribuída a novas tarefas sem o marcador !high/!med/!low.",
+                  "ru": "Приоритет новых задач, если не указан маркер !high/!med/!low."
+                },
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "default": "medium"
+              },
+              "defaultFilter": {
+                "type": "string",
+                "title": "Default Status View",
+                "titleLocales": {
+                  "zh-CN": "默认状态视图",
+                  "zh-TW": "預設狀態檢視",
+                  "ja": "デフォルトの表示フィルター",
+                  "ko": "기본 상태 보기",
+                  "de": "Standard-Statusansicht",
+                  "fr": "Vue de statut par défaut",
+                  "es": "Vista de estado predeterminada",
+                  "pt-BR": "Filtro de status padrão",
+                  "ru": "Фильтр статуса по умолчанию"
+                },
+                "description": "Initial status tab selected when switching workspaces.",
+                "descriptionLocales": {
+                  "zh-CN": "切换工作区时默认选中的任务状态筛选标签。",
+                  "zh-TW": "切換工作區時預設選中的任務狀態篩選標籤。",
+                  "ja": "ワークスペース切り替え時に初期選択されるステータスです。",
+                  "ko": "워크스페이스를 전환할 때 기본으로 선택되는 상태 탭입니다.",
+                  "de": "Beim Wechsel des Arbeitsbereichs vorausgewählte Status-Registerkarte.",
+                  "fr": "Onglet de statut sélectionné par défaut au changement d'espace.",
+                  "es": "Pestaña de estado seleccionada al cambiar de espacio de trabajo.",
+                  "pt-BR": "Aba de status selecionada ao trocar de workspace.",
+                  "ru": "Вкладка статуса, выбираемая при переключении проекта."
+                },
+                "enum": [
+                  "all",
+                  "todo",
+                  "doing",
+                  "done"
+                ],
+                "default": "all"
+              },
+              "showStatusBadge": {
+                "type": "boolean",
+                "title": "Show Open Count Badge",
+                "titleLocales": {
+                  "zh-CN": "在状态栏显示未完成角标",
+                  "zh-TW": "在狀態列顯示未完成角標",
+                  "ja": "ステータスバーに未完了件数を表示",
+                  "ko": "상태 표시줄에 미완료 개수 배지 표시",
+                  "de": "Anzahl offener Aufgaben in der Statusleiste anzeigen",
+                  "fr": "Afficher le badge du nombre de tâches ouvertes",
+                  "es": "Mostrar insignia de tareas pendientes",
+                  "pt-BR": "Exibir selo de tarefas abertas",
+                  "ru": "Показывать счётчик открытых задач в строке состояния"
+                },
+                "description": "Display the remaining task count in the Vibex status bar.",
+                "descriptionLocales": {
+                  "zh-CN": "在 Vibex 底部状态栏同步展示当前工作区剩余待办数。",
+                  "zh-TW": "在 Vibex 底部狀態列同步顯示目前工作區剩餘待辦數。",
+                  "ja": "現在のワークスペースの未完了タスク数をステータスバーに表示します。",
+                  "ko": "현재 워크스페이스의 남은 작업 수를 상태 표시줄에 표시합니다.",
+                  "de": "Zeigt die Anzahl offener Aufgaben dieses Arbeitsbereichs in der Statusleiste an.",
+                  "fr": "Affiche le nombre de tâches restantes dans la barre d'état Vibex.",
+                  "es": "Muestra la cantidad de tareas restantes en la barra de estado de Vibex.",
+                  "pt-BR": "Mostra a quantidade de tarefas restantes na barra de status do Vibex.",
+                  "ru": "Отображает число незавершённых задач в строке состояния Vibex."
+                },
+                "default": true
+              },
+              "autoSortCompleted": {
+                "type": "boolean",
+                "title": "Move Completed Tasks to Bottom",
+                "titleLocales": {
+                  "zh-CN": "自动将已完成任务沉底",
+                  "zh-TW": "自動將已完成任務沉底",
+                  "ja": "完了タスクを自動で下部に移動",
+                  "ko": "완료된 작업 자동으로 아래로 이동",
+                  "de": "Erledigte Aufgaben nach unten verschieben",
+                  "fr": "Déplacer les tâches terminées en bas",
+                  "es": "Mover tareas completadas al final",
+                  "pt-BR": "Mover tarefas concluídas para o final",
+                  "ru": "Перемещать выполненные задачи вниз"
+                },
+                "description": "Keep in-progress and pending items grouped above completed items.",
+                "descriptionLocales": {
+                  "zh-CN": "保持进行中与待开始的任务始终排在已完成任务上方。",
+                  "zh-TW": "保持進行中與待開始的任務始終排在已完成任務上方。",
+                  "ja": "進行中・未着手のタスクを常に完了済みより上に並べます。",
+                  "ko": "진행 중 및 대기 작업을 완료된 작업 위에 유지합니다.",
+                  "de": "Hält aktive und offene Aufgaben über erledigten Einträgen.",
+                  "fr": "Garde les tâches actives et en attente au-dessus des tâches terminées.",
+                  "es": "Mantiene las tareas activas y pendientes encima de las completadas.",
+                  "pt-BR": "Mantém tarefas ativas e pendentes acima das concluídas.",
+                  "ru": "Удерживает активные и запланированные задачи выше завершённых."
+                },
+                "default": true
+              }
+            }
+          }
+        },
+        "capabilities": {
+          "workspace": [
+            "read"
+          ],
+          "storage": true,
+          "notifications": true
+        }
+      },
+      "iconUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/assets/icon.svg",
+      "readmeUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.md",
+      "readmeLocales": {
+        "en": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.md",
+        "zh-CN": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.zh-CN.md",
+        "zh-TW": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.zh-TW.md",
+        "ja": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.ja.md",
+        "ko": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.ko.md",
+        "de": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.de.md",
+        "fr": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.fr.md",
+        "es": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.es.md",
+        "pt-BR": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.pt-BR.md",
+        "ru": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/todo-v0.2.1/official/todo/README.ru.md"
+      },
+      "screenshots": [
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@todo-v0.2.1/official/todo/assets/preview-workbench.png",
+          "caption": "Codebase TODO/FIXME scanner with one-click file:line jump & smart quick-add",
+          "captionLocales": {
+            "en": "Codebase TODO/FIXME scanner with one-click file:line jump & smart quick-add",
+            "zh-CN": "源码 TODO/FIXME 扫描、一键跳转到编辑器对应行、进度看板与快捷语法输入",
+            "zh-TW": "程式碼 TODO/FIXME 掃描、一鍵跳轉至編輯器對應行、進度看板與快捷語法輸入",
+            "ja": "コード内 TODO/FIXME 検出・行番号ワンクリックジャンプ・スマート入力",
+            "ko": "코드 TODO/FIXME 스캔, 원클릭 줄 번호 점프 및 스마트 빠른 입력",
+            "de": "Code-TODO/FIXME-Scanner mit Zeilensprung und smarter Schnelleingabe",
+            "fr": "Scanner TODO/FIXME avec saut de ligne en un clic et saisie intelligente",
+            "es": "Escáner TODO/FIXME con salto a línea en un clic y entrada rápida inteligente",
+            "pt-BR": "Scanner TODO/FIXME com salto para a linha em um clique e entrada rápida",
+            "ru": "Сканер TODO/FIXME в коде с переходом к строке и быстрым вводом задач"
+          }
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@todo-v0.2.1/official/todo/assets/preview-inspector.png",
+          "caption": "Inline Task Inspector (subtasks, notes, file links, tags) & live 10-language Light/Dark UI",
+          "captionLocales": {
+            "en": "Inline Task Inspector (subtasks, notes, file links, tags) & live 10-language Light/Dark UI",
+            "zh-CN": "内联任务详情面板（子任务、备注、文件跳转、标签）与 10 语言深浅主题自适应",
+            "zh-TW": "內聯任務詳情面板（子任務、備註、檔案跳轉、標籤）與 10 語言深淺主題自適應",
+            "ja": "インライン詳細インスペクタ（サブタスク・メモ・ファイルリンク・タグ）と 10 言語ライト/ダーク対応",
+            "ko": "인라인 작업 상세 인스펙터(하위 작업·메모·파일 링크·태그) 및 10개 언어 라이트/다크 UI",
+            "de": "Inline-Aufgabeninspektor (Unteraufgaben, Notizen, Dateilinks, Tags) & 10 Sprachen Hell/Dunkel",
+            "fr": "Inspecteur de tâche intégré (sous-tâches, notes, liens fichiers, tags) et UI 10 langues",
+            "es": "Inspector integrado (subtareas, notas, enlaces de archivo, etiquetas) e interfaz en 10 idiomas",
+            "pt-BR": "Inspetor inline (subtarefas, notas, links de arquivo, tags) e interface em 10 idiomas",
+            "ru": "Встроенный инспектор задачи (подзадачи, заметки, ссылки на файлы, теги) и 10 языков"
+          }
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.2.1",
+          "minVibexVersion": "0.2.0",
+          "nshRuntimeVersion": "0.11.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/todo-v0.2.1/todo-0.2.1.vbxpkg",
+          "sha256": "4bc3b0f844f6a980a6711bee5d82af8f76f8d39bb0fb9f176c1fbb9e6ea5e141",
+          "sizeBytes": 240743,
+          "publishedAtMs": 1798260267000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `todo` v0.2.1."
+        },
+        {
+          "version": "0.2.0",
+          "minVibexVersion": "0.2.0",
+          "nshRuntimeVersion": "0.11.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/todo-v0.2.0/todo-0.2.0.vbxpkg",
+          "sha256": "fe00303c96eef30e84015e41df91f95c49e776d8d727289034f7763dabffdc19",
+          "sizeBytes": 240761,
+          "publishedAtMs": 1798172438000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `todo` v0.2.0."
+        },
+        {
+          "version": "0.1.2",
+          "minVibexVersion": "0.2.0",
+          "nshRuntimeVersion": "0.11.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/todo-v0.1.2/todo-0.1.2.vbxpkg",
+          "sha256": "e338d94103726095604ec4f6b408e6dacf44fdc001545ef9cf04f9d58e0cb04b",
+          "sizeBytes": 7742,
+          "publishedAtMs": 1798160803000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `todo` v0.1.2."
+        }
+      ]
+    },
+    {
+      "entry": {
+        "pluginId": "vibex-ai.focus-pomodoro",
+        "slug": "focus-pomodoro",
+        "name": "Focus Pomodoro & Scratchpad",
+        "nameLocales": {
+          "en": "Focus Pomodoro & Scratchpad",
+          "zh-CN": "番茄专注钟与浮窗便签",
+          "zh-TW": "番茄專注鐘與浮窗便籤",
+          "ja": "ポモドーロ集中＆フローティングメモ",
+          "ko": "포모도로 집중 타이머 & 플로팅 메모",
+          "de": "Fokus-Pomodoro & Schwebenotizen",
+          "fr": "Minuteur Pomodoro & Bloc-notes flottant",
+          "es": "Pomodoro Focus y Notas Flotantes",
+          "pt-BR": "Pomodoro Focus e Notas Flutuantes",
+          "ru": "Помодоро-таймер и заметки в окне"
+        },
+        "publisher": "vibex-ai",
+        "trustTier": "official",
+        "category": "productivity",
+        "description": "Native GPUI Pomodoro timer & floating Markdown scratchpad studio with Canvas radial dial, independent pop-out floating windows, live status-bar countdown, color-coded sticky notes, 7-day focus analytics, and live 10-language UI.",
+        "descriptionLocales": {
+          "en": "Native GPUI Pomodoro timer & floating Markdown scratchpad studio with Canvas radial dial, independent pop-out floating windows, live status-bar countdown, color-coded sticky notes, 7-day focus analytics, and live 10-language UI.",
+          "zh-CN": "原生 GPUI 番茄专注钟与浮窗便签工作台：配备 Canvas 环形进度表盘、可一键弹出的独立专注浮窗与便签浮窗、状态栏实时倒计时角标、彩色便签与 Markdown 实时预览、7 日专注统计图表与 10 语种即时切换。",
+          "zh-TW": "原生 GPUI 番茄專注鐘與浮窗便籤工作台：配備 Canvas 環形進度錶盤、可一鍵彈出的獨立專注浮窗與便籤浮窗、狀態列即時倒數角標、彩色便籤與 Markdown 即時預覽、7 日專注統計圖表與 10 語種即時切換。",
+          "ja": "ネイティブ GPUI ポモドーロタイマー＆フローティング Markdown メモ：Canvas 円形ダイヤル、独立フローティング窓のポップアウト、ステータスバーのカウントダウン、色分け付箋、7 日間集中グラフ、10 言語ライブ切替に対応。",
+          "ko": "네이티브 GPUI 포모도로 타이머 및 플로팅 Markdown 메모: Canvas 원형 다이얼, 독립 플로팅 창 팝아웃, 상태 표시줄 카운트다운 배지, 색상별 메모 카드, 7일 집중 통계 차트, 10개 언어 실시간 전환 지원.",
+          "de": "Nativer GPUI-Pomodoro-Timer & schwebendes Markdown-Notizstudio mit Canvas-Ringanzeige, unabhängigen Pop-out-Fenstern, Live-Statusleisten-Badge, farbigen Haftnotizen, 7-Tage-Fokusanalyse und 10 Sprachen live.",
+          "fr": "Minuteur Pomodoro GPUI natif et bloc-notes Markdown flottant avec cadran Canvas, fenêtres flottantes indépendantes, badge d'état en direct, notes colorées, statistiques sur 7 jours et 10 langues en direct.",
+          "es": "Temporizador Pomodoro nativo en GPUI y bloc de notas Markdown flotante con dial circular Canvas, ventanas flotantes independientes, contador en barra de estado, notas por color, analítica de 7 días e interfaz en 10 idiomas.",
+          "pt-BR": "Timer Pomodoro nativo em GPUI e bloco de notas Markdown flutuante com mostrador circular Canvas, janelas flutuantes independentes, contador na barra de status, notas coloridas, gráfico de 7 dias e 10 idiomas ao vivo.",
+          "ru": "Нативный GPUI Помодоро-таймер и плавающие Markdown-заметки: круговой Canvas-циферблат, независимые плавающие окна, таймер в строке состояния, цветные стикеры, статистика за 7 дней и 10 языков в реальном времени."
+        },
+        "latestVersion": "0.1.1",
+        "compatibleVersion": "0.1.1",
+        "minVibexVersion": "0.2.0",
+        "repositoryUrl": "https://github.com/vibex-ai/vibex-plugins/tree/focus-pomodoro-v0.1.1/official/focus-pomodoro",
+        "homepageUrl": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/focus-pomodoro",
+        "license": "MIT",
+        "stars": 0,
+        "downloads": 7,
+        "hasNativeUi": true,
+        "hasThemes": false,
+        "hasMcpServers": false,
+        "updatedAtMs": 1798260264000
+      },
+      "manifest": {
+        "schemaVersion": "vibex-plugin.v1",
+        "id": "vibex-ai.focus-pomodoro",
+        "slug": "focus-pomodoro",
+        "name": "Focus Pomodoro & Scratchpad",
+        "nameLocales": {
+          "en": "Focus Pomodoro & Scratchpad",
+          "zh-CN": "番茄专注钟与浮窗便签",
+          "zh-TW": "番茄專注鐘與浮窗便籤",
+          "ja": "ポモドーロ集中＆フローティングメモ",
+          "ko": "포모도로 집중 타이머 & 플로팅 메모",
+          "de": "Fokus-Pomodoro & Schwebenotizen",
+          "fr": "Minuteur Pomodoro & Bloc-notes flottant",
+          "es": "Pomodoro Focus y Notas Flotantes",
+          "pt-BR": "Pomodoro Focus e Notas Flutuantes",
+          "ru": "Помодоро-таймер и заметки в окне"
+        },
+        "version": "0.1.1",
+        "minVibexVersion": "0.2.0",
+        "nshRuntimeVersion": "0.11.0",
+        "publisher": "vibex-ai",
+        "license": "MIT",
+        "description": "Native GPUI Pomodoro timer & floating Markdown scratchpad studio with Canvas radial dial, independent pop-out floating windows, live status-bar countdown, color-coded sticky notes, 7-day focus analytics, and live 10-language UI.",
+        "descriptionLocales": {
+          "en": "Native GPUI Pomodoro timer & floating Markdown scratchpad studio with Canvas radial dial, independent pop-out floating windows, live status-bar countdown, color-coded sticky notes, 7-day focus analytics, and live 10-language UI.",
+          "zh-CN": "原生 GPUI 番茄专注钟与浮窗便签工作台：配备 Canvas 环形进度表盘、可一键弹出的独立专注浮窗与便签浮窗、状态栏实时倒计时角标、彩色便签与 Markdown 实时预览、7 日专注统计图表与 10 语种即时切换。",
+          "zh-TW": "原生 GPUI 番茄專注鐘與浮窗便籤工作台：配備 Canvas 環形進度錶盤、可一鍵彈出的獨立專注浮窗與便籤浮窗、狀態列即時倒數角標、彩色便籤與 Markdown 即時預覽、7 日專注統計圖表與 10 語種即時切換。",
+          "ja": "ネイティブ GPUI ポモドーロタイマー＆フローティング Markdown メモ：Canvas 円形ダイヤル、独立フローティング窓のポップアウト、ステータスバーのカウントダウン、色分け付箋、7 日間集中グラフ、10 言語ライブ切替に対応。",
+          "ko": "네이티브 GPUI 포모도로 타이머 및 플로팅 Markdown 메모: Canvas 원형 다이얼, 독립 플로팅 창 팝아웃, 상태 표시줄 카운트다운 배지, 색상별 메모 카드, 7일 집중 통계 차트, 10개 언어 실시간 전환 지원.",
+          "de": "Nativer GPUI-Pomodoro-Timer & schwebendes Markdown-Notizstudio mit Canvas-Ringanzeige, unabhängigen Pop-out-Fenstern, Live-Statusleisten-Badge, farbigen Haftnotizen, 7-Tage-Fokusanalyse und 10 Sprachen live.",
+          "fr": "Minuteur Pomodoro GPUI natif et bloc-notes Markdown flottant avec cadran Canvas, fenêtres flottantes indépendantes, badge d'état en direct, notes colorées, statistiques sur 7 jours et 10 langues en direct.",
+          "es": "Temporizador Pomodoro nativo en GPUI y bloc de notas Markdown flotante con dial circular Canvas, ventanas flotantes independientes, contador en barra de estado, notas por color, analítica de 7 días e interfaz en 10 idiomas.",
+          "pt-BR": "Timer Pomodoro nativo em GPUI e bloco de notas Markdown flutuante com mostrador circular Canvas, janelas flutuantes independentes, contador na barra de status, notas coloridas, gráfico de 7 dias e 10 idiomas ao vivo.",
+          "ru": "Нативный GPUI Помодоро-таймер и плавающие Markdown-заметки: круговой Canvas-циферблат, независимые плавающие окна, таймер в строке состояния, цветные стикеры, статистика за 7 дней и 10 языков в реальном времени."
+        },
+        "readmeLocales": {
+          "en": "README.md",
+          "zh-CN": "README.zh-CN.md",
+          "zh-TW": "README.zh-TW.md",
+          "ja": "README.ja.md",
+          "ko": "README.ko.md",
+          "de": "README.de.md",
+          "fr": "README.fr.md",
+          "es": "README.es.md",
+          "pt-BR": "README.pt-BR.md",
+          "ru": "README.ru.md"
+        },
+        "screenshots": [
+          {
+            "path": "assets/preview-timer.png",
+            "caption": "Focus Pomodoro Studio — Canvas radial progress dial, floating timer window, and live status badge",
+            "captionLocales": {
+              "en": "Focus Pomodoro Studio — Canvas radial progress dial, floating timer window, and live status badge",
+              "zh-CN": "番茄专注钟工作台 — 原生 Canvas 环形计时表盘、一键弹出独立浮窗、专注目标与状态栏倒计时角标",
+              "zh-TW": "番茄專注鐘工作台 — 原生 Canvas 環形計時錶盤、一鍵彈出獨立浮窗、專注目標與狀態列倒數角標",
+              "ja": "ポモドーロ集中スタジオ — Canvas 円形ダイヤル・独立フローティング窓・ステータスバー連動",
+              "ko": "포모도로 집중 스튜디오 — Canvas 원형 타이머 다이얼, 독립 플로팅 창 및 상태 표시줄 연동",
+              "de": "Fokus-Pomodoro-Studio — Canvas-Ringtimer, schwebendes Fenster und Live-Statusleisten-Badge",
+              "fr": "Studio Pomodoro — Cadran circulaire Canvas, fenêtre flottante et badge de statut en direct",
+              "es": "Estudio Pomodoro — Dial circular Canvas, ventana flotante y contador en barra de estado",
+              "pt-BR": "Estúdio Pomodoro — Mostrador circular Canvas, janela flutuante e selo na barra de status",
+              "ru": "Помодоро-студия — Круговой Canvas-таймер, отдельное плавающее окно и значок в строке состояния"
+            }
+          },
+          {
+            "path": "assets/preview-scratchpad.png",
+            "caption": "Floating Scratchpad & 7-Day Insights — Color-coded Markdown sticky notes paired with focus rhythm analytics",
+            "captionLocales": {
+              "en": "Floating Scratchpad & 7-Day Insights — Color-coded Markdown sticky notes paired with focus rhythm analytics",
+              "zh-CN": "独立浮窗便签与 7 日专注统计 — 彩色分组便签、Markdown 实时预览与 7 日专注节奏柱状图",
+              "zh-TW": "獨立浮窗便籤與 7 日專注統計 — 彩色分組便籤、Markdown 即時預覽與 7 日專注節奏長條圖",
+              "ja": "フローティングメモ＆7日間インサイト — 色分け Markdown 付箋と集中リズムグラフ",
+              "ko": "플로팅 메모 & 7일 집중 인사이트 — 색상별 Markdown 메모 카드와 7일 집중 리듬 차트",
+              "de": "Schwebende Notizen & 7-Tage-Statistik — Farbige Markdown-Notizen und Fokus-Rhythmus-Diagramm",
+              "fr": "Bloc-notes flottant & Statistiques 7 jours — Notes Markdown colorées et rythme de concentration",
+              "es": "Notas flotantes y Analítica de 7 días — Notas Markdown por color y gráfico de ritmo de enfoque",
+              "pt-BR": "Notas flutuantes e Insights de 7 dias — Notas Markdown coloridas e gráfico de ritmo de foco",
+              "ru": "Плавающие заметки и аналитика за 7 дней — Цветные Markdown-стикеры и график ритма фокуса"
+            }
+          }
+        ],
+        "category": "productivity",
+        "tags": [
+          "pomodoro",
+          "focus",
+          "timer",
+          "scratchpad",
+          "notes",
+          "floating-window",
+          "productivity",
+          "native-ui",
+          "official"
+        ],
+        "icon": "assets/icon.svg",
+        "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/focus-pomodoro",
+        "repository": "https://github.com/vibex-ai/vibex-plugins",
+        "contributes": {
+          "views": [
+            {
+              "id": "focus-studio",
+              "title": "Focus",
+              "slot": "right_rail",
+              "entry": "ui/rail.js",
+              "icon": "assets/icon.svg",
+              "supportsCompactMobile": true
+            },
+            {
+              "id": "focus-float",
+              "title": "Focus Timer",
+              "slot": "floating_window",
+              "entry": "ui/float-timer.js",
+              "icon": "assets/icon.svg",
+              "supportsCompactMobile": false
+            },
+            {
+              "id": "notes-float",
+              "title": "Scratchpad",
+              "slot": "floating_window",
+              "entry": "ui/float-notes.js",
+              "icon": "assets/icon.svg",
+              "supportsCompactMobile": false
+            }
+          ],
+          "settingsSchema": {
+            "type": "object",
+            "properties": {
+              "focusMinutes": {
+                "type": "number",
+                "title": "Focus Duration (minutes)",
+                "titleLocales": {
+                  "zh-CN": "标准专注时长（分钟）",
+                  "zh-TW": "標準專注時長（分鐘）",
+                  "ja": "標準フォーカス時間（分）",
+                  "ko": "표준 집중 시간(분)",
+                  "de": "Fokusdauer (Minuten)",
+                  "fr": "Durée de concentration (minutes)",
+                  "es": "Duración de enfoque (minutos)",
+                  "pt-BR": "Duração do foco (minutos)",
+                  "ru": "Длительность фокуса (мин)"
+                },
+                "description": "Length of a standard Pomodoro focus sprint.",
+                "descriptionLocales": {
+                  "zh-CN": "单个标准番茄专注周期的分钟数（默认 25 分钟）。",
+                  "zh-TW": "單個標準番茄專注週期的分鐘數（預設 25 分鐘）。",
+                  "ja": "標準的なポモドーロ集中セッションの長さ（既定 25 分）。",
+                  "ko": "표준 포모도로 집중 세션의 길이(기본 25분).",
+                  "de": "Länge einer Standard-Pomodoro-Fokusphase (Standard: 25 Min.).",
+                  "fr": "Durée d'une session Pomodoro standard (25 min par défaut).",
+                  "es": "Duración de una sesión estándar de Pomodoro (25 min por defecto).",
+                  "pt-BR": "Duração de um ciclo Pomodoro padrão (25 min por padrão).",
+                  "ru": "Продолжительность стандартной сессии Помодоро (по умолчанию 25 мин)."
+                },
+                "minimum": 5,
+                "maximum": 120,
+                "default": 25
+              },
+              "deepFocusMinutes": {
+                "type": "number",
+                "title": "Deep Flow Duration (minutes)",
+                "titleLocales": {
+                  "zh-CN": "深度心流时长（分钟）",
+                  "zh-TW": "深度心流時長（分鐘）",
+                  "ja": "ディープフロー時間（分）",
+                  "ko": "딥 플로우 시간(분)",
+                  "de": "Deep-Flow-Dauer (Minuten)",
+                  "fr": "Durée Deep Flow (minutes)",
+                  "es": "Duración Deep Flow (minutos)",
+                  "pt-BR": "Duração Deep Flow (minutos)",
+                  "ru": "Глубокий фокус (мин)"
+                },
+                "description": "Length of an extended Deep Flow coding session.",
+                "descriptionLocales": {
+                  "zh-CN": "适合复杂编码与架构思考的深度心流周期时长（默认 50 分钟）。",
+                  "zh-TW": "適合複雜開發與架構思考的深度心流週期時長（預設 50 分鐘）。",
+                  "ja": "複雑な実装や設計向けのロング集中セッション（既定 50 分）。",
+                  "ko": "복잡한 코딩과 설계에 적합한 장시간 집중 세션 길이(기본 50분).",
+                  "de": "Länge einer längeren Deep-Flow-Programmiersitzung (Standard: 50 Min.).",
+                  "fr": "Durée d'une session prolongée de concentration profonde (50 min par défaut).",
+                  "es": "Duración de una sesión extendida de flujo profundo (50 min por defecto).",
+                  "pt-BR": "Duração de uma sessão estendida de fluxo profundo (50 min por padrão).",
+                  "ru": "Длительность расширенной сессии глубокой работы (по умолчанию 50 мин)."
+                },
+                "minimum": 15,
+                "maximum": 120,
+                "default": 50
+              },
+              "shortBreakMinutes": {
+                "type": "number",
+                "title": "Short Break (minutes)",
+                "titleLocales": {
+                  "zh-CN": "短休息时长（分钟）",
+                  "zh-TW": "短休息時長（分鐘）",
+                  "ja": "小休憩（分）",
+                  "ko": "짧은 휴식(분)",
+                  "de": "Kurze Pause (Minuten)",
+                  "fr": "Pause courte (minutes)",
+                  "es": "Descanso corto (minutos)",
+                  "pt-BR": "Pausa curta (minutos)",
+                  "ru": "Короткий перерыв (мин)"
+                },
+                "description": "Duration of the short break between focus sprints.",
+                "descriptionLocales": {
+                  "zh-CN": "两次专注之间的短休息分钟数（默认 5 分钟）。",
+                  "zh-TW": "兩次專注之間的短休息分鐘數（預設 5 分鐘）。",
+                  "ja": "集中セッション間の短い休憩時間（既定 5 分）。",
+                  "ko": "집중 세션 사이의 짧은 휴식 시간(기본 5분).",
+                  "de": "Dauer der kurzen Pause zwischen Fokusphasen (Standard: 5 Min.).",
+                  "fr": "Durée de la courte pause entre deux sessions (5 min par défaut).",
+                  "es": "Duración del descanso corto entre sesiones (5 min por defecto).",
+                  "pt-BR": "Duração da pausa curta entre ciclos de foco (5 min por padrão).",
+                  "ru": "Длительность короткого перерыва между сессиями (по умолчанию 5 мин)."
+                },
+                "minimum": 1,
+                "maximum": 30,
+                "default": 5
+              },
+              "longBreakMinutes": {
+                "type": "number",
+                "title": "Long Break (minutes)",
+                "titleLocales": {
+                  "zh-CN": "长休息时长（分钟）",
+                  "zh-TW": "長休息時長（分鐘）",
+                  "ja": "長い休憩（分）",
+                  "ko": "긴 휴식(분)",
+                  "de": "Lange Pause (Minuten)",
+                  "fr": "Pause longue (minutes)",
+                  "es": "Descanso largo (minutos)",
+                  "pt-BR": "Pausa longa (minutos)",
+                  "ru": "Длинный перерыв (мин)"
+                },
+                "description": "Duration of the long break after completing a full Pomodoro cycle.",
+                "descriptionLocales": {
+                  "zh-CN": "完成一整轮番茄循环后的长休息分钟数（默认 15 分钟）。",
+                  "zh-TW": "完成一整輪番茄循環後的長休息分鐘數（預設 15 分鐘）。",
+                  "ja": "1 サイクル完了後の長めの休憩時間（既定 15 分）。",
+                  "ko": "전체 포모도로 사이클 완료 후 긴 휴식 시간(기본 15분).",
+                  "de": "Dauer der langen Pause nach einem vollständigen Zyklus (Standard: 15 Min.).",
+                  "fr": "Durée de la grande pause après un cycle complet (15 min par défaut).",
+                  "es": "Duración del descanso largo tras completar un ciclo (15 min por defecto).",
+                  "pt-BR": "Duração da pausa longa após um ciclo completo (15 min por padrão).",
+                  "ru": "Длительность длинного перерыва после полного цикла (по умолчанию 15 мин)."
+                },
+                "minimum": 5,
+                "maximum": 60,
+                "default": 15
+              },
+              "longBreakInterval": {
+                "type": "number",
+                "title": "Sprints per Long Break",
+                "titleLocales": {
+                  "zh-CN": "长休息间隔番茄数",
+                  "zh-TW": "長休息間隔番茄數",
+                  "ja": "長い休憩までの回数",
+                  "ko": "긴 휴식까지 집중 횟수",
+                  "de": "Sprints bis zur langen Pause",
+                  "fr": "Sessions avant pause longue",
+                  "es": "Ciclos antes del descanso largo",
+                  "pt-BR": "Ciclos até a pausa longa",
+                  "ru": "Сессий до длинного перерыва"
+                },
+                "description": "How many completed focus sessions trigger a Long Break.",
+                "descriptionLocales": {
+                  "zh-CN": "每完成多少个专注周期自动推荐一次长休息（默认 4 个）。",
+                  "zh-TW": "每完成多少個專注週期自動推薦一次長休息（預設 4 個）。",
+                  "ja": "何回の集中完了ごとに長い休憩を提案するか（既定 4 回）。",
+                  "ko": "몇 번의 집중 완료마다 긴 휴식을 제안할지 설정합니다(기본 4회).",
+                  "de": "Nach wie vielen Fokusphasen eine lange Pause vorgeschlagen wird (Standard: 4).",
+                  "fr": "Nombre de sessions avant de proposer une pause longue (4 par défaut).",
+                  "es": "Cuántas sesiones completadas activan un descanso largo (4 por defecto).",
+                  "pt-BR": "Quantos ciclos concluídos acionam uma pausa longa (4 por padrão).",
+                  "ru": "Сколько фокус-сессий до автоматического длинного перерыва (по умолчанию 4)."
+                },
+                "minimum": 2,
+                "maximum": 8,
+                "default": 4
+              },
+              "dailyGoalSessions": {
+                "type": "number",
+                "title": "Daily Goal (sprints)",
+                "titleLocales": {
+                  "zh-CN": "每日目标番茄数",
+                  "zh-TW": "每日目標番茄數",
+                  "ja": "1日の目標セッション数",
+                  "ko": "일일 목표 세션 수",
+                  "de": "Tagesziel (Sprints)",
+                  "fr": "Objectif quotidien (sessions)",
+                  "es": "Meta diaria (sesiones)",
+                  "pt-BR": "Meta diária (ciclos)",
+                  "ru": "Дневная цель (сессий)"
+                },
+                "description": "Target number of completed focus sprints per day shown in Insights.",
+                "descriptionLocales": {
+                  "zh-CN": "在统计页和 7 日图表中展示的每日专注达标线（默认 8 个）。",
+                  "zh-TW": "在統計頁與 7 日圖表中顯示的每日專注達標線（預設 8 個）。",
+                  "ja": "統計ページと 7 日グラフに表示する 1 日の目標回数（既定 8 回）。",
+                  "ko": "통계 및 7일 차트에 표시되는 일일 목표 집중 횟수(기본 8회).",
+                  "de": "Tägliches Fokusziel für die Auswertung und das 7-Tage-Diagramm (Standard: 8).",
+                  "fr": "Objectif quotidien affiché dans les statistiques et le graphique sur 7 jours (8 par défaut).",
+                  "es": "Meta diaria mostrada en las estadísticas y el gráfico de 7 días (8 por defecto).",
+                  "pt-BR": "Meta diária exibida nas estatísticas e no gráfico de 7 dias (8 por padrão).",
+                  "ru": "Дневная цель, отображаемая в статистике и на 7-дневном графике (по умолчанию 8)."
+                },
+                "minimum": 1,
+                "maximum": 20,
+                "default": 8
+              },
+              "autoStartBreaks": {
+                "type": "boolean",
+                "title": "Auto-Start Breaks",
+                "titleLocales": {
+                  "zh-CN": "专注结束后自动开始休息",
+                  "zh-TW": "專注結束後自動開始休息",
+                  "ja": "集中終了後に自動で休憩開始",
+                  "ko": "집중 종료 시 휴식 자동 시작",
+                  "de": "Pausen automatisch starten",
+                  "fr": "Démarrer les pauses automatiquement",
+                  "es": "Iniciar descansos automáticamente",
+                  "pt-BR": "Iniciar pausas automaticamente",
+                  "ru": "Автозапуск перерывов"
+                },
+                "description": "Automatically begin the break countdown when a focus sprint completes.",
+                "descriptionLocales": {
+                  "zh-CN": "当专注倒计时归零时自动切入休息阶段并开始计时。",
+                  "zh-TW": "當專注倒數歸零時自動切入休息階段並開始計時。",
+                  "ja": "集中タイマーが 0 になったとき自動で休憩カウントダウンを開始します。",
+                  "ko": "집중 타이머가 끝나면 자동으로 휴식 카운트다운을 시작합니다.",
+                  "de": "Startet die Pause automatisch, sobald ein Fokus-Sprint abgeschlossen ist.",
+                  "fr": "Lance automatiquement le décompte de pause à la fin d'une session.",
+                  "es": "Inicia automáticamente la cuenta regresiva de descanso al terminar el enfoque.",
+                  "pt-BR": "Inicia automaticamente a contagem de pausa ao concluir um ciclo de foco.",
+                  "ru": "Автоматически запускать обратный отсчёт перерыва по окончании фокуса."
+                },
+                "default": false
+              },
+              "showStatusBadge": {
+                "type": "boolean",
+                "title": "Show Countdown Status Badge",
+                "titleLocales": {
+                  "zh-CN": "在状态栏显示实时倒计时角标",
+                  "zh-TW": "在狀態列顯示即時倒數角標",
+                  "ja": "ステータスバーに残り時間を表示",
+                  "ko": "상태 표시줄에 카운트다운 배지 표시",
+                  "de": "Countdown in der Statusleiste anzeigen",
+                  "fr": "Afficher le décompte dans la barre d'état",
+                  "es": "Mostrar contador en la barra de estado",
+                  "pt-BR": "Exibir contagem na barra de status",
+                  "ru": "Показывать таймер в строке состояния"
+                },
+                "description": "Display the remaining countdown in the Vibex status bar while a timer is active.",
+                "descriptionLocales": {
+                  "zh-CN": "计时进行中时在 Vibex 底部状态栏同步展示剩余时间。",
+                  "zh-TW": "計時進行中時在 Vibex 底部狀態列同步顯示剩餘時間。",
+                  "ja": "タイマー実行中に Vibex ステータスバーへ残り時間を同期表示します。",
+                  "ko": "타이머 실행 중 Vibex 상태 표시줄에 남은 시간을 실시간으로 표시합니다.",
+                  "de": "Zeigt die verbleibende Zeit während aktiver Timer in der Vibex-Statusleiste an.",
+                  "fr": "Affiche le temps restant dans la barre d'état Vibex lorsqu'un minuteur est actif.",
+                  "es": "Muestra el tiempo restante en la barra de estado de Vibex mientras el temporizador corre.",
+                  "pt-BR": "Mostra o tempo restante na barra de status do Vibex enquanto o timer está ativo.",
+                  "ru": "Отображать оставшееся время в строке состояния Vibex во время работы таймера."
+                },
+                "default": true
+              }
+            }
+          }
+        },
+        "capabilities": {
+          "workspace": [
+            "read"
+          ],
+          "theme": [
+            "read"
+          ],
+          "storage": true,
+          "notifications": true,
+          "windows": {
+            "maxCount": 2
+          }
+        }
+      },
+      "iconUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/assets/icon.svg",
+      "readmeUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.md",
+      "readmeLocales": {
+        "en": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.md",
+        "zh-CN": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.zh-CN.md",
+        "zh-TW": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.zh-TW.md",
+        "ja": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.ja.md",
+        "ko": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.ko.md",
+        "de": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.de.md",
+        "fr": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.fr.md",
+        "es": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.es.md",
+        "pt-BR": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.pt-BR.md",
+        "ru": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/focus-pomodoro-v0.1.1/official/focus-pomodoro/README.ru.md"
+      },
+      "screenshots": [
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@focus-pomodoro-v0.1.1/official/focus-pomodoro/assets/preview-timer.png",
+          "caption": "Focus Pomodoro Studio — Canvas radial progress dial, floating timer window, and live status badge",
+          "captionLocales": {
+            "en": "Focus Pomodoro Studio — Canvas radial progress dial, floating timer window, and live status badge",
+            "zh-CN": "番茄专注钟工作台 — 原生 Canvas 环形计时表盘、一键弹出独立浮窗、专注目标与状态栏倒计时角标",
+            "zh-TW": "番茄專注鐘工作台 — 原生 Canvas 環形計時錶盤、一鍵彈出獨立浮窗、專注目標與狀態列倒數角標",
+            "ja": "ポモドーロ集中スタジオ — Canvas 円形ダイヤル・独立フローティング窓・ステータスバー連動",
+            "ko": "포모도로 집중 스튜디오 — Canvas 원형 타이머 다이얼, 독립 플로팅 창 및 상태 표시줄 연동",
+            "de": "Fokus-Pomodoro-Studio — Canvas-Ringtimer, schwebendes Fenster und Live-Statusleisten-Badge",
+            "fr": "Studio Pomodoro — Cadran circulaire Canvas, fenêtre flottante et badge de statut en direct",
+            "es": "Estudio Pomodoro — Dial circular Canvas, ventana flotante y contador en barra de estado",
+            "pt-BR": "Estúdio Pomodoro — Mostrador circular Canvas, janela flutuante e selo na barra de status",
+            "ru": "Помодоро-студия — Круговой Canvas-таймер, отдельное плавающее окно и значок в строке состояния"
+          }
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@focus-pomodoro-v0.1.1/official/focus-pomodoro/assets/preview-scratchpad.png",
+          "caption": "Floating Scratchpad & 7-Day Insights — Color-coded Markdown sticky notes paired with focus rhythm analytics",
+          "captionLocales": {
+            "en": "Floating Scratchpad & 7-Day Insights — Color-coded Markdown sticky notes paired with focus rhythm analytics",
+            "zh-CN": "独立浮窗便签与 7 日专注统计 — 彩色分组便签、Markdown 实时预览与 7 日专注节奏柱状图",
+            "zh-TW": "獨立浮窗便籤與 7 日專注統計 — 彩色分組便籤、Markdown 即時預覽與 7 日專注節奏長條圖",
+            "ja": "フローティングメモ＆7日間インサイト — 色分け Markdown 付箋と集中リズムグラフ",
+            "ko": "플로팅 메모 & 7일 집중 인사이트 — 색상별 Markdown 메모 카드와 7일 집중 리듬 차트",
+            "de": "Schwebende Notizen & 7-Tage-Statistik — Farbige Markdown-Notizen und Fokus-Rhythmus-Diagramm",
+            "fr": "Bloc-notes flottant & Statistiques 7 jours — Notes Markdown colorées et rythme de concentration",
+            "es": "Notas flotantes y Analítica de 7 días — Notas Markdown por color y gráfico de ritmo de enfoque",
+            "pt-BR": "Notas flutuantes e Insights de 7 dias — Notas Markdown coloridas e gráfico de ritmo de foco",
+            "ru": "Плавающие заметки и аналитика за 7 дней — Цветные Markdown-стикеры и график ритма фокуса"
+          }
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.1.1",
+          "minVibexVersion": "0.2.0",
+          "nshRuntimeVersion": "0.11.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/focus-pomodoro-v0.1.1/focus-pomodoro-0.1.1.vbxpkg",
+          "sha256": "f41632f057df1be1b55bfcb7c210f816e2a449dcdda324b34b160df70d3f7a84",
+          "sizeBytes": 332701,
+          "publishedAtMs": 1798260264000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `focus-pomodoro` v0.1.1."
+        },
+        {
+          "version": "0.1.0",
+          "minVibexVersion": "0.2.0",
+          "nshRuntimeVersion": "0.11.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/focus-pomodoro-v0.1.0/focus-pomodoro-0.1.0.vbxpkg",
+          "sha256": "132b250bb502e424772992fac69c0453caaadbd1cdc470ab978efc5579e2776e",
+          "sizeBytes": 332973,
+          "publishedAtMs": 1798179093000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `focus-pomodoro` v0.1.0."
+        }
+      ]
+    },
+    {
+      "entry": {
+        "pluginId": "vibex-ai.notion-connector",
+        "slug": "notion-connector",
+        "name": "Notion Connector",
+        "nameLocales": {
+          "en": "Notion Connector",
+          "zh-CN": "Notion 知识库连接器",
+          "zh-TW": "Notion 知識庫連接器",
+          "ja": "Notion コネクタ",
+          "ko": "Notion 커넥터",
+          "de": "Notion-Connector",
+          "fr": "Connecteur Notion",
+          "es": "Conector de Notion",
+          "pt-BR": "Conector Notion",
+          "ru": "Коннектор Notion"
+        },
+        "publisher": "vibex-ai",
+        "trustTier": "official",
+        "category": "mcp_bundle",
+        "description": "Official zero-dependency Notion connector with Keychain-backed HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools, native GPUI explorer & floating reader, Send to Agent, and 10-language UI.",
+        "descriptionLocales": {
+          "en": "Official zero-dependency Notion connector with Keychain-backed HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools, native GPUI explorer & floating reader, Send to Agent, and 10-language UI.",
+          "zh-CN": "官方零依赖 Notion 知识库连接器：内置系统密钥链宿主代签代理、双模认证（内部集成 Token + OAuth 2.0）、纯 JS Agent 工具（搜索/读取/创建/追加页面）、原生 GPUI 侧栏与独立浮窗阅读器、一键发送到当前 Agent 会话、命令面板与 10 语言界面。",
+          "zh-TW": "官方零依賴 Notion 知識庫連接器：內建系統鑰匙圈宿主代簽代理、雙模驗證（內部整合 Token + OAuth 2.0）、純 JS Agent 工具（搜尋/讀取/建立/追加頁面）、原生 GPUI 側欄與獨立浮窗閱讀器、一鍵傳送到目前 Agent 會話、命令面板與 10 語言介面。",
+          "ja": "公式ゼロ依存 Notion コネクタ：キーチェーン連動ホスト HTTP プロキシ、2 方式認証（内部トークン＋OAuth 2.0）、純 JS Agent ツール（検索/閲覧/作成/追記）、ネイティブ GPUI エクスプローラ＆フローティングリーダー、Agent へのワンクリック送信、10 言語 UI 搭載。",
+          "ko": "공식 무의존성 Notion 커넥터: OS 키체인 기반 호스트 HTTP 프록시, 이중 인증(내부 토큰 + OAuth 2.0), 순수 JS Agent 도구(검색/읽기/생성/추가), 네이티브 GPUI 탐색기 및 플로팅 리더, Agent 세션 원클릭 전송, 10개 언어 UI 지원.",
+          "de": "Offizieller Notion-Connector ohne Laufzeitabhängigkeiten: Keychain-gestützter Host-HTTP-Proxy, Dual-Auth (Internal Token + OAuth 2.0), reine JS-Agent-Tools (Suchen/Lesen/Erstellen/Anhängen), nativer GPUI-Explorer, schwebender Reader, Agent-Übernahme und 10-Sprachen-UI.",
+          "fr": "Connecteur Notion officiel sans dépendance externe : proxy HTTP hôte adossé au trousseau, double authentification (jeton interne + OAuth 2.0), outils Agent pur JS (rechercher/lire/créer/ajouter), explorateur GPUI natif, lecteur flottant, envoi vers l'Agent et UI 10 langues.",
+          "es": "Conector oficial de Notion sin dependencias externas: proxy HTTP firmado por el llavero del sistema, doble autenticación (Token interno + OAuth 2.0), herramientas Agent en JS puro (buscar/leer/crear/añadir), explorador GPUI nativo, lector flotante e interfaz en 10 idiomas.",
+          "pt-BR": "Conector oficial do Notion sem dependências externas: proxy HTTP do host com Keychain, autenticação dupla (Token Interno + OAuth 2.0), Agent Tools em JS puro (buscar/ler/criar/anexar), explorador GPUI nativo, leitor flutuante, envio para o Agent e interface em 10 idiomas.",
+          "ru": "Официальный коннектор Notion без внешних зависимостей: HTTP-прокси хоста с системным хранилищем ключей, двойная авторизация (внутренний токен + OAuth 2.0), JS-инструменты для агентов (поиск/чтение/создание/дополнение), нативный GPUI-обозреватель, плавающее окно чтения и 10 языков."
+        },
+        "latestVersion": "0.1.2",
+        "compatibleVersion": "0.1.2",
+        "minVibexVersion": "0.2.0",
+        "repositoryUrl": "https://github.com/vibex-ai/vibex-plugins/tree/notion-connector-v0.1.2/official/notion-connector",
+        "homepageUrl": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/notion-connector",
+        "license": "MIT",
+        "stars": 0,
+        "downloads": 5,
+        "hasNativeUi": true,
+        "hasThemes": false,
+        "hasMcpServers": true,
+        "updatedAtMs": 1798260269000
+      },
+      "manifest": {
+        "schemaVersion": "vibex-plugin.v1",
+        "id": "vibex-ai.notion-connector",
+        "slug": "notion-connector",
+        "name": "Notion Connector",
+        "nameLocales": {
+          "en": "Notion Connector",
+          "zh-CN": "Notion 知识库连接器",
+          "zh-TW": "Notion 知識庫連接器",
+          "ja": "Notion コネクタ",
+          "ko": "Notion 커넥터",
+          "de": "Notion-Connector",
+          "fr": "Connecteur Notion",
+          "es": "Conector de Notion",
+          "pt-BR": "Conector Notion",
+          "ru": "Коннектор Notion"
+        },
+        "version": "0.1.2",
+        "minVibexVersion": "0.2.0",
+        "nshRuntimeVersion": "0.11.0",
+        "publisher": "vibex-ai",
+        "license": "MIT",
+        "description": "Official zero-dependency Notion connector with Keychain-backed HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools, native GPUI explorer & floating reader, Send to Agent, and 10-language UI.",
+        "descriptionLocales": {
+          "en": "Official zero-dependency Notion connector with Keychain-backed HTTP proxy, dual auth (Internal Token + OAuth 2.0), pure-JS Agent Tools, native GPUI explorer & floating reader, Send to Agent, and 10-language UI.",
+          "zh-CN": "官方零依赖 Notion 知识库连接器：内置系统密钥链宿主代签代理、双模认证（内部集成 Token + OAuth 2.0）、纯 JS Agent 工具（搜索/读取/创建/追加页面）、原生 GPUI 侧栏与独立浮窗阅读器、一键发送到当前 Agent 会话、命令面板与 10 语言界面。",
+          "zh-TW": "官方零依賴 Notion 知識庫連接器：內建系統鑰匙圈宿主代簽代理、雙模驗證（內部整合 Token + OAuth 2.0）、純 JS Agent 工具（搜尋/讀取/建立/追加頁面）、原生 GPUI 側欄與獨立浮窗閱讀器、一鍵傳送到目前 Agent 會話、命令面板與 10 語言介面。",
+          "ja": "公式ゼロ依存 Notion コネクタ：キーチェーン連動ホスト HTTP プロキシ、2 方式認証（内部トークン＋OAuth 2.0）、純 JS Agent ツール（検索/閲覧/作成/追記）、ネイティブ GPUI エクスプローラ＆フローティングリーダー、Agent へのワンクリック送信、10 言語 UI 搭載。",
+          "ko": "공식 무의존성 Notion 커넥터: OS 키체인 기반 호스트 HTTP 프록시, 이중 인증(내부 토큰 + OAuth 2.0), 순수 JS Agent 도구(검색/읽기/생성/추가), 네이티브 GPUI 탐색기 및 플로팅 리더, Agent 세션 원클릭 전송, 10개 언어 UI 지원.",
+          "de": "Offizieller Notion-Connector ohne Laufzeitabhängigkeiten: Keychain-gestützter Host-HTTP-Proxy, Dual-Auth (Internal Token + OAuth 2.0), reine JS-Agent-Tools (Suchen/Lesen/Erstellen/Anhängen), nativer GPUI-Explorer, schwebender Reader, Agent-Übernahme und 10-Sprachen-UI.",
+          "fr": "Connecteur Notion officiel sans dépendance externe : proxy HTTP hôte adossé au trousseau, double authentification (jeton interne + OAuth 2.0), outils Agent pur JS (rechercher/lire/créer/ajouter), explorateur GPUI natif, lecteur flottant, envoi vers l'Agent et UI 10 langues.",
+          "es": "Conector oficial de Notion sin dependencias externas: proxy HTTP firmado por el llavero del sistema, doble autenticación (Token interno + OAuth 2.0), herramientas Agent en JS puro (buscar/leer/crear/añadir), explorador GPUI nativo, lector flotante e interfaz en 10 idiomas.",
+          "pt-BR": "Conector oficial do Notion sem dependências externas: proxy HTTP do host com Keychain, autenticação dupla (Token Interno + OAuth 2.0), Agent Tools em JS puro (buscar/ler/criar/anexar), explorador GPUI nativo, leitor flutuante, envio para o Agent e interface em 10 idiomas.",
+          "ru": "Официальный коннектор Notion без внешних зависимостей: HTTP-прокси хоста с системным хранилищем ключей, двойная авторизация (внутренний токен + OAuth 2.0), JS-инструменты для агентов (поиск/чтение/создание/дополнение), нативный GPUI-обозреватель, плавающее окно чтения и 10 языков."
+        },
+        "readmeLocales": {
+          "en": "README.md",
+          "zh-CN": "README.zh-CN.md",
+          "zh-TW": "README.zh-TW.md",
+          "ja": "README.ja.md",
+          "ko": "README.ko.md",
+          "de": "README.de.md",
+          "fr": "README.fr.md",
+          "es": "README.es.md",
+          "pt-BR": "README.pt-BR.md",
+          "ru": "README.ru.md"
+        },
+        "screenshots": [
+          {
+            "path": "assets/preview-explorer.png",
+            "caption": "Notion Explorer & Markdown Reader — Search workspace pages, inspect blocks natively, and send context to your active Agent in one click",
+            "captionLocales": {
+              "en": "Notion Explorer & Markdown Reader — Search workspace pages, inspect blocks natively, and send context to your active Agent in one click",
+              "zh-CN": "Notion 侧栏浏览器与原生 Markdown 阅读器 — 快速检索页面、置顶收藏、一键将知识库正文注入当前 Agent 会话",
+              "zh-TW": "Notion 側欄瀏覽器與原生 Markdown 閱讀器 — 快速檢索頁面、置頂收藏、一鍵將知識庫正文注入目前 Agent 會話",
+              "ja": "Notion エクスプローラ＆Markdown リーダー — ページ検索・ピン留め・アクティブな Agent へのワンクリック送信",
+              "ko": "Notion 탐색기 및 Markdown 리더 — 페이지 검색, 즐겨찾기 고정, 현재 Agent 세션으로 원클릭 컨텍스트 전송",
+              "de": "Notion-Explorer & Markdown-Reader — Seiten durchsuchen, anheften und mit einem Klick an den aktiven Agent senden",
+              "fr": "Explorateur Notion & Lecteur Markdown — Recherchez vos pages, épinglez vos favoris et envoyez le contexte à l'Agent actif en un clic",
+              "es": "Explorador de Notion y Lector Markdown — Busca páginas, fija favoritas y envía el contexto al Agent activo en un clic",
+              "pt-BR": "Explorador Notion e Leitor Markdown — Pesquise páginas, fixe favoritas e envie o contexto ao Agent ativo em um clique",
+              "ru": "Обозреватель Notion и Markdown-ридер — поиск страниц, закрепление и отправка контекста в активную сессию агента в один клик"
+            }
+          },
+          {
+            "path": "assets/preview-tools.png",
+            "caption": "Zero-Dependency Agent Tools, Dual Auth & Floating Reader — Keychain-signed HTTP proxy with 4 pure-JS Notion tools ready for every Agent",
+            "captionLocales": {
+              "en": "Zero-Dependency Agent Tools, Dual Auth & Floating Reader — Keychain-signed HTTP proxy with 4 pure-JS Notion tools ready for every Agent",
+              "zh-CN": "零依赖 Agent 工具链、双模安全认证与独立浮窗 — 4 个纯 JS 工具开箱即用，密钥全程留在系统密钥链不进沙箱",
+              "zh-TW": "零依賴 Agent 工具鏈、雙模安全驗證與獨立浮窗 — 4 個純 JS 工具開箱即用，金鑰全程留在系統鑰匙圈不進沙盒",
+              "ja": "ゼロ依存 Agent ツール・2 方式認証＆フローティング窓 — キーチェーン代簽プロキシで 4 つの純 JS ツールを即利用可能",
+              "ko": "무의존성 Agent 도구·이중 인증 및 플로팅 리더 — OS 키체인 프록시와 4개의 순수 JS Notion 도구 즉시 사용 가능",
+              "de": "Agent-Tools ohne Abhängigkeiten, Dual-Auth & Schwebefenster — Keychain-Proxy mit 4 reinen JS-Tools für jeden Agent",
+              "fr": "Outils Agent sans dépendance, double auth & lecteur flottant — Proxy signé par le trousseau avec 4 outils Notion en pur JS",
+              "es": "Herramientas Agent sin dependencias, doble auth y lector flotante — Proxy con llavero y 4 herramientas Notion en JS puro",
+              "pt-BR": "Agent Tools sem dependências, dupla auth e leitor flutuante — Proxy assinado pelo Keychain com 4 ferramentas Notion em JS puro",
+              "ru": "Инструменты агента без зависимостей, двойная авторизация и плавающее окно — прокси с Keychain и 4 JS-инструмента Notion"
+            }
+          }
+        ],
+        "category": "mcp_bundle",
+        "tags": [
+          "notion",
+          "connector",
+          "knowledge-base",
+          "docs",
+          "agent-tools",
+          "oauth",
+          "mcp",
+          "native-ui",
+          "official"
+        ],
+        "icon": "assets/icon.svg",
+        "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/notion-connector",
+        "repository": "https://github.com/vibex-ai/vibex-plugins",
+        "contributes": {
+          "views": [
+            {
+              "id": "notion-explorer",
+              "title": "Notion",
+              "slot": "right_rail",
+              "entry": "ui/rail.js",
+              "icon": "assets/icon.svg",
+              "supportsCompactMobile": true
+            },
+            {
+              "id": "notion-reader-float",
+              "title": "Notion Reader",
+              "slot": "floating_window",
+              "entry": "ui/float.js",
+              "icon": "assets/icon.svg",
+              "supportsCompactMobile": false
+            },
+            {
+              "id": "notion-status",
+              "title": "Notion Status",
+              "slot": "status_bar",
+              "entry": "ui/status.js",
+              "icon": "assets/icon.svg",
+              "supportsCompactMobile": false
+            }
+          ],
+          "commands": [
+            {
+              "id": "notion.search",
+              "title": "Search Notion Pages",
+              "icon": "assets/icon.svg"
+            },
+            {
+              "id": "notion.create-page",
+              "title": "Create Notion Page",
+              "icon": "assets/icon.svg"
+            },
+            {
+              "id": "notion.send-active-to-agent",
+              "title": "Send Active Notion Page to Agent",
+              "icon": "assets/icon.svg"
+            },
+            {
+              "id": "notion.open-floating-reader",
+              "title": "Pop Out Notion Reader",
+              "icon": "assets/icon.svg"
+            }
+          ],
+          "menus": [
+            {
+              "location": "rightRail/header",
+              "command": "notion.create-page"
+            },
+            {
+              "location": "rightRail/header",
+              "command": "notion.open-floating-reader"
+            }
+          ],
+          "hooks": [
+            "hooks/notion-hooks.json"
+          ],
+          "skills": [
+            "skills/notion-kb.md"
+          ],
+          "prompts": [
+            "prompts/sync-spec-to-notion.md",
+            "prompts/summarize-notion-page.md"
+          ],
+          "oauth": {
+            "providerName": "Notion",
+            "authorizeUrl": "https://api.notion.com/v1/oauth/authorize",
+            "tokenUrl": "https://api.notion.com/v1/oauth/token",
+            "scopes": [],
+            "pkce": false,
+            "tokenAuthMethod": "basic",
+            "clientIdSetting": "oauthClientId",
+            "clientSecretSetting": "oauthClientSecret",
+            "extraAuthorizeParams": {
+              "owner": "user"
+            }
+          },
+          "mcpServers": [
+            {
+              "id": "notion-mcp",
+              "displayName": "Notion MCP",
+              "transport": "http",
+              "url": "https://mcp.notion.com/mcp",
+              "headers": {
+                "Authorization": "Bearer ${secret:notionToken}"
+              },
+              "exposeToAgentsByDefault": false
+            }
+          ],
+          "agentTools": [
+            {
+              "name": "search_pages",
+              "description": "Search pages and databases in the connected Notion workspace by keyword.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Search keyword (leave empty to list recently edited pages)."
+                  },
+                  "filter": {
+                    "type": "string",
+                    "enum": [
+                      "all",
+                      "page",
+                      "database"
+                    ],
+                    "description": "Optional Notion object type filter."
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "description": "Maximum results to return (default 10)."
+                  }
+                }
+              }
+            },
+            {
+              "name": "get_page",
+              "description": "Fetch a Notion page's metadata and block contents rendered as clean Markdown.",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "pageId"
+                ],
+                "properties": {
+                  "pageId": {
+                    "type": "string",
+                    "description": "Notion page ID (UUID with or without hyphens)."
+                  },
+                  "maxBlocks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Maximum top-level child blocks to retrieve (default 60)."
+                  }
+                }
+              }
+            },
+            {
+              "name": "create_page",
+              "description": "Create a new Notion page under a parent page with a title and Markdown body.",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "parentPageId": {
+                    "type": "string",
+                    "description": "Parent Notion page ID. Falls back to the plugin's defaultParentPageId setting."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Title of the new Notion page."
+                  },
+                  "markdown": {
+                    "type": "string",
+                    "description": "Optional Markdown body converted into native Notion blocks."
+                  }
+                }
+              }
+            },
+            {
+              "name": "append_blocks",
+              "description": "Append structured Markdown sections, checklists, or code blocks to an existing Notion page.",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "pageId",
+                  "markdown"
+                ],
+                "properties": {
+                  "pageId": {
+                    "type": "string",
+                    "description": "Target Notion page ID."
+                  },
+                  "markdown": {
+                    "type": "string",
+                    "description": "Markdown content converted into Notion blocks and appended at the end of the page."
+                  }
+                }
+              }
+            }
+          ],
+          "settingsSchema": {
+            "type": "object",
+            "properties": {
+              "notionToken": {
+                "type": "string",
+                "format": "secret",
+                "title": "Internal Integration Token",
+                "titleLocales": {
+                  "zh-CN": "Notion 内部集成令牌（Token）",
+                  "zh-TW": "Notion 內部整合權杖（Token）",
+                  "ja": "内部インテグレーショントークン",
+                  "ko": "Notion 내부 통합 토큰",
+                  "de": "Internes Integrations-Token",
+                  "fr": "Jeton d'intégration interne",
+                  "es": "Token de integración interna",
+                  "pt-BR": "Token de integração interna",
+                  "ru": "Токен внутренней интеграции"
+                },
+                "description": "Create a Notion Internal Integration at notion.so/profile/integrations and paste its token here. Stored exclusively in your OS Keychain.",
+                "descriptionLocales": {
+                  "zh-CN": "在 notion.so/profile/integrations 创建内部集成后粘贴 Token（ntn_ / secret_）。密钥仅保存在系统密钥链中，绝不进入插件沙箱。",
+                  "zh-TW": "在 notion.so/profile/integrations 建立內部整合後貼上 Token（ntn_ / secret_）。金鑰僅保存在系統鑰匙圈中，絕不進入外掛沙盒。",
+                  "ja": "notion.so/profile/integrations で内部インテグレーションを作成してトークンを貼り付けてください。OS キーチェーンに安全に保管されます。",
+                  "ko": "notion.so/profile/integrations에서 내부 통합을 생성한 뒤 토큰을 붙여넣으세요. OS 키체인에만 안전하게 저장됩니다.",
+                  "de": "Erstelle eine interne Notion-Integration unter notion.so/profile/integrations und füge das Token hier ein. Wird nur im OS-Schlüsselbund gespeichert.",
+                  "fr": "Créez une intégration interne sur notion.so/profile/integrations et collez le jeton ici. Stocké uniquement dans le trousseau du système.",
+                  "es": "Crea una integración interna en notion.so/profile/integrations y pega el token aquí. Se guarda únicamente en el llavero del sistema.",
+                  "pt-BR": "Crie uma integração interna em notion.so/profile/integrations e cole o token aqui. Armazenado apenas no Keychain do sistema.",
+                  "ru": "Создайте внутреннюю интеграцию на notion.so/profile/integrations и вставьте токен сюда. Хранится исключительно в системном хранилище ключей."
+                }
+              },
+              "defaultParentPageId": {
+                "type": "string",
+                "title": "Default Parent Page ID",
+                "titleLocales": {
+                  "zh-CN": "默认父页面 ID（创建页面时使用）",
+                  "zh-TW": "預設父頁面 ID（建立頁面時使用）",
+                  "ja": "デフォルト親ページ ID",
+                  "ko": "기본 상위 페이지 ID",
+                  "de": "Standard-Elternseiten-ID",
+                  "fr": "ID de page parente par défaut",
+                  "es": "ID de página padre predeterminada",
+                  "pt-BR": "ID da página pai padrão",
+                  "ru": "ID родительской страницы по умолчанию"
+                },
+                "description": "Optional Notion page ID used as the default destination for Quick Create and Agent create_page calls.",
+                "descriptionLocales": {
+                  "zh-CN": "可选：快速创建页面或 Agent 调用 create_page 未指定父页面时使用的默认 Notion 页面 ID。",
+                  "zh-TW": "選填：快速建立頁面或 Agent 呼叫 create_page 未指定父頁面時使用的預設 Notion 頁面 ID。",
+                  "ja": "任意：クイック作成や Agent の create_page 呼び出し時の既定の親ページ ID。",
+                  "ko": "선택 사항: 빠른 생성 또는 Agent의 create_page 호출 시 기본으로 사용할 상위 Notion 페이지 ID입니다.",
+                  "de": "Optional: Standard-Zielseiten-ID für Schnellerstellung und Agent-create_page-Aufrufe.",
+                  "fr": "Optionnel : ID de page Notion utilisée par défaut lors de la création rapide ou des appels Agent create_page.",
+                  "es": "Opcional: ID de página Notion usada por defecto en creación rápida y llamadas Agent create_page.",
+                  "pt-BR": "Opcional: ID da página Notion usada por padrão na criação rápida e nas chamadas Agent create_page.",
+                  "ru": "Необязательно: ID страницы Notion по умолчанию для быстрого создания и вызовов агента create_page."
+                },
+                "default": ""
+              },
+              "oauthClientId": {
+                "type": "string",
+                "title": "OAuth Client ID (Optional)",
+                "titleLocales": {
+                  "zh-CN": "OAuth Client ID（可选，用于公开集成授权）",
+                  "zh-TW": "OAuth Client ID（選填，用於公開整合授權）",
+                  "ja": "OAuth クライアント ID（任意）",
+                  "ko": "OAuth 클라이언트 ID(선택)",
+                  "de": "OAuth-Client-ID (Optional)",
+                  "fr": "Client ID OAuth (Optionnel)",
+                  "es": "Client ID OAuth (Opcional)",
+                  "pt-BR": "OAuth Client ID (Opcional)",
+                  "ru": "OAuth Client ID (необязательно)"
+                },
+                "description": "Only required if you prefer Notion Public OAuth instead of an Internal Integration Token.",
+                "descriptionLocales": {
+                  "zh-CN": "仅当你使用 Notion 公开集成的浏览器 OAuth 授权时填写；使用上方内部集成 Token 时无需填写。",
+                  "zh-TW": "僅當你使用 Notion 公開整合的瀏覽器 OAuth 授權時填寫；使用上方內部整合 Token 時無需填寫。",
+                  "ja": "内部トークンの代わりに Notion OAuth を使う場合のみ入力してください。",
+                  "ko": "내부 통합 토큰 대신 Notion OAuth 연결을 사용할 때만 입력하세요.",
+                  "de": "Nur erforderlich, wenn du Notion OAuth statt eines internen Integrationstokens verwendest.",
+                  "fr": "Requis uniquement si vous utilisez Notion OAuth plutôt qu'un jeton d'intégration interne.",
+                  "es": "Solo necesario si prefieres conectar por Notion OAuth en lugar de un token interno.",
+                  "pt-BR": "Necessário apenas se preferir usar Notion OAuth em vez de um Token Interno.",
+                  "ru": "Требуется только при использовании Notion OAuth вместо внутреннего токена."
+                },
+                "default": ""
+              },
+              "oauthClientSecret": {
+                "type": "string",
+                "format": "secret",
+                "title": "OAuth Client Secret (Optional)",
+                "titleLocales": {
+                  "zh-CN": "OAuth Client Secret（可选，存于密钥链）",
+                  "zh-TW": "OAuth Client Secret（選填，存於鑰匙圈）",
+                  "ja": "OAuth クライアントシークレット（任意）",
+                  "ko": "OAuth 클라이언트 시크릿(선택)",
+                  "de": "OAuth-Client-Secret (Optional)",
+                  "fr": "Client Secret OAuth (Optionnel)",
+                  "es": "Client Secret OAuth (Opcional)",
+                  "pt-BR": "OAuth Client Secret (Opcional)",
+                  "ru": "OAuth Client Secret (необязательно)"
+                },
+                "description": "Notion OAuth Client Secret stored in your OS Keychain for HTTP Basic token exchange.",
+                "descriptionLocales": {
+                  "zh-CN": "Notion OAuth 公开集成密钥，安全保存在系统密钥链中，仅由宿主换取令牌时使用。",
+                  "zh-TW": "Notion OAuth 公開整合密鑰，安全保存在系統鑰匙圈中，僅由宿主換取權杖時使用。",
+                  "ja": "トークン交換時にホスト側のみで使用される OAuth クライアントシークレットです。",
+                  "ko": "호스트의 토큰 교환 시에만 사용되는 OAuth 클라이언트 시크릿입니다(OS 키체인 보관).",
+                  "de": "Notion-OAuth-Client-Secret im OS-Schlüsselbund für den Host-seitigen Token-Austausch.",
+                  "fr": "Secret client OAuth Notion stocké dans le trousseau système pour l'échange de jetons côté hôte.",
+                  "es": "Secreto de cliente OAuth de Notion almacenado en el llavero del sistema para el intercambio en el host.",
+                  "pt-BR": "Segredo de cliente OAuth Notion armazenado no Keychain para troca de tokens no host.",
+                  "ru": "Секрет клиента Notion OAuth в системном хранилище ключей для обмена токенов на хосте."
+                }
+              },
+              "showStatusBadge": {
+                "type": "boolean",
+                "title": "Show Status Bar Indicator",
+                "titleLocales": {
+                  "zh-CN": "在状态栏显示 Notion 连接状态",
+                  "zh-TW": "在狀態列顯示 Notion 連線狀態",
+                  "ja": "ステータスバーに Notion 状態を表示",
+                  "ko": "상태 표시줄에 Notion 상태 표시",
+                  "de": "Statusleisten-Indikator anzeigen",
+                  "fr": "Afficher l'indicateur dans la barre d'état",
+                  "es": "Mostrar indicador en la barra de estado",
+                  "pt-BR": "Exibir indicador na barra de status",
+                  "ru": "Показывать индикатор в строке состояния"
+                },
+                "description": "Display connection status and pinned page count in the Vibex workbench footer.",
+                "descriptionLocales": {
+                  "zh-CN": "在 Vibex 底部状态栏显示 Notion 连接状态与收藏页数，点击可直达侧栏面板。",
+                  "zh-TW": "在 Vibex 底部狀態列顯示 Notion 連線狀態與收藏頁數，點擊可直達側欄面板。",
+                  "ja": "フッターに Notion 接続状態とピン留め件数を表示します。",
+                  "ko": "하단 상태 표시줄에 Notion 연결 상태와 고정 페이지 수를 표시합니다.",
+                  "de": "Zeigt Verbindungsstatus und angeheftete Seiten in der Fußzeile an.",
+                  "fr": "Affiche l'état de connexion Notion et le nombre de pages épinglées dans le pied de page.",
+                  "es": "Muestra el estado de conexión de Notion y las páginas fijadas en la barra inferior.",
+                  "pt-BR": "Exibe o status da conexão Notion e páginas fixadas no rodapé.",
+                  "ru": "Показывает статус подключения Notion и число закреплённых страниц в нижней панели."
+                },
+                "default": true
+              }
+            }
+          }
+        },
+        "capabilities": {
+          "workspace": [
+            "read"
+          ],
+          "agent": [
+            "read",
+            "send"
+          ],
+          "theme": [
+            "read"
+          ],
+          "storage": true,
+          "notifications": true,
+          "clipboard": true,
+          "windows": {
+            "maxCount": 1
+          },
+          "openUrl": {
+            "schemes": [
+              "https"
+            ]
+          },
+          "network": {
+            "http": [
+              {
+                "host": "api.notion.com",
+                "methods": [
+                  "GET",
+                  "POST",
+                  "PATCH"
+                ],
+                "pathPrefixes": [
+                  "/v1/"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "iconUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/assets/icon.svg",
+      "readmeUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.md",
+      "readmeLocales": {
+        "en": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.md",
+        "zh-CN": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.zh-CN.md",
+        "zh-TW": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.zh-TW.md",
+        "ja": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.ja.md",
+        "ko": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.ko.md",
+        "de": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.de.md",
+        "fr": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.fr.md",
+        "es": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.es.md",
+        "pt-BR": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.pt-BR.md",
+        "ru": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/notion-connector-v0.1.2/official/notion-connector/README.ru.md"
+      },
+      "screenshots": [
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@notion-connector-v0.1.2/official/notion-connector/assets/preview-explorer.png",
+          "caption": "Notion Explorer & Markdown Reader — Search workspace pages, inspect blocks natively, and send context to your active Agent in one click",
+          "captionLocales": {
+            "en": "Notion Explorer & Markdown Reader — Search workspace pages, inspect blocks natively, and send context to your active Agent in one click",
+            "zh-CN": "Notion 侧栏浏览器与原生 Markdown 阅读器 — 快速检索页面、置顶收藏、一键将知识库正文注入当前 Agent 会话",
+            "zh-TW": "Notion 側欄瀏覽器與原生 Markdown 閱讀器 — 快速檢索頁面、置頂收藏、一鍵將知識庫正文注入目前 Agent 會話",
+            "ja": "Notion エクスプローラ＆Markdown リーダー — ページ検索・ピン留め・アクティブな Agent へのワンクリック送信",
+            "ko": "Notion 탐색기 및 Markdown 리더 — 페이지 검색, 즐겨찾기 고정, 현재 Agent 세션으로 원클릭 컨텍스트 전송",
+            "de": "Notion-Explorer & Markdown-Reader — Seiten durchsuchen, anheften und mit einem Klick an den aktiven Agent senden",
+            "fr": "Explorateur Notion & Lecteur Markdown — Recherchez vos pages, épinglez vos favoris et envoyez le contexte à l'Agent actif en un clic",
+            "es": "Explorador de Notion y Lector Markdown — Busca páginas, fija favoritas y envía el contexto al Agent activo en un clic",
+            "pt-BR": "Explorador Notion e Leitor Markdown — Pesquise páginas, fixe favoritas e envie o contexto ao Agent ativo em um clique",
+            "ru": "Обозреватель Notion и Markdown-ридер — поиск страниц, закрепление и отправка контекста в активную сессию агента в один клик"
+          }
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@notion-connector-v0.1.2/official/notion-connector/assets/preview-tools.png",
+          "caption": "Zero-Dependency Agent Tools, Dual Auth & Floating Reader — Keychain-signed HTTP proxy with 4 pure-JS Notion tools ready for every Agent",
+          "captionLocales": {
+            "en": "Zero-Dependency Agent Tools, Dual Auth & Floating Reader — Keychain-signed HTTP proxy with 4 pure-JS Notion tools ready for every Agent",
+            "zh-CN": "零依赖 Agent 工具链、双模安全认证与独立浮窗 — 4 个纯 JS 工具开箱即用，密钥全程留在系统密钥链不进沙箱",
+            "zh-TW": "零依賴 Agent 工具鏈、雙模安全驗證與獨立浮窗 — 4 個純 JS 工具開箱即用，金鑰全程留在系統鑰匙圈不進沙盒",
+            "ja": "ゼロ依存 Agent ツール・2 方式認証＆フローティング窓 — キーチェーン代簽プロキシで 4 つの純 JS ツールを即利用可能",
+            "ko": "무의존성 Agent 도구·이중 인증 및 플로팅 리더 — OS 키체인 프록시와 4개의 순수 JS Notion 도구 즉시 사용 가능",
+            "de": "Agent-Tools ohne Abhängigkeiten, Dual-Auth & Schwebefenster — Keychain-Proxy mit 4 reinen JS-Tools für jeden Agent",
+            "fr": "Outils Agent sans dépendance, double auth & lecteur flottant — Proxy signé par le trousseau avec 4 outils Notion en pur JS",
+            "es": "Herramientas Agent sin dependencias, doble auth y lector flotante — Proxy con llavero y 4 herramientas Notion en JS puro",
+            "pt-BR": "Agent Tools sem dependências, dupla auth e leitor flutuante — Proxy assinado pelo Keychain com 4 ferramentas Notion em JS puro",
+            "ru": "Инструменты агента без зависимостей, двойная авторизация и плавающее окно — прокси с Keychain и 4 JS-инструмента Notion"
+          }
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.1.2",
+          "minVibexVersion": "0.2.0",
+          "nshRuntimeVersion": "0.11.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/notion-connector-v0.1.2/notion-connector-0.1.2.vbxpkg",
+          "sha256": "4bf42a5e7d4199c632fbbba749bc0035c19c4bbdb62361c186eecc4b0426650e",
+          "sizeBytes": 299687,
+          "publishedAtMs": 1798260269000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `notion-connector` v0.1.2."
+        },
+        {
+          "version": "0.1.1",
+          "minVibexVersion": "0.2.0",
+          "nshRuntimeVersion": "0.11.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/notion-connector-v0.1.1/notion-connector-0.1.1.vbxpkg",
+          "sha256": "ea85ab20bf547970cc7e31a8cc27cb4b2d0a549d3b2c10279183ff65ea090252",
+          "sizeBytes": 299932,
+          "publishedAtMs": 1798196231000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `notion-connector` v0.1.1."
+        }
+      ]
+    },
+    {
+      "entry": {
+        "pluginId": "vibex-ai.aurora-night-theme",
+        "slug": "aurora-night-theme",
+        "name": "Aurora Night",
+        "nameLocales": {
+          "en": "Aurora Night",
+          "zh-CN": "极光暗夜主题",
+          "zh-TW": "極光暗夜主題",
+          "ja": "オーロラナイト テーマ",
+          "ko": "오로라 나이트 테마",
+          "de": "Aurora-Nacht-Theme",
+          "fr": "Thème Nuit Boréale",
+          "es": "Tema Noche Aurora",
+          "pt-BR": "Tema Noite Aurora",
+          "ru": "Тема Северное сияние"
+        },
+        "publisher": "vibex-ai",
+        "trustTier": "official",
+        "category": "theme",
+        "description": "Nordic Aurora Theme Pack v2 crafted for everyday coding: Arctic Borealis Dark & Nordic Dawn Light wallpapers, drifting aurora atmosphere, emerald-cyan-violet composer glow, minimalist polar ornaments, and all 5 custom icon overrides.",
+        "descriptionLocales": {
+          "en": "Nordic Aurora Theme Pack v2 crafted for everyday coding: Arctic Borealis Dark & Nordic Dawn Light wallpapers, drifting aurora atmosphere, emerald-cyan-violet composer glow, minimalist polar ornaments, and all 5 custom icon overrides.",
+          "zh-CN": "专为日常编码打磨的北欧极光深度主题包 v2：包含极光暗夜 / 极光晨曦深浅双壁纸、流动极光氛围层、翡翠青紫渐变输入框流光、克制精致的极星挂件，以及全部 5 个自定义图标槽位覆写。",
+          "zh-TW": "專為日常開發打磨的北歐極光深度主題包 v2：包含極光暗夜／極光晨曦深淺雙桌布、流動極光氛圍層、翡翠青紫漸層輸入框流光、克制精緻的極星掛件，以及全部 5 個自訂圖示槽位覆寫。",
+          "ja": "毎日のコーディング向けに仕上げた北欧オーロラテーマパック v2：オーロラナイト／北欧ドーンのダーク＆ライト壁紙、揺らめくオーロラ演出、エメラルド〜バイオレットの入力欄グロー、極星オーナメント、全5種のアイコン差し替えを収録。",
+          "ko": "매일의 코딩을 위해 다듬은 북유럽 오로라 테마 팩 v2: 오로라 나이트 / 노르딕 던 다크·라이트 배경화면, 흐르는 오로라 분위기 효과, 에메랄드-시안-바이올렛 입력창 글로우, 미니멀 극성 장식 및 5개 커스텀 아이콘 교체 포함.",
+          "de": "Nordisches Aurora-Theme-Paket v2 für den Programmieralltag: Arktis-Nacht- & Morgendämmerungs-Hintergründe, sanfte Polarlicht-Atmosphäre, smaragd-violettes Eingabe-Leuchten, dezente Polar-Ornamente und alle 5 benutzerdefinierten Icon-Overrides.",
+          "fr": "Pack de thème Aurore Boréale v2 conçu pour coder au quotidien : fonds clair/sombre nordiques, voiles d'aurore animés, lueur émeraude-cyan-violette sur la saisie, ornements polaires discrets et 5 icônes personnalisées.",
+          "es": "Paquete temático Aurora Nórdica v2 diseñado para programar a diario: fondos claro/oscuro árticos, atmósfera de aurora en movimiento, brillo esmeralda-cian-violeta en el editor, detalles polares minimalistas y 5 iconos personalizados.",
+          "pt-BR": "Pacote de tema Aurora Nórdica v2 feito para programar todos os dias: papéis de parede claro e escuro, atmosfera de aurora boreal, brilho esmeralda-ciano-violeta no editor, detalhes polares minimalistas e todos os 5 ícones personalizados.",
+          "ru": "Скандинавская тема «Северное сияние» v2 для повседневной работы: светлые и тёмные арктические обои, анимация полярного сияния, изумрудно-фиолетовое свечение поля ввода, сдержанные полярные акценты и все 5 замен иконок."
+        },
+        "latestVersion": "0.1.0",
+        "compatibleVersion": "0.1.0",
+        "minVibexVersion": "0.2.0",
+        "repositoryUrl": "https://github.com/vibex-ai/vibex-plugins/tree/aurora-night-theme-v0.1.0/official/aurora-night-theme",
+        "homepageUrl": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/aurora-night-theme",
+        "license": "MIT",
+        "stars": 0,
+        "downloads": 3,
+        "hasNativeUi": false,
+        "hasThemes": true,
+        "hasMcpServers": false,
+        "updatedAtMs": 1798179090000,
+        "themeSwatch": {
+          "dark": [
+            "#070c14",
+            "#162438",
+            "#2dd4bf",
+            "#38bdf8",
+            "#a78bfa"
+          ],
+          "light": [
+            "#f5f9fc",
+            "#e4f0f7",
+            "#0d9488",
+            "#0284c7",
+            "#7c3aed"
+          ]
+        }
+      },
+      "manifest": {
+        "schemaVersion": "vibex-plugin.v1",
+        "id": "vibex-ai.aurora-night-theme",
+        "slug": "aurora-night-theme",
+        "name": "Aurora Night",
+        "nameLocales": {
+          "en": "Aurora Night",
+          "zh-CN": "极光暗夜主题",
+          "zh-TW": "極光暗夜主題",
+          "ja": "オーロラナイト テーマ",
+          "ko": "오로라 나이트 테마",
+          "de": "Aurora-Nacht-Theme",
+          "fr": "Thème Nuit Boréale",
+          "es": "Tema Noche Aurora",
+          "pt-BR": "Tema Noite Aurora",
+          "ru": "Тема Северное сияние"
+        },
+        "version": "0.1.0",
+        "minVibexVersion": "0.2.0",
+        "publisher": "vibex-ai",
+        "license": "MIT",
+        "description": "Nordic Aurora Theme Pack v2 crafted for everyday coding: Arctic Borealis Dark & Nordic Dawn Light wallpapers, drifting aurora atmosphere, emerald-cyan-violet composer glow, minimalist polar ornaments, and all 5 custom icon overrides.",
+        "descriptionLocales": {
+          "en": "Nordic Aurora Theme Pack v2 crafted for everyday coding: Arctic Borealis Dark & Nordic Dawn Light wallpapers, drifting aurora atmosphere, emerald-cyan-violet composer glow, minimalist polar ornaments, and all 5 custom icon overrides.",
+          "zh-CN": "专为日常编码打磨的北欧极光深度主题包 v2：包含极光暗夜 / 极光晨曦深浅双壁纸、流动极光氛围层、翡翠青紫渐变输入框流光、克制精致的极星挂件，以及全部 5 个自定义图标槽位覆写。",
+          "zh-TW": "專為日常開發打磨的北歐極光深度主題包 v2：包含極光暗夜／極光晨曦深淺雙桌布、流動極光氛圍層、翡翠青紫漸層輸入框流光、克制精緻的極星掛件，以及全部 5 個自訂圖示槽位覆寫。",
+          "ja": "毎日のコーディング向けに仕上げた北欧オーロラテーマパック v2：オーロラナイト／北欧ドーンのダーク＆ライト壁紙、揺らめくオーロラ演出、エメラルド〜バイオレットの入力欄グロー、極星オーナメント、全5種のアイコン差し替えを収録。",
+          "ko": "매일의 코딩을 위해 다듬은 북유럽 오로라 테마 팩 v2: 오로라 나이트 / 노르딕 던 다크·라이트 배경화면, 흐르는 오로라 분위기 효과, 에메랄드-시안-바이올렛 입력창 글로우, 미니멀 극성 장식 및 5개 커스텀 아이콘 교체 포함.",
+          "de": "Nordisches Aurora-Theme-Paket v2 für den Programmieralltag: Arktis-Nacht- & Morgendämmerungs-Hintergründe, sanfte Polarlicht-Atmosphäre, smaragd-violettes Eingabe-Leuchten, dezente Polar-Ornamente und alle 5 benutzerdefinierten Icon-Overrides.",
+          "fr": "Pack de thème Aurore Boréale v2 conçu pour coder au quotidien : fonds clair/sombre nordiques, voiles d'aurore animés, lueur émeraude-cyan-violette sur la saisie, ornements polaires discrets et 5 icônes personnalisées.",
+          "es": "Paquete temático Aurora Nórdica v2 diseñado para programar a diario: fondos claro/oscuro árticos, atmósfera de aurora en movimiento, brillo esmeralda-cian-violeta en el editor, detalles polares minimalistas y 5 iconos personalizados.",
+          "pt-BR": "Pacote de tema Aurora Nórdica v2 feito para programar todos os dias: papéis de parede claro e escuro, atmosfera de aurora boreal, brilho esmeralda-ciano-violeta no editor, detalhes polares minimalistas e todos os 5 ícones personalizados.",
+          "ru": "Скандинавская тема «Северное сияние» v2 для повседневной работы: светлые и тёмные арктические обои, анимация полярного сияния, изумрудно-фиолетовое свечение поля ввода, сдержанные полярные акценты и все 5 замен иконок."
+        },
+        "readmeLocales": {
+          "en": "README.md",
+          "zh-CN": "README.zh-CN.md",
+          "zh-TW": "README.zh-TW.md",
+          "ja": "README.ja.md",
+          "ko": "README.ko.md",
+          "de": "README.de.md",
+          "fr": "README.fr.md",
+          "es": "README.es.md",
+          "pt-BR": "README.pt-BR.md",
+          "ru": "README.ru.md"
+        },
+        "screenshots": [
+          {
+            "path": "assets/preview-dark.png",
+            "caption": "Aurora Borealis Night — Deep obsidian palette, emerald-violet aurora ribbons, and glowing composer halo",
+            "captionLocales": {
+              "en": "Aurora Borealis Night — Deep obsidian palette, emerald-violet aurora ribbons, and glowing composer halo",
+              "zh-CN": "极光暗夜深色模式 — 深邃黑曜石界面、流动极光背景、翡翠青紫输入框流光与极星挂件",
+              "zh-TW": "極光暗夜深色模式 — 深邃黑曜石介面、流動極光背景、翡翠青紫輸入框流光與極星掛件",
+              "ja": "Aurora Borealis Night — 深海オブシディアン配色・オーロラ壁紙・入力欄グローと極星アクセント",
+              "ko": "Aurora Borealis Night — 깊은 옵시디언 팔레트, 오로라 리본 배경화면 및 입력창 글로우",
+              "de": "Aurora Borealis Night — Tiefe Obsidian-Palette, Polarlicht-Hintergrund und leuchtendes Eingabefeld",
+              "fr": "Aurora Borealis Night — Palette obsidienne, voiles boréaux et halo lumineux de saisie",
+              "es": "Aurora Borealis Night — Paleta obsidiana, auroras boreales y halo luminoso en el editor",
+              "pt-BR": "Aurora Borealis Night — Paleta obsidiana, auroras boreais e brilho suave no editor",
+              "ru": "Aurora Borealis Night — Глубокая обсидиановая палитра, полярное сияние и свечение поля ввода"
+            }
+          },
+          {
+            "path": "assets/preview-light.png",
+            "caption": "Aurora Nordic Dawn — Crisp Scandinavian frost alabaster palette with glacial teal syntax accents",
+            "captionLocales": {
+              "en": "Aurora Nordic Dawn — Crisp Scandinavian frost alabaster palette with glacial teal syntax accents",
+              "zh-CN": "极光晨曦浅色模式 — 通透北欧雪雾浅色壁纸、冰川青高对比度语法高亮与精致极光点缀",
+              "zh-TW": "極光晨曦淺色模式 — 通透北歐雪霧淺色桌布、冰川青高對比度語法高亮與精緻極光點綴",
+              "ja": "Aurora Nordic Dawn — 澄んだ北欧フロスト配色と氷河ティールの高コントラスト構文ハイライト",
+              "ko": "Aurora Nordic Dawn — 쾌적한 북유럽 새벽 라이트 팔레트와 빙하 틸 구문 강조",
+              "de": "Aurora Nordic Dawn — Klare skandinavische Frost-Palette mit Gletscher-Türkis-Akzenten",
+              "fr": "Aurora Nordic Dawn — Palette claire givrée scandinave aux accents sarcelle glaciaire",
+              "es": "Aurora Nordic Dawn — Paleta clara nórdica escarchada con acentos verde azulado glacial",
+              "pt-BR": "Aurora Nordic Dawn — Paleta clara nórdica com acentos verde-azulado glacial",
+              "ru": "Aurora Nordic Dawn — Светлая скандинавская палитра рассвета с бирюзовой подсветкой кода"
+            }
+          }
+        ],
+        "category": "theme",
+        "tags": [
+          "theme",
+          "aurora",
+          "nordic",
+          "dark",
+          "light",
+          "wallpaper",
+          "effects",
+          "icons",
+          "official"
+        ],
+        "icon": "assets/icon.svg",
+        "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/aurora-night-theme",
+        "repository": "https://github.com/vibex-ai/vibex-plugins",
+        "contributes": {
+          "themes": [
+            {
+              "path": "themes/aurora-night.json",
+              "wallpaper": {
+                "dark": "assets/wallpaper-dark.jpg",
+                "light": "assets/wallpaper-light.jpg",
+                "fit": "cover",
+                "dimPercent": 38,
+                "blurPercent": 0
+              },
+              "iconOverrides": {
+                "composer_send": "assets/icons/send-aurora.svg",
+                "composer_sparkle": "assets/icons/sparkle-aurora.svg",
+                "brand_mark": "assets/icons/brand-aurora.svg",
+                "sidebar_new_session": "assets/icons/new-session-star.svg",
+                "sidebar_plugins": "assets/icons/plugins-crystal.svg"
+              },
+              "decorations": [
+                {
+                  "slot": "composer_top_edge",
+                  "asset": "assets/aurora-ribbon.png",
+                  "width": 460,
+                  "height": 14,
+                  "offsetX": 28,
+                  "offsetY": -6,
+                  "opacity": 0.82
+                },
+                {
+                  "slot": "composer_top_left",
+                  "asset": "assets/polar-star.png",
+                  "width": 28,
+                  "height": 28,
+                  "offsetX": -8,
+                  "offsetY": -13,
+                  "opacity": 0.92
+                },
+                {
+                  "slot": "composer_top_right",
+                  "asset": "assets/frost-prism.png",
+                  "width": 24,
+                  "height": 24,
+                  "offsetX": -6,
+                  "offsetY": -11,
+                  "opacity": 0.86
+                },
+                {
+                  "slot": "sidebar_footer",
+                  "asset": "assets/nordic-compass.png",
+                  "width": 36,
+                  "height": 36,
+                  "offsetX": 10,
+                  "offsetY": 10,
+                  "opacity": 0.62
+                },
+                {
+                  "slot": "window_top_right",
+                  "asset": "assets/constellation-corner.png",
+                  "mode": "dark",
+                  "width": 96,
+                  "height": 52,
+                  "offsetX": 14,
+                  "offsetY": 6,
+                  "opacity": 0.48
+                }
+              ],
+              "effects": {
+                "composerBorder": {
+                  "kind": "glow",
+                  "colors": [
+                    "#2dd4bf",
+                    "#38bdf8",
+                    "#a78bfa"
+                  ],
+                  "intensity": 0.72,
+                  "animated": true
+                },
+                "ambient": {
+                  "kind": "aurora",
+                  "colors": [
+                    "#2dd4bf",
+                    "#38bdf8",
+                    "#a78bfa"
+                  ],
+                  "density": 0.55,
+                  "speed": 0.65,
+                  "opacity": 0.48
+                }
+              }
+            }
+          ]
+        },
+        "capabilities": {
+          "theme": [
+            "provide"
+          ]
+        }
+      },
+      "iconUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/assets/icon.svg",
+      "readmeUrl": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.md",
+      "readmeLocales": {
+        "en": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.md",
+        "zh-CN": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.zh-CN.md",
+        "zh-TW": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.zh-TW.md",
+        "ja": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.ja.md",
+        "ko": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.ko.md",
+        "de": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.de.md",
+        "fr": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.fr.md",
+        "es": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.es.md",
+        "pt-BR": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.pt-BR.md",
+        "ru": "https://raw.githubusercontent.com/vibex-ai/vibex-plugins/aurora-night-theme-v0.1.0/official/aurora-night-theme/README.ru.md"
+      },
+      "screenshots": [
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@aurora-night-theme-v0.1.0/official/aurora-night-theme/assets/preview-dark.png",
+          "caption": "Aurora Borealis Night — Deep obsidian palette, emerald-violet aurora ribbons, and glowing composer halo",
+          "captionLocales": {
+            "en": "Aurora Borealis Night — Deep obsidian palette, emerald-violet aurora ribbons, and glowing composer halo",
+            "zh-CN": "极光暗夜深色模式 — 深邃黑曜石界面、流动极光背景、翡翠青紫输入框流光与极星挂件",
+            "zh-TW": "極光暗夜深色模式 — 深邃黑曜石介面、流動極光背景、翡翠青紫輸入框流光與極星掛件",
+            "ja": "Aurora Borealis Night — 深海オブシディアン配色・オーロラ壁紙・入力欄グローと極星アクセント",
+            "ko": "Aurora Borealis Night — 깊은 옵시디언 팔레트, 오로라 리본 배경화면 및 입력창 글로우",
+            "de": "Aurora Borealis Night — Tiefe Obsidian-Palette, Polarlicht-Hintergrund und leuchtendes Eingabefeld",
+            "fr": "Aurora Borealis Night — Palette obsidienne, voiles boréaux et halo lumineux de saisie",
+            "es": "Aurora Borealis Night — Paleta obsidiana, auroras boreales y halo luminoso en el editor",
+            "pt-BR": "Aurora Borealis Night — Paleta obsidiana, auroras boreais e brilho suave no editor",
+            "ru": "Aurora Borealis Night — Глубокая обсидиановая палитра, полярное сияние и свечение поля ввода"
+          }
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/vibex-ai/vibex-plugins@aurora-night-theme-v0.1.0/official/aurora-night-theme/assets/preview-light.png",
+          "caption": "Aurora Nordic Dawn — Crisp Scandinavian frost alabaster palette with glacial teal syntax accents",
+          "captionLocales": {
+            "en": "Aurora Nordic Dawn — Crisp Scandinavian frost alabaster palette with glacial teal syntax accents",
+            "zh-CN": "极光晨曦浅色模式 — 通透北欧雪雾浅色壁纸、冰川青高对比度语法高亮与精致极光点缀",
+            "zh-TW": "極光晨曦淺色模式 — 通透北歐雪霧淺色桌布、冰川青高對比度語法高亮與精緻極光點綴",
+            "ja": "Aurora Nordic Dawn — 澄んだ北欧フロスト配色と氷河ティールの高コントラスト構文ハイライト",
+            "ko": "Aurora Nordic Dawn — 쾌적한 북유럽 새벽 라이트 팔레트와 빙하 틸 구문 강조",
+            "de": "Aurora Nordic Dawn — Klare skandinavische Frost-Palette mit Gletscher-Türkis-Akzenten",
+            "fr": "Aurora Nordic Dawn — Palette claire givrée scandinave aux accents sarcelle glaciaire",
+            "es": "Aurora Nordic Dawn — Paleta clara nórdica escarchada con acentos verde azulado glacial",
+            "pt-BR": "Aurora Nordic Dawn — Paleta clara nórdica com acentos verde-azulado glacial",
+            "ru": "Aurora Nordic Dawn — Светлая скандинавская палитра рассвета с бирюзовой подсветкой кода"
+          }
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "minVibexVersion": "0.2.0",
+          "downloadUrl": "https://github.com/vibex-ai/vibex-plugins/releases/download/aurora-night-theme-v0.1.0/aurora-night-theme-0.1.0.vbxpkg",
+          "sha256": "ab0364bfa802a21fef37d311b9c14fdd0663d5555f3c56c133e254de92914954",
+          "sizeBytes": 671829,
+          "publishedAtMs": 1798179090000,
+          "compatible": true,
+          "withdrawn": false,
+          "releaseNotes": "Official Vibex plugin release for `aurora-night-theme` v0.1.0."
+        }
+      ]
+    }
+  ]
+}
