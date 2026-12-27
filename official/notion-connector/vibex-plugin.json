@@ -15,7 +15,7 @@
     "pt-BR": "Conector Notion",
     "ru": "Коннектор Notion"
   },
-  "version": "0.1.3",
+  "version": "0.2.0",
   "apiVersion": "1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
@@ -96,6 +96,7 @@
   "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/notion-connector",
   "repository": "https://github.com/vibex-ai/vibex-plugins",
   "contributes": {
+    "backgroundEntry": "bg/worker.js",
     "views": [
       {
         "id": "notion-explorer",

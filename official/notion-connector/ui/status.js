@@ -1,8 +1,18 @@
-import { mount, signal, computed, host, View, Text, Scroll } from "nsh";
-import { Button, Input, TextView } from "nsh/base";
+import { host, vibex } from "@vibex-ai/api";
+import {
+  mount,
+  signal,
+  computed,
+  View,
+  Text,
+  Scroll,
+  Button,
+  Input,
+  TextView,
+} from "@vibex-ai/ui";
 import { cond, each } from "nsh:rt";
 
-// Official Vibex Notion Connector v0.1.0
+// Official Vibex Notion Connector v0.2.0
 // Surface mode stamped at build time: "rail" | "float" | "status".
 const SURFACE_MODE = "status";
 const INSTANCE_ID = "notion-" + Math.random().toString(36).slice(2, 10);
@@ -603,13 +613,6 @@ function normalizeNotionId(raw) {
   return String(raw || "").trim().replace(/[^a-fA-F0-9-]/g, "");
 }
 
-function buildAuthConfig() {
-  if (oauthConnected()) {
-    return { header: "Authorization", prefix: "Bearer ", oauth: true };
-  }
-  return { header: "Authorization", prefix: "Bearer ", secretKey: "notionToken" };
-}
-
 async function notionApi(method, apiPath, body) {
   if (!isConnected()) {
     await refreshAuthStatus();
@@ -621,15 +624,17 @@ async function notionApi(method, apiPath, body) {
     method,
     url: "https://api.notion.com/v1" + apiPath,
     headers: {
+      Authorization: oauthConnected()
+        ? "Bearer ${oauth:access_token}"
+        : "Bearer ${secret:notionToken}",
       "Notion-Version": NOTION_VERSION,
       "Content-Type": "application/json",
     },
-    auth: buildAuthConfig(),
   };
   if (body !== undefined && body !== null) {
     req.body = body;
   }
-  const res = await host.call("vibex.http.request", req);
+  const res = await vibex.http.request(req);
   if (!res || !res.ok) {
     const msg =
       (res && res.json && res.json.message) ||
@@ -873,7 +878,7 @@ async function recordToolInvocation(toolName, status, summary) {
   ].slice(0, 16);
   toolLog.set(next);
   try {
-    await host.call("vibex.storage.kv.set", { key: KV_TOOL_LOG_KEY, value: next });
+    await vibex.storage.set(KV_TOOL_LOG_KEY, next);
   } catch {
     // Non-fatal
   }
@@ -914,12 +919,12 @@ async function handleAgentToolInvoke(payload) {
     } else {
       throw new Error("Unsupported Notion tool: " + toolName);
     }
-    await host.call("vibex.agent.tools.respond", { callId, result });
+    await vibex.agent.respondTool({ callId, ok: true, result });
   } catch (err) {
     const message = err && err.message ? err.message : String(err);
     await recordToolInvocation(toolName, "error", message);
     try {
-      await host.call("vibex.agent.tools.respond", { callId, error: message });
+      await vibex.agent.respondTool({ callId, ok: false, error: message });
     } catch {
       // Ignore if host timed out
     }
@@ -943,7 +948,7 @@ async function pushStatusBadge() {
   if (nextText === lastBadgeSent) return;
   lastBadgeSent = nextText;
   try {
-    await host.call("vibex.ui.setStatusBadge", { text: nextText });
+    await vibex.ui.setStatusBadge({ text: nextText });
   } catch {
     // Non-fatal
   }
@@ -951,8 +956,8 @@ async function pushStatusBadge() {
 
 async function refreshAuthStatus() {
   const [secRes, oauthRes] = await Promise.allSettled([
-    host.call("vibex.secrets.has", { key: "notionToken" }),
-    host.call("vibex.auth.status", {}),
+    vibex.secrets.has("notionToken"),
+    vibex.auth.status(),
   ]);
   if (secRes.status === "fulfilled" && secRes.value) {
     hasTokenSecret.set(Boolean(secRes.value.configured || secRes.value.has));
@@ -966,8 +971,8 @@ async function refreshAuthStatus() {
 
 async function loadSettings() {
   try {
-    const res = await host.call("vibex.settings.get", {});
-    const values = (res && (res.values || res.settings || res)) || {};
+    const res = await vibex.app.settings();
+    const values = (res && res.values) || {};
     if (typeof values.defaultParentPageId === "string") {
       defaultParentPageId.set(values.defaultParentPageId.trim());
     }
@@ -983,7 +988,7 @@ async function persistPins(nextMap) {
   pinnedByWs.set(nextMap);
   pushStatusBadge().catch(() => {});
   try {
-    await host.call("vibex.storage.kv.set", { key: KV_PINS_KEY, value: nextMap });
+    await vibex.storage.set(KV_PINS_KEY, nextMap);
   } catch {
     // Non-fatal
   }
@@ -994,9 +999,12 @@ async function persistActivePage(page, markdown, blockCount) {
   selectedMarkdown.set(markdown);
   selectedBlockCount.set(blockCount);
   try {
-    await host.call("vibex.storage.kv.set", {
-      key: KV_ACTIVE_PAGE_KEY,
-      value: { page, markdown, blockCount, writerId: INSTANCE_ID, updatedAt: Date.now() },
+    await vibex.storage.set(KV_ACTIVE_PAGE_KEY, {
+      page,
+      markdown,
+      blockCount,
+      writerId: INSTANCE_ID,
+      updatedAt: Date.now(),
     });
   } catch {
     // Non-fatal
@@ -1026,7 +1034,7 @@ async function openPage(item) {
     await persistActivePage(fetched.page, fetched.markdown, fetched.blockCount);
     const nextRecent = [fetched.page, ...recentPages().filter((p) => p.id !== fetched.page.id)].slice(0, 8);
     recentPages.set(nextRecent);
-    host.call("vibex.storage.kv.set", { key: KV_RECENT_KEY, value: nextRecent }).catch(() => {});
+    vibex.storage.set(KV_RECENT_KEY, nextRecent).catch(() => {});
   } catch (err) {
     statusError.set(err && err.message ? err.message : String(err));
   } finally {
@@ -1054,8 +1062,8 @@ async function sendSelectedPageToAgent() {
     "Page ID: `" + page.id + "`\n\n" +
     md.slice(0, 6500);
   try {
-    await host.call("vibex.agent.sendMessage", { text: message });
-    await host.call("vibex.ui.toast", {
+    await vibex.agent.sendMessage({ text: message });
+    await vibex.ui.toast({
       title: t("appTitle"),
       message: t("toastSentAgent"),
       level: "success",
@@ -1077,7 +1085,7 @@ async function submitCreatePage() {
     createMode.set(false);
     draftTitle.set("");
     draftMarkdown.set("");
-    await host.call("vibex.ui.toast", {
+    await vibex.ui.toast({
       title: t("appTitle"),
       message: t("toastCreated") + ": " + created.title,
       level: "success",
@@ -1100,7 +1108,7 @@ async function submitAppendBlock() {
   try {
     await appendNotionBlocks({ pageId: page.id, markdown: content });
     appendDraft.set("");
-    await host.call("vibex.ui.toast", {
+    await vibex.ui.toast({
       title: t("appTitle"),
       message: t("toastAppended"),
       level: "success",
@@ -1117,9 +1125,9 @@ async function connectOAuth() {
   statusError.set("");
   isBusy.set(true);
   try {
-    await host.call("vibex.auth.connect", {});
+    await vibex.auth.connect();
     await refreshAuthStatus();
-    await host.call("vibex.ui.toast", {
+    await vibex.ui.toast({
       title: t("appTitle"),
       message: t("toastAuthOk"),
       level: "success",
@@ -1134,7 +1142,7 @@ async function connectOAuth() {
 
 async function openFloatingReader() {
   try {
-    await host.call("vibex.ui.openWindow", {
+    await vibex.ui.openWindow({
       viewId: "notion-reader-float",
       title: t("floatTitle"),
       width: 560,
@@ -1148,10 +1156,10 @@ async function openFloatingReader() {
 async function hydrateFromHost(initialBoot) {
   if (initialBoot) {
     const [locRes, themeRes, wsRes, sessRes] = await Promise.allSettled([
-      host.call("vibex.app.locale", {}),
-      host.call("vibex.theme.current", {}),
-      host.call("vibex.workspace.activeWorkspace", {}),
-      host.call("vibex.agent.activeSession", {}),
+      vibex.app.locale(),
+      vibex.theme.current(),
+      vibex.workspace.activeWorkspace(),
+      vibex.agent.activeSession(),
     ]);
     if (locRes.status === "fulfilled" && locRes.value) {
       const raw = locRes.value.locale || locRes.value.bcp47 || locRes.value.language;
@@ -1170,10 +1178,10 @@ async function hydrateFromHost(initialBoot) {
   }
 
   const [pinsRes, recentRes, activeRes, logRes] = await Promise.allSettled([
-    host.call("vibex.storage.kv.get", { key: KV_PINS_KEY }),
-    host.call("vibex.storage.kv.get", { key: KV_RECENT_KEY }),
-    host.call("vibex.storage.kv.get", { key: KV_ACTIVE_PAGE_KEY }),
-    host.call("vibex.storage.kv.get", { key: KV_TOOL_LOG_KEY }),
+    vibex.storage.get(KV_PINS_KEY),
+    vibex.storage.get(KV_RECENT_KEY),
+    vibex.storage.get(KV_ACTIVE_PAGE_KEY),
+    vibex.storage.get(KV_TOOL_LOG_KEY),
   ]);
 
   if (pinsRes.status === "fulfilled" && pinsRes.value && typeof pinsRes.value === "object") {
@@ -1766,7 +1774,7 @@ function renderStatusSurface() {
         children: [
           Button({
             class: "h-8 px-3 rounded-lg bg-primary items-center justify-center",
-            onPress: () => host.call("vibex.ui.openSlot", { viewId: "notion-explorer" }),
+            onPress: () => vibex.ui.openSlot({ viewId: "notion-explorer" }),
             children: Text({
               class: "text-xs font-semibold text-primary-foreground",
               children: () => t("tabExplore"),

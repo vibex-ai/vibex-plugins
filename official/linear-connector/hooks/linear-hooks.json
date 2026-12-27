@@ -1,0 +1,16 @@
+{
+  "hooks": [
+    {
+      "event": "git.committed",
+      "toolName": "on_git_commit"
+    },
+    {
+      "event": "agent.turn.completed",
+      "viewId": "linear-issues"
+    },
+    {
+      "event": "workspace.changed",
+      "viewId": "linear-issues"
+    }
+  ]
+}

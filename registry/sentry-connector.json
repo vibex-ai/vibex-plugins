@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.sentry-connector",
+  "slug": "sentry-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/sentry-connector",
+  "trustTier": "official",
+  "notes": "Official Vibex Sentry Connector supporting Sentry Cloud and Self-Hosted instances, Keychain-signed HTTP proxy, HMAC-SHA256 webhooks, scheduled issue polling, 6 pure-JS Agent Tools, native GPUI triage panel with stacktrace viewer, and one-click Send to Agent."
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.slack-channel",
+  "slug": "slack-channel",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/slack-channel",
+  "trustTier": "official",
+  "notes": "Official Vibex bidirectional Slack IM Channel plugin showcasing contributes.imChannels (PluginImAdapter), HMAC-verified Events webhook, Block Kit buttons, optional polling schedule, pure-JS Agent Tools, and native GPUI console & status bar."
+}

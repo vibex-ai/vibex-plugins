@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.postgres-studio-connector",
+  "slug": "postgres-studio-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/postgres-studio-connector",
+  "trustTier": "official",
+  "notes": "Official Vibex PostgreSQL Studio & MCP bundle featuring a persistent stdio MCP pool (@modelcontextprotocol/server-postgres), OS Keychain credential injection, strict read-only SQL guard, warm QuickJS schema cache, 4 guarded Agent tools, and native GPUI Schema & Query Explorer."
+}

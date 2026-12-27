@@ -1,0 +1,357 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.jira-confluence-connector",
+  "slug": "jira-confluence-connector",
+  "name": "Jira & Confluence Connector",
+  "nameLocales": {
+    "en": "Jira & Confluence Connector",
+    "zh-CN": "Jira 与 Confluence 企业连接器",
+    "zh-TW": "Jira 與 Confluence 企業連接器",
+    "ja": "Jira & Confluence コネクタ"
+  },
+  "version": "0.1.0",
+  "apiVersion": "1",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Official Jira & Confluence connector supporting Atlassian Cloud and self-hosted Enterprise LAN Data Center with Keychain-signed HTTP proxy, 6 pure-JS Agent Tools, ADF/XHTML converters, and native GPUI panel.",
+  "descriptionLocales": {
+    "en": "Official Jira & Confluence connector supporting Atlassian Cloud and self-hosted Enterprise LAN Data Center with Keychain-signed HTTP proxy, 6 pure-JS Agent Tools, ADF/XHTML converters, and native GPUI panel.",
+    "zh-CN": "官方 Jira 与 Confluence 连接器，同时支持企业私有化内网（Server / Data Center）与 Atlassian Cloud：密钥链宿主代签代理、6 个纯 JS Agent 工具、ADF/XHTML 转 Markdown 与原生 GPUI 侧栏。",
+    "zh-TW": "官方 Jira 與 Confluence 連接器，同時支援企業私有化內網（Server / Data Center）與 Atlassian Cloud：鑰匙圈宿主代簽代理、6 個純 JS Agent 工具、ADF/XHTML 轉 Markdown 與原生 GPUI 側欄。",
+    "ja": "Atlassian Cloud とオンプレミス LAN（Server / Data Center）両対応の公式 Jira & Confluence コネクタ。キーチェーン代簽 HTTP プロキシ、6 つの純 JS Agent ツール、ADF/XHTML 変換、ネイティブ GPUI パネル搭載。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "connector",
+  "tags": [
+    "jira",
+    "confluence",
+    "atlassian",
+    "connector",
+    "enterprise",
+    "private-lan",
+    "agent-tools",
+    "native-ui",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/jira-confluence-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "backgroundEntry": "bg/worker.js",
+    "views": [
+      {
+        "id": "jira-confluence-panel",
+        "title": "Jira & Confluence",
+        "slot": "right_rail",
+        "entry": "ui/rail.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      }
+    ],
+    "commands": [
+      {
+        "id": "jira.search",
+        "title": "Search Jira Issues",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "confluence.search",
+        "title": "Search Confluence Pages",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "jira.send-to-agent",
+        "title": "Send Active Jira/Confluence Item to Agent",
+        "icon": "assets/icon.svg"
+      }
+    ],
+    "menus": [
+      {
+        "location": "rightRail/header",
+        "command": "jira.search"
+      }
+    ],
+    "hooks": [
+      "hooks/jira-hooks.json"
+    ],
+    "skills": [
+      "skills/jira-confluence-enterprise.md"
+    ],
+    "prompts": [
+      "prompts/implement-jira-ticket.md"
+    ],
+    "agentTools": [
+      {
+        "name": "search_jira_issues",
+        "description": "Search Jira issues by JQL query or project key across Atlassian Cloud or private LAN Jira Server/Data Center.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "jql": {
+              "type": "string",
+              "description": "Optional JQL expression (for example: 'status != Done ORDER BY updated DESC')."
+            },
+            "projectKey": {
+              "type": "string",
+              "description": "Optional Jira project key filter (falls back to defaultProjectKey setting)."
+            },
+            "maxResults": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Maximum issues to return (default 15)."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_jira_issue",
+        "description": "Fetch full details of a Jira issue including summary, status, priority, assignee, clean text description, comments, and subtasks.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["issueKey"],
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Jira issue key such as PROJ-123."
+            }
+          }
+        }
+      },
+      {
+        "name": "transition_jira_issue",
+        "description": "Transition a Jira issue to a new workflow status by matching the transition name case-insensitively.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["issueKey", "transitionName"],
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Jira issue key such as PROJ-123."
+            },
+            "transitionName": {
+              "type": "string",
+              "description": "Target transition name (for example: 'In Progress', 'In Review', 'Done')."
+            }
+          }
+        }
+      },
+      {
+        "name": "add_jira_comment",
+        "description": "Add a comment to a Jira issue (automatically formatted as plain text for Server/DC v2 or Atlassian Document Format for Cloud v3).",
+        "inputSchema": {
+          "type": "object",
+          "required": ["issueKey", "body"],
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Jira issue key such as PROJ-123."
+            },
+            "body": {
+              "type": "string",
+              "description": "Comment body text or Markdown."
+            }
+          }
+        }
+      },
+      {
+        "name": "search_confluence_pages",
+        "description": "Search Confluence pages using CQL text matching and optional space key filtering.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Full-text search keyword or phrase."
+            },
+            "spaceKey": {
+              "type": "string",
+              "description": "Optional Confluence space key (falls back to defaultConfluenceSpace setting)."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "description": "Maximum pages to return (default 12)."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_confluence_page",
+        "description": "Fetch a Confluence page by ID and convert its XHTML storage format body into clean readable Markdown.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["pageId"],
+          "properties": {
+            "pageId": {
+              "type": "string",
+              "description": "Confluence numeric content/page ID."
+            }
+          }
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "deploymentMode": {
+          "type": "string",
+          "enum": ["server_dc", "cloud"],
+          "default": "server_dc",
+          "title": "Deployment Mode",
+          "titleLocales": {
+            "en": "Deployment Mode",
+            "zh-CN": "部署模式",
+            "zh-TW": "部署模式",
+            "ja": "デプロイモード"
+          },
+          "description": "Choose 'server_dc' for self-hosted Jira/Confluence Server & Data Center (REST API v2 + Bearer PAT) or 'cloud' for Atlassian Cloud (REST API v3 + Basic Auth or Bearer PAT).",
+          "descriptionLocales": {
+            "en": "Choose 'server_dc' for self-hosted Jira/Confluence Server & Data Center (REST API v2 + Bearer PAT) or 'cloud' for Atlassian Cloud (REST API v3 + Basic Auth or Bearer PAT).",
+            "zh-CN": "选择 server_dc 连接企业私有化部署 Jira/Confluence Server & Data Center（REST v2 + Bearer PAT），或选择 cloud 连接 Atlassian Cloud（REST v3 + Basic Auth 或 Bearer PAT）。",
+            "zh-TW": "選擇 server_dc 連線企業私有化部署 Jira/Confluence Server & Data Center（REST v2 + Bearer PAT），或選擇 cloud 連線 Atlassian Cloud（REST v3 + Basic Auth 或 Bearer PAT）。",
+            "ja": "オンプレミスの Server / Data Center（REST v2 + Bearer PAT）には server_dc、Atlassian Cloud（REST v3 + Basic 認証 / PAT）には cloud を選択してください。"
+          }
+        },
+        "jiraBaseUrl": {
+          "type": "string",
+          "default": "",
+          "title": "Jira Base URL",
+          "titleLocales": {
+            "en": "Jira Base URL",
+            "zh-CN": "Jira 服务地址",
+            "zh-TW": "Jira 服務網址",
+            "ja": "Jira ベース URL"
+          },
+          "description": "Base URL of your Jira instance, e.g. https://jira.corp.internal or https://acme.atlassian.net (no trailing slash).",
+          "descriptionLocales": {
+            "en": "Base URL of your Jira instance, e.g. https://jira.corp.internal or https://acme.atlassian.net (no trailing slash).",
+            "zh-CN": "Jira 实例根地址，例如 https://jira.corp.internal、http://10.0.1.20:8080 或 https://acme.atlassian.net（无需末尾斜杠）。",
+            "zh-TW": "Jira 執行個體根網址，例如 https://jira.corp.internal 或 https://acme.atlassian.net（無需結尾斜線）。",
+            "ja": "Jira インスタンスのベース URL（例: https://jira.corp.internal または https://acme.atlassian.net、末尾スラッシュ不要）。"
+          }
+        },
+        "confluenceBaseUrl": {
+          "type": "string",
+          "default": "",
+          "title": "Confluence Base URL (Optional)",
+          "titleLocales": {
+            "en": "Confluence Base URL (Optional)",
+            "zh-CN": "Confluence 服务地址（可选）",
+            "zh-TW": "Confluence 服務網址（選填）",
+            "ja": "Confluence ベース URL（任意）"
+          },
+          "description": "Optional standalone Confluence URL (e.g. https://wiki.corp.internal). On Atlassian Cloud, leave blank to default to <jiraBaseUrl>/wiki.",
+          "descriptionLocales": {
+            "en": "Optional standalone Confluence URL (e.g. https://wiki.corp.internal). On Atlassian Cloud, leave blank to default to <jiraBaseUrl>/wiki.",
+            "zh-CN": "独立部署的 Confluence 内网地址（例如 https://wiki.corp.internal）；Atlassian Cloud 留空时默认使用 <jiraBaseUrl>/wiki。",
+            "zh-TW": "獨立部署的 Confluence 內網網址（例如 https://wiki.corp.internal）；Atlassian Cloud 留空時預設使用 <jiraBaseUrl>/wiki。",
+            "ja": "独立した Confluence URL（例: https://wiki.corp.internal）。Atlassian Cloud で空欄の場合は <jiraBaseUrl>/wiki を自動使用します。"
+          }
+        },
+        "jiraToken": {
+          "type": "string",
+          "format": "secret",
+          "title": "Personal Access Token (Server / DC)",
+          "titleLocales": {
+            "en": "Personal Access Token (Server / DC)",
+            "zh-CN": "个人访问令牌 PAT（Server / DC）",
+            "zh-TW": "個人存取權杖 PAT（Server / DC）",
+            "ja": "パーソナルアクセストークン（Server / DC）"
+          },
+          "description": "Jira/Confluence Server & Data Center PAT (or Bearer token). Stored strictly in your OS Keychain and injected via Authorization: Bearer ${secret:jiraToken}.",
+          "descriptionLocales": {
+            "en": "Jira/Confluence Server & Data Center PAT (or Bearer token). Stored strictly in your OS Keychain and injected via Authorization: Bearer ${secret:jiraToken}.",
+            "zh-CN": "Jira/Confluence Server & Data Center 的个人访问令牌（PAT），仅保存在系统密钥链中并由宿主通过 Bearer 代理注入。",
+            "zh-TW": "Jira/Confluence Server & Data Center 的個人存取權杖（PAT），僅保存在系統鑰匙圈中並由宿主透過 Bearer 代理注入。",
+            "ja": "Jira/Confluence Server・Data Center 用の PAT。OS キーチェーンのみに保存され、ホスト側で Bearer ヘッダーに注入されます。"
+          }
+        },
+        "atlassianBasicAuth": {
+          "type": "string",
+          "format": "secret",
+          "title": "Atlassian Cloud Basic Auth (Base64 email:api_token)",
+          "titleLocales": {
+            "en": "Atlassian Cloud Basic Auth (Base64 email:api_token)",
+            "zh-CN": "Atlassian Cloud Basic 凭证（Base64 email:api_token）",
+            "zh-TW": "Atlassian Cloud Basic 憑證（Base64 email:api_token）",
+            "ja": "Atlassian Cloud Basic 認証（Base64 email:api_token）"
+          },
+          "description": "For Atlassian Cloud: Base64-encoded 'you@company.com:your_api_token'. Stored strictly in OS Keychain and injected via Authorization: Basic ${secret:atlassianBasicAuth}.",
+          "descriptionLocales": {
+            "en": "For Atlassian Cloud: Base64-encoded 'you@company.com:your_api_token'. Stored strictly in OS Keychain and injected via Authorization: Basic ${secret:atlassianBasicAuth}.",
+            "zh-CN": "用于 Atlassian Cloud：将 '邮箱:API_Token' 进行 Base64 编码后填入，仅保存在系统密钥链中，绝不暴露明文给沙箱。",
+            "zh-TW": "用於 Atlassian Cloud：將 '信箱:API_Token' 進行 Base64 編碼後填入，僅保存在系統鑰匙圈中，絕不暴露明文給沙盒。",
+            "ja": "Atlassian Cloud 用：'email:api_token' を Base64 エンコードした文字列。OS キーチェーンのみに保管されます。"
+          }
+        },
+        "defaultProjectKey": {
+          "type": "string",
+          "default": "",
+          "title": "Default Jira Project Key",
+          "titleLocales": {
+            "en": "Default Jira Project Key",
+            "zh-CN": "默认 Jira 项目 Key",
+            "zh-TW": "預設 Jira 專案 Key",
+            "ja": "既定 Jira プロジェクトキー"
+          },
+          "description": "Optional default Jira project key (e.g. ENG, CORE) used when searching without an explicit JQL project filter.",
+          "descriptionLocales": {
+            "en": "Optional default Jira project key (e.g. ENG, CORE) used when searching without an explicit JQL project filter.",
+            "zh-CN": "可选：默认过滤的 Jira 项目前缀（例如 ENG、CORE），未输入 JQL 时自动生效。",
+            "zh-TW": "選填：預設篩選的 Jira 專案代碼（例如 ENG、CORE），未輸入 JQL 時自動生效。",
+            "ja": "任意：JQL 未指定時に使用する既定の Jira プロジェクトキー（例: ENG、CORE）。"
+          }
+        },
+        "defaultConfluenceSpace": {
+          "type": "string",
+          "default": "",
+          "title": "Default Confluence Space Key",
+          "titleLocales": {
+            "en": "Default Confluence Space Key",
+            "zh-CN": "默认 Confluence 空间 Key",
+            "zh-TW": "預設 Confluence 空間 Key",
+            "ja": "既定 Confluence スペースキー"
+          },
+          "description": "Optional default Confluence space key (e.g. ARCH, DOCS) used for CQL page searches.",
+          "descriptionLocales": {
+            "en": "Optional default Confluence space key (e.g. ARCH, DOCS) used for CQL page searches.",
+            "zh-CN": "可选：默认检索的 Confluence 空间标识（例如 ARCH、DOCS）。",
+            "zh-TW": "選填：預設檢索的 Confluence 空間代碼（例如 ARCH、DOCS）。",
+            "ja": "任意：CQL ページ検索時に既定で絞り込む Confluence スペースキー（例: ARCH、DOCS）。"
+          }
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "workspace": ["read"],
+    "agent": ["read", "send"],
+    "theme": ["read"],
+    "storage": true,
+    "notifications": true,
+    "openUrl": {
+      "schemes": ["https"]
+    },
+    "network": {
+      "http": [
+        {
+          "host": "*.atlassian.net",
+          "methods": ["GET", "POST", "PUT"],
+          "pathPrefixes": ["/rest/api/", "/wiki/rest/api/", "/wiki/api/v2/"]
+        }
+      ],
+      "privateHosts": [
+        "${setting:jiraBaseUrl}",
+        "${setting:confluenceBaseUrl}"
+      ],
+      "allowInsecureHttp": true
+    }
+  }
+}

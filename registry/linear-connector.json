@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.linear-connector",
+  "slug": "linear-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/linear-connector",
+  "trustTier": "official",
+  "notes": "Official Vibex Linear Connector featuring dual auth (OAuth 2.0 PKCE + Personal API Key), Keychain-signed GraphQL HTTP proxy, HMAC-SHA256 webhooks, git.committed auto-comment hooks, 7 pure-JS Agent Tools, native GPUI issue panel, and one-click Send to Agent."
+}

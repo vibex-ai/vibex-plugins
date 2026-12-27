@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.jira-confluence-connector",
+  "slug": "jira-confluence-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/jira-confluence-connector",
+  "trustTier": "official",
+  "notes": "Official Vibex Jira & Confluence connector for Enterprise Private LAN (Server / Data Center) and Atlassian Cloud with Keychain-signed HTTP proxy, 6 pure-JS Agent Tools, ADF/XHTML-to-Markdown converters, and native GPUI rail panel."
+}

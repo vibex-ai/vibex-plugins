@@ -549,8 +549,122 @@ export function validateManifest(manifest) {
       });
     }
   }
+  if (contributes.backgroundEntry != null) {
+    if (!isSafeRelativePath(contributes.backgroundEntry)) {
+      errors.push({
+        code: "plugin_manifest_entry_path_invalid",
+        path: "contributes.backgroundEntry",
+        message: `backgroundEntry "${contributes.backgroundEntry}" must be a safe relative path`,
+      });
+    } else if (contributes.backgroundEntry.endsWith(".nshc")) {
+      errors.push({
+        code: "plugin_bytecode_forbidden",
+        path: "contributes.backgroundEntry",
+        message: "raw QuickJS bytecode (.nshc) is forbidden; ship UTF-8 JS source (.js)",
+      });
+    }
+  }
+  const seenWebhookIds = new Set();
+  for (const hook of contributes.webhooks || []) {
+    if (!hook || !isPluginSegment(hook.id, 48)) {
+      errors.push({
+        code: "plugin_manifest_webhook_invalid",
+        path: "contributes.webhooks",
+        message: `webhook id "${hook?.id}" must be lowercase kebab-case`,
+      });
+    } else if (seenWebhookIds.has(hook.id)) {
+      errors.push({
+        code: "plugin_manifest_webhook_duplicate",
+        path: "contributes.webhooks",
+        message: `duplicate webhook id "${hook.id}"`,
+      });
+    } else {
+      seenWebhookIds.add(hook.id);
+    }
+    if (typeof hook?.secretSetting !== "string" || !hook.secretSetting.trim()) {
+      errors.push({
+        code: "plugin_manifest_webhook_invalid",
+        path: "contributes.webhooks",
+        message: `webhook "${hook?.id}" requires non-empty secretSetting`,
+      });
+    }
+    if (
+      hook?.authKind != null &&
+      !["hmac_sha256", "bearer_token", "static_header"].includes(hook.authKind)
+    ) {
+      errors.push({
+        code: "plugin_manifest_webhook_invalid",
+        path: "contributes.webhooks",
+        message: `webhook "${hook.id}" has unsupported authKind "${hook.authKind}"`,
+      });
+    }
+  }
+  const seenScheduleIds = new Set();
+  for (const sched of contributes.schedules || []) {
+    if (!sched || !isPluginSegment(sched.id, 48)) {
+      errors.push({
+        code: "plugin_manifest_schedule_invalid",
+        path: "contributes.schedules",
+        message: `schedule id "${sched?.id}" must be lowercase kebab-case`,
+      });
+    } else if (seenScheduleIds.has(sched.id)) {
+      errors.push({
+        code: "plugin_manifest_schedule_duplicate",
+        path: "contributes.schedules",
+        message: `duplicate schedule id "${sched.id}"`,
+      });
+    } else {
+      seenScheduleIds.add(sched.id);
+    }
+    if (typeof sched?.intervalSecs !== "number" || !Number.isInteger(sched.intervalSecs) || sched.intervalSecs < 60) {
+      errors.push({
+        code: "plugin_manifest_schedule_invalid",
+        path: "contributes.schedules",
+        message: `schedule "${sched?.id}" intervalSecs must be an integer >= 60`,
+      });
+    }
+    if (typeof sched?.toolName !== "string" || !sched.toolName.trim()) {
+      errors.push({
+        code: "plugin_manifest_schedule_invalid",
+        path: "contributes.schedules",
+        message: `schedule "${sched?.id}" requires non-empty toolName`,
+      });
+    }
+  }
+  const seenImIds = new Set();
+  for (const ch of contributes.imChannels || []) {
+    if (!ch || !isPluginSegment(ch.id, 48)) {
+      errors.push({
+        code: "plugin_manifest_im_channel_invalid",
+        path: "contributes.imChannels",
+        message: `imChannel id "${ch?.id}" must be lowercase kebab-case`,
+      });
+    } else if (seenImIds.has(ch.id)) {
+      errors.push({
+        code: "plugin_manifest_im_channel_duplicate",
+        path: "contributes.imChannels",
+        message: `duplicate imChannel id "${ch.id}"`,
+      });
+    } else {
+      seenImIds.add(ch.id);
+    }
+    if (typeof ch?.displayName !== "string" || !ch.displayName.trim()) {
+      errors.push({
+        code: "plugin_manifest_im_channel_invalid",
+        path: "contributes.imChannels",
+        message: `imChannel "${ch?.id}" requires displayName`,
+      });
+    }
+    if (typeof ch?.outboundTool !== "string" || !ch.outboundTool.trim()) {
+      errors.push({
+        code: "plugin_manifest_im_channel_invalid",
+        path: "contributes.imChannels",
+        message: `imChannel "${ch?.id}" requires outboundTool`,
+      });
+    }
+  }
   const capabilities = manifest.capabilities || {};
-  for (const listField of ["workspace", "git", "agent", "theme"]) {
+  for (const listField of ["workspace", "git", "forge", "agent", "theme", "gateway"]) {
     if (capabilities[listField] != null) {
       if (
         !Array.isArray(capabilities[listField]) ||
@@ -560,6 +674,67 @@ export function validateManifest(manifest) {
           code: "plugin_manifest_capability_invalid",
           path: `capabilities.${listField}`,
           message: `capabilities.${listField} must be an array of scope strings (e.g. ["read"])`,
+        });
+      }
+    }
+  }
+  if ((contributes.gatewayFilters || []).length > 0) {
+    const gatewayScopes = Array.isArray(capabilities.gateway)
+      ? capabilities.gateway.map((s) => String(s).trim().toLowerCase())
+      : [];
+    if (!gatewayScopes.includes("filter")) {
+      errors.push({
+        code: "plugin_gateway_capability_missing",
+        path: "capabilities.gateway",
+        message: 'plugins declaring contributes.gatewayFilters must declare capabilities.gateway: ["filter"]',
+      });
+    }
+    const seenFilterIds = new Set();
+    for (const filter of contributes.gatewayFilters) {
+      if (!filter || !isPluginSegment(filter.id, 48)) {
+        errors.push({
+          code: "plugin_manifest_gateway_filter_invalid",
+          path: "contributes.gatewayFilters",
+          message: `gatewayFilter id "${filter?.id}" must be lowercase kebab-case`,
+        });
+      } else if (seenFilterIds.has(filter.id)) {
+        errors.push({
+          code: "plugin_manifest_gateway_filter_duplicate",
+          path: "contributes.gatewayFilters",
+          message: `duplicate gatewayFilter id "${filter.id}"`,
+        });
+      } else {
+        seenFilterIds.add(filter.id);
+      }
+      if (!isSafeRelativePath(filter?.wasm) || !filter.wasm.endsWith(".wasm")) {
+        errors.push({
+          code: "plugin_manifest_gateway_filter_invalid",
+          path: "contributes.gatewayFilters",
+          message: `gatewayFilter "${filter?.id}" wasm path must be a safe relative .wasm path`,
+        });
+      }
+      if (
+        !Array.isArray(filter?.phases) ||
+        filter.phases.length === 0 ||
+        !filter.phases.every((p) => p === "request" || p === "response")
+      ) {
+        errors.push({
+          code: "plugin_manifest_gateway_filter_invalid",
+          path: "contributes.gatewayFilters",
+          message: `gatewayFilter "${filter?.id}" must declare phases ("request" | "response")`,
+        });
+      }
+      if (
+        filter?.maxFuel != null &&
+        (typeof filter.maxFuel !== "number" ||
+          !Number.isInteger(filter.maxFuel) ||
+          filter.maxFuel < 1000 ||
+          filter.maxFuel > 2_000_000)
+      ) {
+        errors.push({
+          code: "plugin_manifest_gateway_filter_invalid",
+          path: "contributes.gatewayFilters",
+          message: `gatewayFilter "${filter.id}" maxFuel must be within 1000..=2000000`,
         });
       }
     }
@@ -790,6 +965,37 @@ function checkRepository(repoRoot) {
               allErrors.push(
                 `registry/${file}: slug "${entry.slug}" does not match ${entry.path}/vibex-plugin.json slug "${manifest.slug}"`,
               );
+            }
+            // Verify referenced monorepo files exist and Wasm filters validate cleanly.
+            const pluginDir = path.join(repoRoot, entry.path);
+            const contrib = manifest.contributes || {};
+            const requiredRelPaths = [
+              manifest.icon,
+              manifest.iconLight,
+              manifest.iconDark,
+              contrib.backgroundEntry,
+              ...(contrib.views || []).map((v) => v.entry),
+              ...(contrib.themes || []).map((t) => t.path),
+              ...(contrib.skills || []),
+              ...(contrib.prompts || []),
+              ...(contrib.hooks || []),
+              ...(contrib.gatewayFilters || []).map((f) => f.wasm),
+              ...Object.values(manifest.readmeLocales || {}),
+            ].filter(Boolean);
+            for (const rel of requiredRelPaths) {
+              if (isSafeRelativePath(rel) && !fs.existsSync(path.join(pluginDir, rel))) {
+                allErrors.push(`${entry.path}/vibex-plugin.json: referenced file "${rel}" does not exist`);
+              }
+            }
+            for (const filter of contrib.gatewayFilters || []) {
+              if (!isSafeRelativePath(filter.wasm)) continue;
+              const wasmFull = path.join(pluginDir, filter.wasm);
+              if (fs.existsSync(wasmFull)) {
+                const wasmBytes = fs.readFileSync(wasmFull);
+                if (!WebAssembly.validate(wasmBytes)) {
+                  allErrors.push(`${entry.path}/${filter.wasm}: invalid WebAssembly binary`);
+                }
+              }
             }
           } catch (err) {
             allErrors.push(`${entry.path}/vibex-plugin.json: invalid JSON (${err.message})`);

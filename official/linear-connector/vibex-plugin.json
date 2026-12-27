@@ -1,0 +1,415 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "apiVersion": "1",
+  "id": "vibex-ai.linear-connector",
+  "slug": "linear-connector",
+  "name": "Linear Connector",
+  "nameLocales": {
+    "en": "Linear Connector",
+    "zh-CN": "Linear 需求与工单连接器",
+    "zh-TW": "Linear 需求與工單連接器",
+    "ja": "Linear コネクタ"
+  },
+  "version": "0.1.0",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Official Linear issue-tracker connector with dual auth (OAuth 2.0 PKCE + API Key), Keychain-signed GraphQL proxy, webhooks, git-commit hooks, 7 pure-JS Agent Tools, native GPUI issue panel, and Send to Agent.",
+  "descriptionLocales": {
+    "en": "Official Linear issue-tracker connector with dual auth (OAuth 2.0 PKCE + API Key), Keychain-signed GraphQL proxy, webhooks, git-commit hooks, 7 pure-JS Agent Tools, native GPUI issue panel, and Send to Agent.",
+    "zh-CN": "官方 Linear 工单与研发流程连接器：支持 OAuth 2.0 PKCE 与个人 API Key 双模认证、系统密钥链 GraphQL 代理、实时 Webhook 与 Git 提交自动关联钩子、7 个纯 JS Agent 工具、原生 GPUI 面板与一键发给 Agent 实现。",
+    "zh-TW": "官方 Linear 工單與研發流程連接器：支援 OAuth 2.0 PKCE 與個人 API Key 雙模驗證、系統鑰匙圈 GraphQL 代理、即時 Webhook 與 Git 提交自動關聯鉤子、7 個純 JS Agent 工具、原生 GPUI 面板與一鍵傳給 Agent 實作。",
+    "ja": "公式 Linear コネクタ：OAuth 2.0 PKCE＋個人 API キーの 2 方式認証、キーチェーン連動 GraphQL プロキシ、Webhook・Git コミット連携フック、7 つの純 JS Agent ツール、ネイティブ GPUI パネル、Agent へのワンクリック送信。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "connector",
+  "tags": [
+    "linear",
+    "connector",
+    "issues",
+    "project-management",
+    "graphql",
+    "oauth",
+    "webhooks",
+    "git-hooks",
+    "agent-tools",
+    "native-ui",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/linear-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "backgroundEntry": "bg/worker.js",
+    "views": [
+      {
+        "id": "linear-issues",
+        "title": "Linear",
+        "slot": "right_rail",
+        "entry": "ui/rail.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      },
+      {
+        "id": "linear-status",
+        "title": "Linear Status",
+        "slot": "status_bar",
+        "entry": "ui/status.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": false
+      }
+    ],
+    "commands": [
+      {
+        "id": "linear.refresh",
+        "title": "Refresh Linear Issues"
+      },
+      {
+        "id": "linear.create-issue",
+        "title": "Create Linear Issue"
+      },
+      {
+        "id": "linear.send-to-agent",
+        "title": "Send Active Linear Issue to Agent"
+      }
+    ],
+    "menus": [
+      {
+        "location": "rightRail/header",
+        "command": "linear.create-issue"
+      }
+    ],
+    "oauth": {
+      "providerName": "Linear",
+      "authorizeUrl": "https://linear.app/oauth/authorize",
+      "tokenUrl": "https://api.linear.app/oauth/token",
+      "scopes": ["read", "write", "issues:create", "comments:create"],
+      "pkce": true,
+      "tokenAuthMethod": "body",
+      "clientIdSetting": "oauthClientId",
+      "clientSecretSetting": "oauthClientSecret"
+    },
+    "webhooks": [
+      {
+        "id": "linear-events",
+        "description": "Receive real-time Linear issue & comment webhooks",
+        "authKind": "hmac_sha256",
+        "signatureHeader": "linear-signature",
+        "secretSetting": "webhookSecret",
+        "deliveryIdHeader": "linear-delivery",
+        "eventTypeHeader": "linear-event",
+        "handlerTool": "handle_webhook"
+      }
+    ],
+    "hooks": [
+      "hooks/linear-hooks.json"
+    ],
+    "skills": [
+      "skills/linear-workflow.md"
+    ],
+    "prompts": [
+      "prompts/implement-linear-issue.md"
+    ],
+    "agentTools": [
+      {
+        "name": "list_issues",
+        "description": "Query Linear issues filtered by search keyword, team key, workflow state, or current assignee.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Optional text search or Linear issue identifier (e.g. 'ENG-123')."
+            },
+            "teamKey": {
+              "type": "string",
+              "description": "Optional team key (e.g. 'ENG'). Falls back to defaultTeamKey setting if configured."
+            },
+            "stateName": {
+              "type": "string",
+              "description": "Optional workflow state name (e.g. 'In Progress', 'Todo', 'Done')."
+            },
+            "assigneeOnly": {
+              "type": "boolean",
+              "description": "When true, restrict results to issues assigned to the authenticated Linear user."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Maximum issues to return (default 15)."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_issue",
+        "description": "Fetch complete Linear issue detail including description, labels, git branchName, state, priority, and comments.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["identifierOrId"],
+          "properties": {
+            "identifierOrId": {
+              "type": "string",
+              "description": "Linear issue identifier (e.g. 'ENG-123') or UUID."
+            }
+          }
+        }
+      },
+      {
+        "name": "create_issue",
+        "description": "Create a new Linear issue in the specified team (or defaultTeamKey) with title, optional Markdown description, and priority.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["title"],
+          "properties": {
+            "teamKey": {
+              "type": "string",
+              "description": "Linear team key (e.g. 'ENG'). Falls back to defaultTeamKey setting."
+            },
+            "title": {
+              "type": "string",
+              "description": "Concise issue title."
+            },
+            "description": {
+              "type": "string",
+              "description": "Optional Markdown issue description."
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4,
+              "description": "Linear priority: 0 (No priority), 1 (Urgent), 2 (High), 3 (Normal), 4 (Low)."
+            }
+          }
+        }
+      },
+      {
+        "name": "update_issue_state",
+        "description": "Transition a Linear issue to a target workflow state by name (e.g. 'In Progress', 'In Review', 'Done').",
+        "inputSchema": {
+          "type": "object",
+          "required": ["identifierOrId", "stateName"],
+          "properties": {
+            "identifierOrId": {
+              "type": "string",
+              "description": "Linear issue identifier (e.g. 'ENG-123') or UUID."
+            },
+            "stateName": {
+              "type": "string",
+              "description": "Target Linear workflow state name for the issue's team."
+            }
+          }
+        }
+      },
+      {
+        "name": "add_comment",
+        "description": "Post a Markdown progress note or PR reference comment on a Linear issue.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["identifierOrId", "body"],
+          "properties": {
+            "identifierOrId": {
+              "type": "string",
+              "description": "Linear issue identifier (e.g. 'ENG-123') or UUID."
+            },
+            "body": {
+              "type": "string",
+              "description": "Markdown comment body."
+            }
+          }
+        }
+      },
+      {
+        "name": "on_git_commit",
+        "description": "Extract Linear issue identifiers (e.g. ENG-123) from a git commit message and optionally post commit progress notes when autoCommentOnCommit is enabled.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string",
+              "description": "Git commit message text."
+            },
+            "commitHash": {
+              "type": "string",
+              "description": "Optional git commit SHA."
+            },
+            "branch": {
+              "type": "string",
+              "description": "Optional git branch name."
+            }
+          }
+        }
+      },
+      {
+        "name": "handle_webhook",
+        "description": "Normalize and persist an inbound Linear webhook event into plugin KV storage.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "hookId": {
+              "type": "string",
+              "description": "Webhook hook identifier."
+            },
+            "deliveryId": {
+              "type": "string",
+              "description": "Linear-Delivery header value."
+            },
+            "eventType": {
+              "type": "string",
+              "description": "Linear-Event header value (Issue, Comment, Cycle, Project)."
+            },
+            "json": {
+              "type": "object",
+              "description": "Parsed Linear webhook JSON payload."
+            },
+            "bodyText": {
+              "type": "string",
+              "description": "Raw JSON body text fallback."
+            }
+          }
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "apiKey": {
+          "type": "string",
+          "format": "secret",
+          "title": "Linear Personal API Key",
+          "titleLocales": {
+            "zh-CN": "Linear 个人 API Key",
+            "zh-TW": "Linear 個人 API Key",
+            "ja": "Linear 個人 API キー"
+          },
+          "description": "Create a Personal API Key in Linear Settings -> Account -> Security & Access (lin_api_...). Stored exclusively in your OS Keychain.",
+          "descriptionLocales": {
+            "zh-CN": "在 Linear Settings → Account → Security & Access 创建个人 API Key（lin_api_...）。仅保存在系统密钥链，不进入插件沙箱。",
+            "zh-TW": "在 Linear Settings → Account → Security & Access 建立個人 API Key（lin_api_...）。僅保存在系統鑰匙圈，不進入外掛沙盒。",
+            "ja": "Linear の Security & Access で作成した個人 API キー（lin_api_...）を入力します。OS キーチェーンに安全に保管されます。"
+          }
+        },
+        "webhookSecret": {
+          "type": "string",
+          "format": "secret",
+          "title": "Webhook Signing Secret (Optional)",
+          "titleLocales": {
+            "zh-CN": "Webhook 签名密钥（可选）",
+            "zh-TW": "Webhook 簽章密鑰（選填）",
+            "ja": "Webhook 署名シークレット（任意）"
+          },
+          "description": "Linear webhook signing secret used by Vibex to verify linear-signature (HMAC-SHA256).",
+          "descriptionLocales": {
+            "zh-CN": "用于验证 Linear Webhook 请求头 linear-signature（HMAC-SHA256）的签名密钥，保存在系统密钥链中。",
+            "zh-TW": "用於驗證 Linear Webhook 標頭 linear-signature（HMAC-SHA256）的簽章密鑰，保存在系統鑰匙圈中。",
+            "ja": "linear-signature（HMAC-SHA256）検証用の Linear Webhook 署名シークレットです。"
+          }
+        },
+        "oauthClientId": {
+          "type": "string",
+          "title": "OAuth Client ID (Optional)",
+          "titleLocales": {
+            "zh-CN": "OAuth Client ID（可选）",
+            "zh-TW": "OAuth Client ID（選填）",
+            "ja": "OAuth クライアント ID（任意）"
+          },
+          "description": "Only required if you prefer connecting via Linear OAuth 2.0 PKCE instead of a Personal API Key.",
+          "descriptionLocales": {
+            "zh-CN": "仅当你通过浏览器使用 Linear OAuth 2.0 PKCE 授权时填写；使用上方 API Key 时无需填写。",
+            "zh-TW": "僅當你透過瀏覽器使用 Linear OAuth 2.0 PKCE 授權時填寫；使用上方 API Key 時無需填寫。",
+            "ja": "API キーの代わりに Linear OAuth 2.0 PKCE で接続する場合のみ入力してください。"
+          },
+          "default": ""
+        },
+        "oauthClientSecret": {
+          "type": "string",
+          "format": "secret",
+          "title": "OAuth Client Secret (Optional)",
+          "titleLocales": {
+            "zh-CN": "OAuth Client Secret（可选，存于密钥链）",
+            "zh-TW": "OAuth Client Secret（選填，存於鑰匙圈）",
+            "ja": "OAuth クライアントシークレット（任意）"
+          },
+          "description": "Linear OAuth 2.0 application client secret stored strictly in your OS Keychain.",
+          "descriptionLocales": {
+            "zh-CN": "Linear OAuth 应用密钥，仅保存在系统密钥链中，由宿主换取令牌时使用。",
+            "zh-TW": "Linear OAuth 應用密鑰，僅保存在系統鑰匙圈中，由宿主換取權杖時使用。",
+            "ja": "トークン交換時にホスト側のみで使用される Linear OAuth クライアントシークレットです。"
+          }
+        },
+        "defaultTeamKey": {
+          "type": "string",
+          "title": "Default Team Key (Optional)",
+          "titleLocales": {
+            "zh-CN": "默认团队标识（Team Key，可选）",
+            "zh-TW": "預設團隊代碼（Team Key，選填）",
+            "ja": "デフォルトチームキー（任意）"
+          },
+          "description": "Default Linear team key (for example 'ENG') used when listing or creating issues without an explicit teamKey.",
+          "descriptionLocales": {
+            "zh-CN": "可选：默认筛选与创建工单使用的 Linear Team Key（如 ENG）。",
+            "zh-TW": "選填：預設篩選與建立工單使用的 Linear Team Key（如 ENG）。",
+            "ja": "Issue 一覧・作成時に使用する既定の Linear チームキー（例：ENG）。"
+          },
+          "default": ""
+        },
+        "autoCommentOnCommit": {
+          "type": "boolean",
+          "title": "Auto-Comment on Git Commits",
+          "titleLocales": {
+            "zh-CN": "Git 提交时自动评论关联 Linear 工单",
+            "zh-TW": "Git 提交時自動留言關聯 Linear 工單",
+            "ja": "Git コミット時に Linear Issue へ自動コメント"
+          },
+          "description": "When enabled, Vibex's git.committed hook detects Linear issue IDs (like ENG-123) in commit messages and posts a progress comment.",
+          "descriptionLocales": {
+            "zh-CN": "开启后，当 Vibex 触发 git.committed 钩子且提交信息包含如 ENG-123 的工单号时，自动向对应 Linear 工单发送提交进展评论。",
+            "zh-TW": "開啟後，當 git.committed 觸發且提交訊息含 ENG-123 等工單號時，自動留言提交進展。",
+            "ja": "有効にすると、git.committed フックでコミットメッセージ内の ENG-123 等を検出し進捗コメントを自動投稿します。"
+          },
+          "default": false
+        },
+        "showStatusBadge": {
+          "type": "boolean",
+          "title": "Show Status Bar Indicator",
+          "titleLocales": {
+            "zh-CN": "在状态栏显示 Linear 工单状态",
+            "zh-TW": "在狀態列顯示 Linear 工單狀態",
+            "ja": "ステータスバーに Linear 状態を表示"
+          },
+          "description": "Display Linear connection state and active issue count in the Vibex workbench footer.",
+          "descriptionLocales": {
+            "zh-CN": "在 Vibex 底部状态栏显示 Linear 连接状态与工单计数。",
+            "zh-TW": "在 Vibex 底部狀態列顯示 Linear 連線狀態與工單計數。",
+            "ja": "Vibex フッターに Linear の接続状態と Issue 件数を表示します。"
+          },
+          "default": true
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "workspace": ["read"],
+    "agent": ["read", "send"],
+    "theme": ["read"],
+    "storage": true,
+    "notifications": true,
+    "openUrl": {
+      "schemes": ["https"]
+    },
+    "network": {
+      "http": [
+        {
+          "host": "api.linear.app",
+          "methods": ["POST"],
+          "pathPrefixes": ["/graphql"]
+        }
+      ]
+    }
+  }
+}

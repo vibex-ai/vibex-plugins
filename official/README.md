@@ -1,6 +1,22 @@
 # Official Monorepo Plugins
 
-Official Vibex themes, native UI panels, and MCP/Skill bundles can live side by side in subdirectories under `official/<slug>/` without creating a separate GitHub repository per plugin.
+Official Vibex themes, native UI panels, connectors, IM channel bridges, MCP bundles, and Model Gateway Wasm filters live side by side under `official/<slug>/` without creating a separate GitHub repository per plugin.
+
+## Official Plugin Catalog
+
+| Slug | Version | Category | Key Primitives Showcased |
+| --- | --- | --- | --- |
+| `linear-connector` | `0.1.0` | `connector` | OAuth 2.0 PKCE + API Key, GraphQL, HMAC Webhook, `git.committed` Hooks, Warm Pool |
+| `sentry-connector` | `0.1.0` | `connector` | Cloud + Self-Hosted `privateHosts`, Keychain Proxy, `schedules` Polling, HMAC Webhook |
+| `jira-confluence-connector` | `0.1.0` | `connector` | Enterprise LAN `privateHosts` + Atlassian Cloud, Dual Auth, ADF/XHTML -> Markdown |
+| `slack-channel` | `0.1.0` | `connector` | `contributes.imChannels` (`PluginImAdapter`), Block Kit Buttons, HMAC Webhook |
+| `postgres-studio-connector` | `0.1.0` | `mcp_bundle` | `stdio` MCP Subprocess Pool, Keychain `DATABASE_URL`, Lexer Read-Only SQL Guard |
+| `pii-secret-guard` | `0.1.0` | `development` | Pure-Rust `no_std` WebAssembly 1.0 `contributes.gatewayFilters` (Request + Response) |
+| `notion-connector` | `0.2.0` | `connector` | Dual Auth, Warm QuickJS `bg/worker.js`, `@vibex-ai/*`, Floating Reader, 10 Languages |
+| `todo` | `0.2.1` | `native_ui` | Native GPUI Task Workbench, Codebase TODO Scanner |
+| `focus-pomodoro` | `0.1.0` | `native_ui` | Native GPUI Timer & Floating Scratchpad |
+| `aurora-night-theme` | `0.1.0` | `theme` | Dual Light/Dark Theme, Wallpapers & Custom Icons |
+| `christmas-theme` | `0.1.0` | `theme` | Seasonal Dual Theme Pack |
 
 ## Adding a New Official Plugin
 

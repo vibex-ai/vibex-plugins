@@ -1,0 +1,412 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.slack-channel",
+  "slug": "slack-channel",
+  "name": "Slack IM Channel",
+  "nameLocales": {
+    "en": "Slack IM Channel",
+    "zh-CN": "Slack 双向 IM 频道连接器",
+    "zh-TW": "Slack 雙向 IM 頻道連接器",
+    "ja": "Slack 双方向 IM チャンネル"
+  },
+  "version": "0.1.0",
+  "apiVersion": "1",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Official bidirectional Slack IM Channel plugin for Vibex featuring PluginImAdapter bridge, HMAC-verified Events webhook, Block Kit buttons, optional polling fallback, Agent Tools, and native GPUI console.",
+  "descriptionLocales": {
+    "en": "Official bidirectional Slack IM Channel plugin for Vibex featuring PluginImAdapter bridge, HMAC-verified Events webhook, Block Kit buttons, optional polling fallback, Agent Tools, and native GPUI console.",
+    "zh-CN": "官方 Slack 双向 IM 频道插件：内置 PluginImAdapter 双向桥接、HMAC 签名校验 Events Webhook、Block Kit 交互按钮、桌面端可选轮询兜底、Agent 工具与原生 GPUI 控制台及状态栏。",
+    "zh-TW": "官方 Slack 雙向 IM 頻道外掛：內建 PluginImAdapter 雙向橋接、HMAC 簽章驗證 Events Webhook、Block Kit 互動按鈕、桌面端選用輪詢備援、Agent 工具與原生 GPUI 控制台及狀態列。",
+    "ja": "PluginImAdapter 双方向ブリッジ、HMAC 検証済み Events Webhook、Block Kit ボタン、任意ポーリングフォールバック、Agent ツール、ネイティブ GPUI コンソールを備えた公式 Slack IM チャンネルプラグイン。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "connector",
+  "tags": [
+    "slack",
+    "im-channel",
+    "connector",
+    "webhook",
+    "messaging",
+    "agent-tools",
+    "native-ui",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/slack-channel",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "backgroundEntry": "bg/worker.js",
+    "views": [
+      {
+        "id": "slack-console",
+        "title": "Slack",
+        "slot": "right_rail",
+        "entry": "ui/rail.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      },
+      {
+        "id": "slack-status",
+        "title": "Slack Status",
+        "slot": "status_bar",
+        "entry": "ui/status.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": false
+      }
+    ],
+    "commands": [
+      {
+        "id": "slack.open-console",
+        "title": "Open Slack Console",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "slack.probe-connection",
+        "title": "Test Slack Bot Connection",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "slack.send-thread-to-agent",
+        "title": "Send Slack Thread to Agent",
+        "icon": "assets/icon.svg"
+      }
+    ],
+    "menus": [
+      {
+        "location": "rightRail/header",
+        "command": "slack.probe-connection"
+      }
+    ],
+    "skills": [
+      "skills/slack-bridge.md"
+    ],
+    "prompts": [
+      "prompts/summarize-slack-thread.md"
+    ],
+    "imChannels": [
+      {
+        "id": "slack",
+        "displayName": "Slack",
+        "outboundTool": "slack_im_outbound",
+        "probeTool": "slack_im_probe",
+        "webhookId": "slack-events",
+        "supportsMarkdown": true,
+        "supportsThreads": true
+      }
+    ],
+    "webhooks": [
+      {
+        "id": "slack-events",
+        "description": "Receive Slack Events API / webhook deliveries for bidirectional IM chat",
+        "authKind": "hmac_sha256",
+        "signatureHeader": "x-slack-signature",
+        "secretSetting": "signingSecret",
+        "deliveryIdHeader": "x-slack-request-id",
+        "eventTypeHeader": "x-slack-event-type",
+        "handlerTool": "slack_webhook_ingest"
+      }
+    ],
+    "schedules": [
+      {
+        "id": "poll-slack-mentions",
+        "description": "Optional periodic polling fallback for Desktop users without a public webhook URL.",
+        "intervalSecs": 120,
+        "toolName": "poll_slack_mentions",
+        "arguments": {
+          "limit": 15
+        },
+        "enabledByDefault": false
+      }
+    ],
+    "agentTools": [
+      {
+        "name": "slack_im_outbound",
+        "description": "PluginImAdapter outbound transport tool delivering send_text, send_markdown, edit_text, create_thread, and answer_callback actions to Slack.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "description": "Outbound IM action: send_text, send_markdown, edit_text, create_thread, or answer_callback."
+            },
+            "channelId": {
+              "type": "string",
+              "description": "Declared plugin IM channel ID ('slack')."
+            },
+            "payload": {
+              "type": "object",
+              "description": "RuntimePluginImTransport payload envelope."
+            },
+            "chatId": {
+              "type": "string",
+              "description": "Slack channel or DM ID (e.g. C01234567)."
+            },
+            "threadKey": {
+              "type": "string",
+              "description": "Optional Slack thread_ts timestamp."
+            },
+            "text": {
+              "type": "string",
+              "description": "Plain text body."
+            },
+            "markdown": {
+              "type": "string",
+              "description": "Markdown body converted to Slack mrkdwn."
+            },
+            "messageId": {
+              "type": "string",
+              "description": "Slack message ts for edit_text."
+            },
+            "buttons": {
+              "type": "array",
+              "description": "Optional interactive buttons rendered as Slack Block Kit actions."
+            },
+            "callbackQueryId": {
+              "type": "string",
+              "description": "Optional interactive callback ID for answer_callback."
+            },
+            "title": {
+              "type": "string",
+              "description": "Thread starter title for create_thread."
+            }
+          }
+        }
+      },
+      {
+        "name": "slack_im_probe",
+        "description": "Probe Slack Bot credentials via auth.test and return botName, accountLabel, and health diagnostics.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "channelId": {
+              "type": "string"
+            },
+            "payload": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "name": "slack_webhook_ingest",
+        "description": "Process HMAC-verified Slack Events API deliveries (including url_verification) and normalize inbound chat events for ImChannelService.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "hookId": {
+              "type": "string"
+            },
+            "deliveryId": {
+              "type": "string"
+            },
+            "eventType": {
+              "type": "string"
+            },
+            "bodyText": {
+              "type": "string"
+            },
+            "json": {
+              "type": "object"
+            },
+            "receivedAtMs": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      {
+        "name": "poll_slack_mentions",
+        "description": "Poll recent Slack messages in defaultChannelId since the last cursor as an optional fallback when webhooks are unavailable.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "scheduleId": {
+              "type": "string"
+            },
+            "triggeredAtMs": {
+              "type": "integer"
+            },
+            "arguments": {
+              "type": "object"
+            },
+            "channelId": {
+              "type": "string",
+              "description": "Optional Slack channel ID override (defaults to defaultChannelId setting)."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        }
+      },
+      {
+        "name": "list_channels",
+        "description": "List public and private Slack channels accessible to the connected bot token.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "types": {
+              "type": "string",
+              "description": "Comma-separated Slack conversation types (default: 'public_channel,private_channel')."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Maximum channels to return (default 50)."
+            }
+          }
+        }
+      },
+      {
+        "name": "read_channel_history",
+        "description": "Read recent messages from a Slack channel or all replies inside a specific thread (threadTs).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "channelId": {
+              "type": "string",
+              "description": "Slack channel ID (falls back to defaultChannelId setting)."
+            },
+            "threadTs": {
+              "type": "string",
+              "description": "Optional Slack thread root timestamp to fetch replies via conversations.replies."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Maximum messages to return (default 25)."
+            }
+          }
+        }
+      },
+      {
+        "name": "post_message",
+        "description": "Post a Markdown or plain-text message to a Slack channel or thread.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["text"],
+          "properties": {
+            "channelId": {
+              "type": "string",
+              "description": "Target Slack channel ID (falls back to defaultChannelId setting)."
+            },
+            "text": {
+              "type": "string",
+              "description": "Message content (automatically formatted into Slack mrkdwn)."
+            },
+            "threadTs": {
+              "type": "string",
+              "description": "Optional parent message timestamp to reply inside a thread."
+            }
+          }
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "botToken": {
+          "type": "string",
+          "format": "secret",
+          "title": "Slack Bot User OAuth Token",
+          "titleLocales": {
+            "en": "Slack Bot User OAuth Token",
+            "zh-CN": "Slack 机器人 OAuth 令牌（xoxb-...）",
+            "zh-TW": "Slack 機器人 OAuth 權杖（xoxb-...）",
+            "ja": "Slack ボット OAuth トークン（xoxb-...）"
+          },
+          "description": "Bot User OAuth Token (xoxb-...) from your Slack App with chat:write, channels:read, groups:read, channels:history, and im:history scopes. Stored strictly in OS Keychain.",
+          "descriptionLocales": {
+            "en": "Bot User OAuth Token (xoxb-...) from your Slack App with chat:write, channels:read, groups:read, channels:history, and im:history scopes. Stored strictly in OS Keychain.",
+            "zh-CN": "Slack App 的 Bot User OAuth Token（xoxb-...），需具备 chat:write、channels:read、channels:history 等权限。密钥仅保存于系统密钥链中。",
+            "zh-TW": "Slack App 的 Bot User OAuth Token（xoxb-...），需具備 chat:write、channels:read、channels:history 等權限。金鑰僅保存於系統鑰匙圈中。",
+            "ja": "Slack App の Bot User OAuth Token（xoxb-...）。OS キーチェーンに安全に保管され、ホストプロキシのみが使用します。"
+          }
+        },
+        "signingSecret": {
+          "type": "string",
+          "format": "secret",
+          "title": "Slack Signing Secret (Webhook Verification)",
+          "titleLocales": {
+            "en": "Slack Signing Secret (Webhook Verification)",
+            "zh-CN": "Slack Webhook 签名密钥（Signing Secret）",
+            "zh-TW": "Slack Webhook 簽章密鑰（Signing Secret）",
+            "ja": "Slack Signing Secret（Webhook 署名検証）"
+          },
+          "description": "HMAC-SHA256 secret used by Vibex to verify inbound POST /webhooks/plugins/slack-channel/slack-events deliveries.",
+          "descriptionLocales": {
+            "en": "HMAC-SHA256 secret used by Vibex to verify inbound POST /webhooks/plugins/slack-channel/slack-events deliveries.",
+            "zh-CN": "Vibex 验证入站 POST /webhooks/plugins/slack-channel/slack-events 推送所用的 HMAC-SHA256 签名密钥。",
+            "zh-TW": "Vibex 驗證入站 POST /webhooks/plugins/slack-channel/slack-events 推送所用的 HMAC-SHA256 簽章密鑰。",
+            "ja": "インバウンド Webhook（POST /webhooks/plugins/slack-channel/slack-events）の HMAC-SHA256 署名検証に使用するシークレットです。"
+          }
+        },
+        "defaultChannelId": {
+          "type": "string",
+          "default": "",
+          "title": "Default Slack Channel ID",
+          "titleLocales": {
+            "en": "Default Slack Channel ID",
+            "zh-CN": "默认 Slack 频道 ID",
+            "zh-TW": "預設 Slack 頻道 ID",
+            "ja": "既定 Slack チャンネル ID"
+          },
+          "description": "Optional default Slack channel ID (e.g. C01234567) used for quick posting, Agent tools, and optional scheduled polling.",
+          "descriptionLocales": {
+            "en": "Optional default Slack channel ID (e.g. C01234567) used for quick posting, Agent tools, and optional scheduled polling.",
+            "zh-CN": "可选：快速发消息、Agent 工具及桌面端可选定时轮询所用的默认 Slack 频道 ID（如 C01234567）。",
+            "zh-TW": "選填：快速發訊息、Agent 工具及桌面端選用定時輪詢所用的預設 Slack 頻道 ID（如 C01234567）。",
+            "ja": "任意：クイック送信・Agent ツール・任意ポーリングで既定に使用する Slack チャンネル ID（例: C01234567）。"
+          }
+        },
+        "showStatusBadge": {
+          "type": "boolean",
+          "default": true,
+          "title": "Show Status Bar Indicator",
+          "titleLocales": {
+            "en": "Show Status Bar Indicator",
+            "zh-CN": "在状态栏显示 Slack 连接状态",
+            "zh-TW": "在狀態列顯示 Slack 連線狀態",
+            "ja": "ステータスバーに Slack 状態を表示"
+          },
+          "description": "Display live Slack Bot connection status in the Vibex workbench status bar.",
+          "descriptionLocales": {
+            "en": "Display live Slack Bot connection status in the Vibex workbench status bar.",
+            "zh-CN": "在 Vibex 底部状态栏显示 Slack 机器人连接状态，点击可打开 Slack 控制台。",
+            "zh-TW": "在 Vibex 底部狀態列顯示 Slack 機器人連線狀態，點擊可開啟 Slack 控制台。",
+            "ja": "Vibex ワークベンチのステータスバーに Slack ボットの接続状態を表示します。"
+          }
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "workspace": ["read"],
+    "agent": ["read", "send"],
+    "theme": ["read"],
+    "storage": true,
+    "notifications": true,
+    "network": {
+      "http": [
+        {
+          "host": "slack.com",
+          "methods": ["GET", "POST"],
+          "pathPrefixes": ["/api/"]
+        }
+      ]
+    }
+  }
+}

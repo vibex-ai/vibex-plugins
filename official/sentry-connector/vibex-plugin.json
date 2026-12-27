@@ -1,0 +1,392 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "apiVersion": "1",
+  "id": "vibex-ai.sentry-connector",
+  "slug": "sentry-connector",
+  "name": "Sentry Connector",
+  "nameLocales": {
+    "en": "Sentry Connector",
+    "zh-CN": "Sentry 错误监控连接器",
+    "zh-TW": "Sentry 錯誤監控連接器",
+    "ja": "Sentry コネクタ"
+  },
+  "version": "0.1.0",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Official Sentry error-tracking connector supporting Sentry Cloud & Self-Hosted, Keychain-signed HTTP proxy, webhooks, scheduled polling, pure-JS Agent Tools, native GPUI triage panel, and one-click Send to Agent.",
+  "descriptionLocales": {
+    "en": "Official Sentry error-tracking connector supporting Sentry Cloud & Self-Hosted, Keychain-signed HTTP proxy, webhooks, scheduled polling, pure-JS Agent Tools, native GPUI triage panel, and one-click Send to Agent.",
+    "zh-CN": "官方 Sentry 错误监控连接器：同时支持 Sentry Cloud 与自托管实例、系统密钥链宿主代签代理、实时 Webhook 告警与定时轮询、6 个纯 JS Agent 工具、原生 GPUI 异常堆栈面板与一键发送 Agent 修复。",
+    "zh-TW": "官方 Sentry 錯誤監控連接器：同時支援 Sentry Cloud 與自託管執行個體、系統鑰匙圈宿主代簽代理、即時 Webhook 告警與定時輪詢、6 個純 JS Agent 工具、原生 GPUI 堆疊面板與一鍵傳送 Agent 修復。",
+    "ja": "公式 Sentry エラートラッキングコネクタ：Sentry Cloud とセルフホスト両対応、キーチェーン連動ホスト HTTP プロキシ、Webhook 受信・定期ポーリング、6 つの純 JS Agent ツール、ネイティブ GPUI パネル、Agent へのワンクリック送信。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "connector",
+  "tags": [
+    "sentry",
+    "connector",
+    "error-tracking",
+    "monitoring",
+    "observability",
+    "webhooks",
+    "schedules",
+    "agent-tools",
+    "native-ui",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/sentry-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "backgroundEntry": "bg/worker.js",
+    "views": [
+      {
+        "id": "sentry-issues",
+        "title": "Sentry",
+        "slot": "right_rail",
+        "entry": "ui/rail.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      },
+      {
+        "id": "sentry-status",
+        "title": "Sentry Status",
+        "slot": "status_bar",
+        "entry": "ui/status.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": false
+      }
+    ],
+    "commands": [
+      {
+        "id": "sentry.refresh",
+        "title": "Refresh Sentry Issues"
+      },
+      {
+        "id": "sentry.send-to-agent",
+        "title": "Send Active Sentry Issue to Agent"
+      },
+      {
+        "id": "sentry.poll-now",
+        "title": "Poll Sentry for New Issues"
+      }
+    ],
+    "menus": [
+      {
+        "location": "rightRail/header",
+        "command": "sentry.refresh"
+      }
+    ],
+    "webhooks": [
+      {
+        "id": "sentry-events",
+        "description": "Receive real-time Sentry issue alerts",
+        "authKind": "hmac_sha256",
+        "signatureHeader": "sentry-hook-signature",
+        "secretSetting": "webhookSecret",
+        "deliveryIdHeader": "request-id",
+        "eventTypeHeader": "sentry-hook-resource",
+        "handlerTool": "handle_webhook"
+      }
+    ],
+    "schedules": [
+      {
+        "id": "poll-unresolved-issues",
+        "description": "Poll Sentry for new unresolved production issues",
+        "intervalSecs": 300,
+        "toolName": "poll_new_issues",
+        "arguments": {
+          "limit": 10
+        },
+        "enabledByDefault": false
+      }
+    ],
+    "hooks": [
+      "hooks/sentry-hooks.json"
+    ],
+    "skills": [
+      "skills/sentry-triage.md"
+    ],
+    "prompts": [
+      "prompts/fix-sentry-issue.md"
+    ],
+    "agentTools": [
+      {
+        "name": "list_issues",
+        "description": "List Sentry issues for an organization or project with optional search query and status filter.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Sentry search query (e.g. 'is:unresolved level:error'). Defaults to defaultQuery setting."
+            },
+            "organization": {
+              "type": "string",
+              "description": "Sentry organization slug. Falls back to the plugin's organization setting."
+            },
+            "project": {
+              "type": "string",
+              "description": "Optional Sentry project slug. Falls back to the plugin's project setting when omitted."
+            },
+            "status": {
+              "type": "string",
+              "enum": ["unresolved", "resolved", "ignored", "all"],
+              "description": "Optional issue status filter appended to the query."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Maximum number of issues to return (default 15)."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_issue_events",
+        "description": "Fetch full Sentry issue metadata and recent events with formatted stacktrace frames, tags, breadcrumbs, culprit, and release.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["issueId"],
+          "properties": {
+            "issueId": {
+              "type": "string",
+              "description": "Numeric Sentry issue ID."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Maximum recent events to return (default 3)."
+            }
+          }
+        }
+      },
+      {
+        "name": "resolve_issue",
+        "description": "Update a Sentry issue's status to resolved, ignored, or unresolved.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["issueId", "status"],
+          "properties": {
+            "issueId": {
+              "type": "string",
+              "description": "Numeric Sentry issue ID."
+            },
+            "status": {
+              "type": "string",
+              "enum": ["resolved", "ignored", "unresolved"],
+              "description": "Target Sentry issue status."
+            }
+          }
+        }
+      },
+      {
+        "name": "add_comment",
+        "description": "Post an investigation note or fix summary comment on a Sentry issue.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["issueId", "text"],
+          "properties": {
+            "issueId": {
+              "type": "string",
+              "description": "Numeric Sentry issue ID."
+            },
+            "text": {
+              "type": "string",
+              "description": "Comment text to attach to the Sentry issue activity feed."
+            }
+          }
+        }
+      },
+      {
+        "name": "poll_new_issues",
+        "description": "Poll Sentry for newly discovered unresolved issues, deduplicating against KV storage and warm worker cache.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Maximum issues to inspect per poll (default 10)."
+            }
+          }
+        }
+      },
+      {
+        "name": "handle_webhook",
+        "description": "Normalize and persist an inbound Sentry webhook event alert into plugin KV storage.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "hookId": {
+              "type": "string",
+              "description": "Webhook hook identifier."
+            },
+            "deliveryId": {
+              "type": "string",
+              "description": "Optional Sentry request-id delivery identifier."
+            },
+            "eventType": {
+              "type": "string",
+              "description": "Sentry hook resource type (issue, event_alert, error, metric_alert, comment)."
+            },
+            "json": {
+              "type": "object",
+              "description": "Parsed JSON webhook payload."
+            },
+            "bodyText": {
+              "type": "string",
+              "description": "Raw JSON payload text fallback."
+            }
+          }
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "authToken": {
+          "type": "string",
+          "format": "secret",
+          "title": "Sentry Auth Token",
+          "titleLocales": {
+            "zh-CN": "Sentry 认证令牌（Auth Token）",
+            "zh-TW": "Sentry 驗證權杖（Auth Token）",
+            "ja": "Sentry 認証トークン"
+          },
+          "description": "User or Internal Integration Bearer token with project:read, event:read, and event:write scopes. Stored exclusively in your OS Keychain.",
+          "descriptionLocales": {
+            "zh-CN": "具备 project:read、event:read、event:write 权限的 Sentry Auth Token（sntrys_ / sntryu_）。仅保存在系统密钥链，不进入插件沙箱。",
+            "zh-TW": "具備 project:read、event:read、event:write 權限的 Sentry Auth Token。僅保存在系統鑰匙圈，不進入外掛沙盒。",
+            "ja": "project:read、event:read、event:write 権限を持つ Sentry Auth Token。OS キーチェーンに安全に保管されます。"
+          }
+        },
+        "webhookSecret": {
+          "type": "string",
+          "format": "secret",
+          "title": "Webhook Client Secret (Optional)",
+          "titleLocales": {
+            "zh-CN": "Webhook 签名密钥（可选）",
+            "zh-TW": "Webhook 簽章密鑰（選填）",
+            "ja": "Webhook 署名シークレット（任意）"
+          },
+          "description": "Sentry Internal Integration Client Secret used by Vibex to verify sentry-hook-signature (HMAC-SHA256).",
+          "descriptionLocales": {
+            "zh-CN": "用于验证 Sentry Webhook 请求头 sentry-hook-signature（HMAC-SHA256）的 Client Secret，保存在系统密钥链中。",
+            "zh-TW": "用於驗證 Sentry Webhook 標頭 sentry-hook-signature（HMAC-SHA256）的 Client Secret，保存在系統鑰匙圈中。",
+            "ja": "sentry-hook-signature（HMAC-SHA256）検証用の Sentry クライアントシークレットです。"
+          }
+        },
+        "baseUrl": {
+          "type": "string",
+          "title": "Sentry Base URL",
+          "titleLocales": {
+            "zh-CN": "Sentry 服务地址（云端或自托管）",
+            "zh-TW": "Sentry 服務位址（雲端或自託管）",
+            "ja": "Sentry ベース URL（クラウド／セルフホスト）"
+          },
+          "description": "Sentry Cloud (https://sentry.io, https://de.sentry.io) or your Self-Hosted Sentry origin (e.g. https://sentry.corp.local).",
+          "descriptionLocales": {
+            "zh-CN": "默认为 Sentry Cloud（https://sentry.io），也可填写区域域名或企业自托管 Sentry 地址（如 https://sentry.corp.local）。",
+            "zh-TW": "預設為 Sentry Cloud（https://sentry.io），亦可填寫區域網域或自託管 Sentry 位址。",
+            "ja": "既定は https://sentry.io。リージョン URL またはセルフホスト Sentry の URL を指定できます。"
+          },
+          "default": "https://sentry.io"
+        },
+        "organization": {
+          "type": "string",
+          "title": "Organization Slug",
+          "titleLocales": {
+            "zh-CN": "组织标识（Organization Slug）",
+            "zh-TW": "組織代碼（Organization Slug）",
+            "ja": "組織スラッグ（Organization）"
+          },
+          "description": "Default Sentry organization slug used by list_issues and scheduled polling.",
+          "descriptionLocales": {
+            "zh-CN": "默认的 Sentry Organization Slug，用于拉取异常列表与定时轮询。",
+            "zh-TW": "預設的 Sentry Organization Slug，用於取得異常清單與定時輪詢。",
+            "ja": "Issue 一覧取得と定期ポーリングで使用する既定の Organization スラッグです。"
+          },
+          "default": ""
+        },
+        "project": {
+          "type": "string",
+          "title": "Project Slug (Optional)",
+          "titleLocales": {
+            "zh-CN": "项目标识（Project Slug，可选）",
+            "zh-TW": "專案代碼（Project Slug，選填）",
+            "ja": "プロジェクトスラッグ（任意）"
+          },
+          "description": "Optional Sentry project slug. Leave blank to query issues across the entire organization.",
+          "descriptionLocales": {
+            "zh-CN": "可选：限定单个 Sentry 项目；留空时查询整个组织下的异常。",
+            "zh-TW": "選填：限定單一 Sentry 專案；留空時查詢整個組織下的異常。",
+            "ja": "任意：特定の Sentry プロジェクトに絞り込みます。空欄時は組織全体を対象にします。"
+          },
+          "default": ""
+        },
+        "defaultQuery": {
+          "type": "string",
+          "title": "Default Issue Query",
+          "titleLocales": {
+            "zh-CN": "默认筛选查询（Default Query）",
+            "zh-TW": "預設篩選查詢（Default Query）",
+            "ja": "デフォルト検索クエリ"
+          },
+          "description": "Default Sentry issue search query (for example 'is:unresolved' or 'is:unresolved level:error').",
+          "descriptionLocales": {
+            "zh-CN": "默认用于列表和轮询的 Sentry 搜索条件（如 is:unresolved 或 is:unresolved level:error）。",
+            "zh-TW": "預設用於清單與輪詢的 Sentry 搜尋條件（如 is:unresolved）。",
+            "ja": "一覧とポーリングに使う既定の Sentry 検索クエリ（例：is:unresolved）。"
+          },
+          "default": "is:unresolved"
+        },
+        "showStatusBadge": {
+          "type": "boolean",
+          "title": "Show Status Bar Indicator",
+          "titleLocales": {
+            "zh-CN": "在状态栏显示 Sentry 告警徽标",
+            "zh-TW": "在狀態列顯示 Sentry 告警徽標",
+            "ja": "ステータスバーに Sentry 状態を表示"
+          },
+          "description": "Display unresolved issue count and connection state in the Vibex footer bar.",
+          "descriptionLocales": {
+            "zh-CN": "在 Vibex 底部状态栏显示 Sentry 连接状态与未解决异常数量。",
+            "zh-TW": "在 Vibex 底部狀態列顯示 Sentry 連線狀態與未解決異常數量。",
+            "ja": "Vibex フッターに Sentry の接続状態と未解決 Issue 件数を表示します。"
+          },
+          "default": true
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "workspace": ["read"],
+    "agent": ["read", "send"],
+    "theme": ["read"],
+    "storage": true,
+    "notifications": true,
+    "openUrl": {
+      "schemes": ["https"]
+    },
+    "network": {
+      "http": [
+        {
+          "host": "sentry.io",
+          "methods": ["GET", "POST", "PUT"],
+          "pathPrefixes": ["/api/0/"]
+        }
+      ],
+      "privateHosts": ["${setting:baseUrl}"],
+      "allowInsecureHttp": true
+    }
+  }
+}

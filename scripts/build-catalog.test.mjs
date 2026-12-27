@@ -651,3 +651,71 @@ test("validateManifest accepts connector and other categories", () => {
     assert.deepEqual(validateManifest(manifest), []);
   }
 });
+
+test("validateManifest validates backgroundEntry, webhooks, schedules, imChannels, and gatewayFilters", () => {
+  const valid = {
+    schemaVersion: "vibex-plugin.v1",
+    id: "acme.enterprise-guard",
+    slug: "enterprise-guard",
+    name: "Enterprise Guard",
+    version: "0.1.0",
+    minVibexVersion: "0.2.0",
+    publisher: "acme",
+    license: "MIT",
+    description: "Validates v1.1 connector and Wasm gateway manifest fields.",
+    category: "connector",
+    contributes: {
+      backgroundEntry: "bg/worker.js",
+      webhooks: [
+        {
+          id: "events",
+          authKind: "hmac_sha256",
+          secretSetting: "webhookSecret",
+          handlerTool: "handle_event",
+        },
+      ],
+      schedules: [
+        {
+          id: "poll-status",
+          intervalSecs: 120,
+          toolName: "poll_status",
+        },
+      ],
+      imChannels: [
+        {
+          id: "chat",
+          displayName: "Chat",
+          outboundTool: "send_msg",
+        },
+      ],
+      gatewayFilters: [
+        {
+          id: "pii-guard",
+          wasm: "wasm/filter.wasm",
+          phases: ["request", "response"],
+          maxFuel: 1_500_000,
+        },
+      ],
+    },
+    capabilities: {
+      gateway: ["filter"],
+    },
+  };
+  assert.deepEqual(validateManifest(valid), []);
+
+  const missingCap = { ...valid, capabilities: {} };
+  assert.ok(
+    validateManifest(missingCap).some((e) => e.code === "plugin_gateway_capability_missing"),
+  );
+
+  const badSchedule = {
+    ...valid,
+    contributes: {
+      ...valid.contributes,
+      schedules: [{ id: "too-fast", intervalSecs: 10, toolName: "poll" }],
+    },
+  };
+  assert.ok(
+    validateManifest(badSchedule).some((e) => e.code === "plugin_manifest_schedule_invalid"),
+  );
+});

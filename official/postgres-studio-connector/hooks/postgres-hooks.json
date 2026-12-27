@@ -1,0 +1,8 @@
+{
+  "hooks": [
+    {
+      "event": "workspace.changed",
+      "viewId": "postgres-studio"
+    }
+  ]
+}

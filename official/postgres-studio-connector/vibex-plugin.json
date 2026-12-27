@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.postgres-studio-connector",
+  "slug": "postgres-studio-connector",
+  "name": "PostgreSQL Studio Connector",
+  "nameLocales": {
+    "en": "PostgreSQL Studio Connector",
+    "zh-CN": "PostgreSQL 数据库工作室"
+  },
+  "version": "0.1.0",
+  "apiVersion": "1",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Official PostgreSQL Studio & MCP bundle featuring a persistent stdio MCP pool, OS Keychain credential injection, strict read-only SQL guard, warm schema cache, and native GPUI Schema & Query Explorer.",
+  "descriptionLocales": {
+    "en": "Official PostgreSQL Studio & MCP bundle featuring a persistent stdio MCP pool, OS Keychain credential injection, strict read-only SQL guard, warm schema cache, and native GPUI Schema & Query Explorer.",
+    "zh-CN": "官方 PostgreSQL 数据库工作室与 MCP 套件：内置持久化 stdio MCP 子进程池、系统密钥链连接串注入、严格只读 SQL 安全守卫、热池 Schema 缓存与原生 GPUI 表结构及查询工作台。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "mcp_bundle",
+  "tags": [
+    "postgres",
+    "postgresql",
+    "sql",
+    "database",
+    "mcp",
+    "mcp-bundle",
+    "schema-explorer",
+    "read-only",
+    "native-ui",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/postgres-studio-connector",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "backgroundEntry": "bg/worker.js",
+    "views": [
+      {
+        "id": "postgres-studio",
+        "title": "PostgreSQL Studio",
+        "slot": "right_rail",
+        "entry": "ui/rail.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      }
+    ],
+    "commands": [
+      {
+        "id": "postgres.refresh-schema",
+        "title": "Refresh PostgreSQL Schema",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "postgres.run-query",
+        "title": "Run Read-Only PostgreSQL Query",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "postgres.send-schema-to-agent",
+        "title": "Send Table Schema to Agent",
+        "icon": "assets/icon.svg"
+      }
+    ],
+    "menus": [
+      {
+        "location": "rightRail/header",
+        "command": "postgres.refresh-schema"
+      }
+    ],
+    "hooks": [
+      "hooks/postgres-hooks.json"
+    ],
+    "skills": [
+      "skills/postgres-safe-sql.md"
+    ],
+    "prompts": [
+      "prompts/generate-migration.md"
+    ],
+    "mcpServers": [
+      {
+        "id": "postgres-mcp",
+        "displayName": "PostgreSQL Read-Only MCP",
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-postgres",
+          "${secret:databaseUrl}"
+        ],
+        "env": {
+          "PGAPPNAME": "vibex-postgres-studio",
+          "PGCONNECT_TIMEOUT": "10"
+        },
+        "exposeToAgentsByDefault": true
+      }
+    ],
+    "agentTools": [
+      {
+        "name": "list_tables",
+        "description": "List tables and views in a PostgreSQL schema using information_schema.tables with warm-pool caching.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "schema": {
+              "type": "string",
+              "description": "Target PostgreSQL schema name (defaults to the configured defaultSchema, e.g. 'public')."
+            },
+            "refresh": {
+              "type": "boolean",
+              "description": "Set true to bypass the warm-pool schema cache and query PostgreSQL directly."
+            }
+          }
+        }
+      },
+      {
+        "name": "describe_table",
+        "description": "Inspect columns, data types, nullability, defaults, constraints, and indexes for a PostgreSQL table.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["table"],
+          "properties": {
+            "schema": {
+              "type": "string",
+              "description": "PostgreSQL schema name (defaults to configured defaultSchema, e.g. 'public')."
+            },
+            "table": {
+              "type": "string",
+              "description": "Table or view name to inspect."
+            },
+            "refresh": {
+              "type": "boolean",
+              "description": "Set true to bypass the warm-pool table cache."
+            }
+          }
+        }
+      },
+      {
+        "name": "run_readonly_query",
+        "description": "Execute a guarded read-only PostgreSQL query (SELECT/WITH/SHOW/VALUES/TABLE) via the pooled stdio MCP server with automatic LIMIT enforcement.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["sql"],
+          "properties": {
+            "sql": {
+              "type": "string",
+              "description": "Single read-only SQL statement. Mutating statements (DROP/DELETE/UPDATE/INSERT/ALTER/TRUNCATE/GRANT/REVOKE/CREATE) and stacked statements are rejected."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "Optional row limit cap (automatically appended when missing and bounded by maxRows)."
+            }
+          }
+        }
+      },
+      {
+        "name": "explain_query",
+        "description": "Inspect the PostgreSQL execution plan using EXPLAIN (FORMAT JSON) without ANALYZE side effects.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["sql"],
+          "properties": {
+            "sql": {
+              "type": "string",
+              "description": "Single read-only SQL query to explain safely without executing ANALYZE."
+            }
+          }
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "databaseUrl": {
+          "type": "string",
+          "format": "secret",
+          "title": "PostgreSQL Connection URI",
+          "titleLocales": {
+            "zh-CN": "PostgreSQL 连接字符串（URI）"
+          },
+          "description": "Read-only PostgreSQL URI (e.g. postgresql://readonly_user:pass@localhost:5432/mydb). Stored strictly in your OS Keychain and injected into the MCP subprocess on the host.",
+          "descriptionLocales": {
+            "zh-CN": "PostgreSQL 只读连接 URI（例如 postgresql://readonly_user:pass@localhost:5432/mydb）。密钥仅保存在系统密钥链中，仅由宿主注入 MCP 子进程，绝不进入插件沙箱。"
+          }
+        },
+        "defaultSchema": {
+          "type": "string",
+          "title": "Default Schema",
+          "titleLocales": {
+            "zh-CN": "默认 Schema"
+          },
+          "description": "PostgreSQL schema inspected by default when listing or describing tables.",
+          "descriptionLocales": {
+            "zh-CN": "列出与检查表结构时默认使用的 PostgreSQL Schema（默认 public）。"
+          },
+          "default": "public"
+        },
+        "maxRows": {
+          "type": "integer",
+          "title": "Maximum Rows per Query",
+          "titleLocales": {
+            "zh-CN": "单次查询最大返回行数"
+          },
+          "description": "Upper bound applied automatically when run_readonly_query appends LIMIT or caps result rows.",
+          "descriptionLocales": {
+            "zh-CN": "执行只读查询时自动追加 LIMIT 与截断结果集的最大行数上限（默认 100）。"
+          },
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100
+        },
+        "strictReadOnly": {
+          "type": "boolean",
+          "title": "Strict Read-Only SQL Guard",
+          "titleLocales": {
+            "zh-CN": "严格只读 SQL 安全守卫"
+          },
+          "description": "Enforce strict single-statement read-only SQL validation (rejects DDL/DML, mutating CTEs, stacked statements, locking clauses, and EXPLAIN ANALYZE).",
+          "descriptionLocales": {
+            "zh-CN": "强制执行单语句只读 SQL 校验，自动拦截 DDL/DML、写操作 CTE、多语句分号堆叠、锁表子句与 EXPLAIN ANALYZE。"
+          },
+          "default": true
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "workspace": ["read"],
+    "agent": ["read", "send"],
+    "theme": ["read"],
+    "storage": true,
+    "notifications": true,
+    "clipboard": true
+  }
+}

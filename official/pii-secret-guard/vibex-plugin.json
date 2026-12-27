@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "id": "vibex-ai.pii-secret-guard",
+  "slug": "pii-secret-guard",
+  "name": "PII & Secret Guard",
+  "nameLocales": {
+    "en": "PII & Secret Guard",
+    "zh-CN": "模型网关敏感信息脱敏守卫",
+    "zh-TW": "模型閘道敏感資訊去識別化守衛",
+    "ja": "PII・シークレット保護ゲートウェイ"
+  },
+  "version": "0.1.0",
+  "apiVersion": "1",
+  "minVibexVersion": "0.2.0",
+  "nshRuntimeVersion": "0.11.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Zero-dependency Rust WebAssembly 1.0 Model Gateway filter that redacts or blocks API keys, GitHub/AWS/Slack tokens, PEM private keys, phones, emails, and custom secrets across all LLM providers.",
+  "descriptionLocales": {
+    "en": "Zero-dependency Rust WebAssembly 1.0 Model Gateway filter that redacts or blocks API keys, GitHub/AWS/Slack tokens, PEM private keys, phones, emails, and custom secrets across all LLM providers.",
+    "zh-CN": "官方零依赖 Rust WebAssembly 1.0 模型网关过滤器：在请求发出前与响应返回前毫秒级自动脱敏或拦截 API Key、GitHub/AWS/Slack 令牌、私钥 PEM、手机号、邮箱与企业自定义机密词，一次通吃 Claude/Codex/Gemini。",
+    "zh-TW": "官方零依賴 Rust WebAssembly 1.0 模型閘道過濾器：在請求送出前與回應返回前毫秒級自動去識別化或攔截 API Key、GitHub/AWS/Slack 權杖、私鑰 PEM、手機號、信箱與自訂機密詞。",
+    "ja": "全 LLM プロバイダ横断で API キー、GitHub/AWS/Slack トークン、秘密鍵 PEM、電話番号、メール、カスタム機密語をミリ秒単位で自動マスク・遮断する Rust WebAssembly 1.0 ゲートウェイフィルタ。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "development",
+  "tags": [
+    "security",
+    "wasm",
+    "gateway",
+    "dlp",
+    "pii",
+    "secrets",
+    "compliance",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/pii-secret-guard",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "backgroundEntry": "bg/worker.js",
+    "views": [
+      {
+        "id": "pii-guard-console",
+        "title": "PII Guard",
+        "slot": "right_rail",
+        "entry": "ui/rail.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": true
+      },
+      {
+        "id": "pii-guard-status",
+        "title": "PII Guard Status",
+        "slot": "status_bar",
+        "entry": "ui/status.js",
+        "icon": "assets/icon.svg",
+        "supportsCompactMobile": false
+      }
+    ],
+    "commands": [
+      {
+        "id": "pii-guard.open",
+        "title": "Open PII & Secret Guard Console",
+        "icon": "assets/icon.svg"
+      },
+      {
+        "id": "pii-guard.scan-workspace",
+        "title": "Scan Sample Text with PII & Secret Guard",
+        "icon": "assets/icon.svg"
+      }
+    ],
+    "menus": [
+      {
+        "location": "rightRail/header",
+        "command": "pii-guard.scan-workspace"
+      }
+    ],
+    "gatewayFilters": [
+      {
+        "id": "pii-secret-guard",
+        "wasm": "wasm/pii-guard.wasm",
+        "description": "Deterministic WebAssembly 1.0 filter that redacts or blocks leaked API keys, tokens, PEM private keys, phones, emails, and custom confidential keywords on Model Gateway requests and responses.",
+        "routeGroups": [],
+        "phases": ["request", "response"],
+        "failureMode": "fail_open",
+        "maxFuel": 1500000,
+        "priority": 10
+      }
+    ],
+    "skills": [
+      "skills/pii-secret-guard.md"
+    ],
+    "prompts": [
+      "prompts/audit-secrets-before-send.md"
+    ],
+    "agentTools": [
+      {
+        "name": "get_guard_policy",
+        "description": "Return the active PII & Secret Guard Wasm filter policy (mode, enabled detectors, custom keyword count, fuel budget).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "scan_text",
+        "description": "Dry-run the exact PII & Secret Guard detection rules against arbitrary text and return redacted text plus matched categories (never echoes raw secrets).",
+        "inputSchema": {
+          "type": "object",
+          "required": ["text"],
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text snippet to scan for leaked secrets or PII."
+            }
+          }
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["redact", "block"],
+          "default": "redact",
+          "title": "Enforcement Mode",
+          "titleLocales": {
+            "zh-CN": "处置模式（自动脱敏 / 直接拦截）",
+            "zh-TW": "處置模式（自動去識別化 / 直接攔截）",
+            "ja": "適用モード（自動マスク / 遮断）"
+          },
+          "description": "Choose 'redact' to replace matched secrets with [REDACTED:...] markers in-flight, or 'block' to reject requests with HTTP 403.",
+          "descriptionLocales": {
+            "zh-CN": "选择 redact 在发往大模型前自动替换为 [REDACTED:...]；选择 block 直接以 HTTP 403 拒绝放行。",
+            "zh-TW": "選擇 redact 自動替換為 [REDACTED:...]；選擇 block 直接以 HTTP 403 拒絕請求。",
+            "ja": "redact は送信前に自動マスク、block は HTTP 403 で即座に遮断します。"
+          }
+        },
+        "redactApiKeys": {
+          "type": "boolean",
+          "default": true,
+          "title": "Guard API Keys & Cloud Tokens",
+          "titleLocales": {
+            "zh-CN": "保护 API Key 与云令牌（OpenAI/Anthropic/GitHub/AWS/Slack）",
+            "zh-TW": "保護 API Key 與雲端權杖（OpenAI/Anthropic/GitHub/AWS/Slack）",
+            "ja": "API キー・クラウドトークンを保護"
+          }
+        },
+        "redactPrivateKeys": {
+          "type": "boolean",
+          "default": true,
+          "title": "Guard PEM Private Keys",
+          "titleLocales": {
+            "zh-CN": "保护 PEM 私钥块",
+            "zh-TW": "保護 PEM 私鑰區塊",
+            "ja": "PEM 秘密鍵ブロックを保護"
+          }
+        },
+        "redactPhones": {
+          "type": "boolean",
+          "default": true,
+          "title": "Guard Mobile Phone Numbers",
+          "titleLocales": {
+            "zh-CN": "保护 11 位手机号",
+            "zh-TW": "保護手機號碼",
+            "ja": "携帯電話番号を保護"
+          }
+        },
+        "redactEmails": {
+          "type": "boolean",
+          "default": true,
+          "title": "Guard Email Addresses",
+          "titleLocales": {
+            "zh-CN": "保护电子邮箱地址",
+            "zh-TW": "保護電子郵件地址",
+            "ja": "メールアドレスを保護"
+          }
+        },
+        "customKeywords": {
+          "type": "string",
+          "default": "",
+          "title": "Custom Confidential Keywords (Comma-Separated)",
+          "titleLocales": {
+            "zh-CN": "企业自定义机密词（英文逗号分隔，至少 3 字符）",
+            "zh-TW": "企業自訂機密詞（逗號分隔，至少 3 字元）",
+            "ja": "カスタム機密キーワード（カンマ区切り・3文字以上）"
+          },
+          "description": "Up to 16 comma-separated literal terms (minimum 3 chars each) to redact or block, e.g. PROJECT_APOLLO,INTERNAL_DB_HOST.",
+          "descriptionLocales": {
+            "zh-CN": "最多支持 16 个自定义敏感词（逗号分隔，每项至少 3 个字符），如 PROJECT_APOLLO,CORP_SECRET。",
+            "zh-TW": "最多 16 個自訂機密詞（逗號分隔），如 PROJECT_APOLLO,CORP_SECRET。",
+            "ja": "最大 16 個の機密語をカンマ区切りで指定できます（各 3 文字以上）。"
+          }
+        },
+        "showStatusBadge": {
+          "type": "boolean",
+          "default": true,
+          "title": "Show Status Bar Shield",
+          "titleLocales": {
+            "zh-CN": "在底部状态栏显示脱敏守卫状态",
+            "zh-TW": "在狀態列顯示守衛狀態",
+            "ja": "ステータスバーに保護状態を表示"
+          }
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "gateway": ["filter"],
+    "theme": ["read"],
+    "storage": true,
+    "notifications": true
+  }
+}
