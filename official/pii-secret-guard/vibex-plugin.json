@@ -9,7 +9,7 @@
     "zh-TW": "模型閘道敏感資訊去識別化守衛",
     "ja": "PII・シークレット保護ゲートウェイ"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "apiVersion": "1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
@@ -84,7 +84,10 @@
         "wasm": "wasm/pii-guard.wasm",
         "description": "Deterministic WebAssembly 1.0 filter that redacts or blocks leaked API keys, tokens, PEM private keys, phones, emails, and custom confidential keywords on Model Gateway requests and responses.",
         "routeGroups": [],
-        "phases": ["request", "response"],
+        "phases": [
+          "request",
+          "response"
+        ],
         "failureMode": "fail_open",
         "maxFuel": 1500000,
         "priority": 10
@@ -110,7 +113,9 @@
         "description": "Dry-run the exact PII & Secret Guard detection rules against arbitrary text and return redacted text plus matched categories (never echoes raw secrets).",
         "inputSchema": {
           "type": "object",
-          "required": ["text"],
+          "required": [
+            "text"
+          ],
           "properties": {
             "text": {
               "type": "string",
@@ -125,7 +130,10 @@
       "properties": {
         "mode": {
           "type": "string",
-          "enum": ["redact", "block"],
+          "enum": [
+            "redact",
+            "block"
+          ],
           "default": "redact",
           "title": "Enforcement Mode",
           "titleLocales": {
@@ -210,8 +218,12 @@
     }
   },
   "capabilities": {
-    "gateway": ["filter"],
-    "theme": ["read"],
+    "gateway": [
+      "filter"
+    ],
+    "theme": [
+      "read"
+    ],
     "storage": true,
     "notifications": true
   }

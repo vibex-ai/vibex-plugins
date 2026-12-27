@@ -9,7 +9,7 @@
     "zh-TW": "Jira 與 Confluence 企業連接器",
     "ja": "Jira & Confluence コネクタ"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "apiVersion": "1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
@@ -114,7 +114,9 @@
         "description": "Fetch full details of a Jira issue including summary, status, priority, assignee, clean text description, comments, and subtasks.",
         "inputSchema": {
           "type": "object",
-          "required": ["issueKey"],
+          "required": [
+            "issueKey"
+          ],
           "properties": {
             "issueKey": {
               "type": "string",
@@ -128,7 +130,10 @@
         "description": "Transition a Jira issue to a new workflow status by matching the transition name case-insensitively.",
         "inputSchema": {
           "type": "object",
-          "required": ["issueKey", "transitionName"],
+          "required": [
+            "issueKey",
+            "transitionName"
+          ],
           "properties": {
             "issueKey": {
               "type": "string",
@@ -146,7 +151,10 @@
         "description": "Add a comment to a Jira issue (automatically formatted as plain text for Server/DC v2 or Atlassian Document Format for Cloud v3).",
         "inputSchema": {
           "type": "object",
-          "required": ["issueKey", "body"],
+          "required": [
+            "issueKey",
+            "body"
+          ],
           "properties": {
             "issueKey": {
               "type": "string",
@@ -187,7 +195,9 @@
         "description": "Fetch a Confluence page by ID and convert its XHTML storage format body into clean readable Markdown.",
         "inputSchema": {
           "type": "object",
-          "required": ["pageId"],
+          "required": [
+            "pageId"
+          ],
           "properties": {
             "pageId": {
               "type": "string",
@@ -202,7 +212,10 @@
       "properties": {
         "deploymentMode": {
           "type": "string",
-          "enum": ["server_dc", "cloud"],
+          "enum": [
+            "server_dc",
+            "cloud"
+          ],
           "default": "server_dc",
           "title": "Deployment Mode",
           "titleLocales": {
@@ -331,20 +344,37 @@
     }
   },
   "capabilities": {
-    "workspace": ["read"],
-    "agent": ["read", "send"],
-    "theme": ["read"],
+    "workspace": [
+      "read"
+    ],
+    "agent": [
+      "read",
+      "send"
+    ],
+    "theme": [
+      "read"
+    ],
     "storage": true,
     "notifications": true,
     "openUrl": {
-      "schemes": ["https"]
+      "schemes": [
+        "https"
+      ]
     },
     "network": {
       "http": [
         {
           "host": "*.atlassian.net",
-          "methods": ["GET", "POST", "PUT"],
-          "pathPrefixes": ["/rest/api/", "/wiki/rest/api/", "/wiki/api/v2/"]
+          "methods": [
+            "GET",
+            "POST",
+            "PUT"
+          ],
+          "pathPrefixes": [
+            "/rest/api/",
+            "/wiki/rest/api/",
+            "/wiki/api/v2/"
+          ]
         }
       ],
       "privateHosts": [

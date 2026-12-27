@@ -10,7 +10,7 @@
     "zh-TW": "Sentry 錯誤監控連接器",
     "ja": "Sentry コネクタ"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
@@ -136,7 +136,12 @@
             },
             "status": {
               "type": "string",
-              "enum": ["unresolved", "resolved", "ignored", "all"],
+              "enum": [
+                "unresolved",
+                "resolved",
+                "ignored",
+                "all"
+              ],
               "description": "Optional issue status filter appended to the query."
             },
             "limit": {
@@ -153,7 +158,9 @@
         "description": "Fetch full Sentry issue metadata and recent events with formatted stacktrace frames, tags, breadcrumbs, culprit, and release.",
         "inputSchema": {
           "type": "object",
-          "required": ["issueId"],
+          "required": [
+            "issueId"
+          ],
           "properties": {
             "issueId": {
               "type": "string",
@@ -173,7 +180,10 @@
         "description": "Update a Sentry issue's status to resolved, ignored, or unresolved.",
         "inputSchema": {
           "type": "object",
-          "required": ["issueId", "status"],
+          "required": [
+            "issueId",
+            "status"
+          ],
           "properties": {
             "issueId": {
               "type": "string",
@@ -181,7 +191,11 @@
             },
             "status": {
               "type": "string",
-              "enum": ["resolved", "ignored", "unresolved"],
+              "enum": [
+                "resolved",
+                "ignored",
+                "unresolved"
+              ],
               "description": "Target Sentry issue status."
             }
           }
@@ -192,7 +206,10 @@
         "description": "Post an investigation note or fix summary comment on a Sentry issue.",
         "inputSchema": {
           "type": "object",
-          "required": ["issueId", "text"],
+          "required": [
+            "issueId",
+            "text"
+          ],
           "properties": {
             "issueId": {
               "type": "string",
@@ -369,23 +386,40 @@
     }
   },
   "capabilities": {
-    "workspace": ["read"],
-    "agent": ["read", "send"],
-    "theme": ["read"],
+    "workspace": [
+      "read"
+    ],
+    "agent": [
+      "read",
+      "send"
+    ],
+    "theme": [
+      "read"
+    ],
     "storage": true,
     "notifications": true,
     "openUrl": {
-      "schemes": ["https"]
+      "schemes": [
+        "https"
+      ]
     },
     "network": {
       "http": [
         {
           "host": "sentry.io",
-          "methods": ["GET", "POST", "PUT"],
-          "pathPrefixes": ["/api/0/"]
+          "methods": [
+            "GET",
+            "POST",
+            "PUT"
+          ],
+          "pathPrefixes": [
+            "/api/0/"
+          ]
         }
       ],
-      "privateHosts": ["${setting:baseUrl}"],
+      "privateHosts": [
+        "${setting:baseUrl}"
+      ],
       "allowInsecureHttp": true
     }
   }
