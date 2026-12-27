@@ -633,3 +633,21 @@ test("validateManifest and buildCatalogEntryFromReleases support iconLight and i
     "https://raw.githubusercontent.com/acme/vibex-plugin-themed-tool/v1.0.0/assets/icon-dark.svg",
   );
 });
+
+test("validateManifest accepts connector and other categories", () => {
+  for (const category of ["connector", "other"]) {
+    const manifest = {
+      schemaVersion: "vibex-plugin.v1",
+      id: "acme.sample-connector",
+      slug: "sample-connector",
+      name: "Sample Connector",
+      version: "0.1.0",
+      minVibexVersion: "0.2.0",
+      publisher: "acme",
+      license: "MIT",
+      description: "Sample connector category validation",
+      category,
+    };
+    assert.deepEqual(validateManifest(manifest), []);
+  }
+});

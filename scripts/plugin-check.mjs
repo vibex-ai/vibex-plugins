@@ -25,9 +25,11 @@ const ALLOWED_CATEGORIES = new Set([
   "theme",
   "mcp_bundle",
   "bot_extension",
+  "connector",
   "development",
   "data",
   "productivity",
+  "other",
 ]);
 
 const ALLOWED_TRUST_TIERS = new Set(["official", "verified", "community"]);
