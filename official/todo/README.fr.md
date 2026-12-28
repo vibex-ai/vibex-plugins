@@ -1,16 +1,18 @@
-# Tâches d'espace pour Vibex (v0.2)
+# Liste de tâches
 
-Atelier de tâches natif GPUI officiel construit sur `nsh(js)` et `@vibex/api`, avec synchronisation en direct sur 10 langues et liens directs vers votre code.
+Une liste de tâches pensée pour le code : regroupez vos tâches quotidiennes, sous-tâches et commentaires `TODO` / `FIXME` du projet au même endroit.
 
 ![Workspace TODO Workbench](./assets/preview-workbench.png)
 
-![Inspecteur intégré et UI 10 langues](./assets/preview-inspector.png)
+![Inline Task Inspector](./assets/preview-inspector.png)
 
-## Fonctionnalités clés
+## Ce que vous pouvez faire
 
-- **Flux en 3 états et barre de progression** : À faire, En cours et Terminé, tri intelligent, épinglage et **Annuler** en un clic.
-- **Saisie rapide intelligente** : Analyse automatique de `!high`/`!med`/`!low`, `#tags`, `@today`/`@tomorrow`/`@week` et `fichier.rs:42`.
-- **Inspecteur intégré** : Sous-tâches, notes, tags, échéances et liens de fichiers modifiables directement dans la carte.
-- **Scanner `TODO`/`FIXME` dans le code** : Extrait les commentaires `TODO:`/`FIXME:` et ouvre la ligne exacte dans l'éditeur Vibex.
-- **Import `TODO.md` et Markdown** : Importez `TODO.md` ou collez des listes `- [ ]` en lot.
-- **10 langues en direct** : Suit automatiquement la langue active de Vibex sans rechargement.
+- **Ajout rapide** : saisissez `Corriger le jeton !high #auth @today src/auth.rs:42` puis Entrée pour détecter automatiquement la priorité, les tags, l'échéance et le fichier.
+- **Suivi & sous-tâches** : passez vos tâches de À faire à En cours ou Terminé, ajoutez sous-tâches, notes, tags et échéances, épinglez, triez et annulez une suppression.
+- **Scan des TODO du code** : repérez les commentaires `TODO:` et `FIXME:` sans doublons et cliquez sur `fichier:ligne` pour sauter directement à la ligne exacte.
+- **Compatible TODO.md** : importez un fichier `TODO.md` en un clic, ou collez et exportez des listes Markdown.
+
+## Démarrer
+
+Une fois installé, cliquez sur l'icône **TODO** dans la barre latérale droite : la langue et le thème suivent automatiquement Vibex. Ajustez les options dans **Paramètres → Plugins → Liste de tâches → Configurer**.

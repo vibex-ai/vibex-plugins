@@ -1,20 +1,18 @@
-# Aurora Night — Nordic Theme Pack v2
+# Aurora
 
-A serene, everyday-ready **Theme Pack v2** inspired by Arctic northern lights and Scandinavian winter mornings — crafted for long, fatigue-free coding sessions in both Dark and Light modes.
+A calm, clear Nordic aurora theme built for long coding sessions—subtle enough for everyday work in both dark and light modes.
 
 ![Aurora Borealis Night](assets/preview-dark.png)
 
-## Highlights
+## What's included
 
-- **Dual Everyday Palettes** — **Aurora Borealis Night** (deep obsidian slate `#070c14` with emerald-teal, sky cyan, and borealis violet accents) and **Aurora Nordic Dawn** (airy alabaster frost `#f5f9fc` with deep glacial teal highlights).
-- **Bespoke Light & Dark Wallpapers** — Calm low-detail center regions keep chat threads, diffs, and code razor-sharp while northern lights and misty Nordic fjords frame the horizon.
-- **Drifting Aurora Atmosphere & Composer Glow** — Native `aurora` ambient ribbons paired with an animated emerald → cyan → violet `glow` focus halo around the composer (automatically respects `reduced_motion`).
-- **Minimalist Polar Ornaments** — Subtle top-edge aurora shimmer beam, North Star & frost prism corner accents, Nordic compass sidebar mark, and dark-mode constellation corner.
-- **Complete 5-Slot Icon Override** — Custom static SVG overrides for `composer_send`, `composer_sparkle`, `brand_mark`, `sidebar_new_session`, and `sidebar_plugins`.
+- **Dark & light modes**: **Aurora Borealis Night** (dark) with emerald, glacier blue, and violet accents; **Aurora Nordic Dawn** (light) with soft snow-mist tones and crisp contrast.
+- **Clean aurora wallpapers**: Calm central area so chats, diffs, and code stay sharp, framed by northern lights above and mountain silhouettes below.
+- **Soft aurora glow**: Gentle ambient aurora and subtle glowing borders that automatically pause when reduced motion is enabled.
+- **Minimalist polar accents & icons**: North star, ice prism, and compass details, plus matching icons for send, brand mark, and sidebar buttons.
 
 ![Aurora Nordic Dawn](assets/preview-light.png)
 
-## Usage
+## How to use
 
-1. Click **Try Theme** to preview both Dark and Light palettes, wallpapers, ornaments, and aurora effects live.
-2. Click **Install** to add **Aurora Night** to **Settings → Appearance** (grouped automatically with Light & Dark switchers).
+Click **Try Theme** on the plugin page to preview it live. After installing, switch between dark and light modes anytime in **Settings → Appearance**.

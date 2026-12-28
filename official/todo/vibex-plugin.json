@@ -6,16 +6,16 @@
   "nameLocales": {
     "en": "TODO",
     "zh-CN": "待办清单",
-    "zh-TW": "工作區待辦",
-    "ja": "ワークスペース TODO",
-    "ko": "워크스페이스 TODO",
-    "de": "Workspace TODO",
-    "fr": "Tâches d'espace",
-    "es": "Tareas del espacio",
-    "pt-BR": "Tarefas do Workspace",
-    "ru": "Задачи проекта"
+    "zh-TW": "待辦清單",
+    "ja": "TODO リスト",
+    "ko": "할 일 목록",
+    "de": "Aufgabenliste",
+    "fr": "Liste de tâches",
+    "es": "Lista de tareas",
+    "pt-BR": "Lista de tarefas",
+    "ru": "Список задач"
   },
-  "version": "0.2.1",
+  "version": "0.2.2",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
@@ -24,14 +24,14 @@
   "descriptionLocales": {
     "en": "Track tasks and subtasks in your workspace, and scan code TODOs with one-click file jump.",
     "zh-CN": "在项目里管任务、拆子任务，还能一键扫出代码里的 TODO 并跳转定位。",
-    "zh-TW": "深度重構的原生 GPUI 工作區待辦工作台：支援三態流轉、子任務清單、程式碼 TODO/FIXME 掃描與行號跳轉、TODO.md/Markdown 匯入匯出、快捷語法與 10 語言即時切換。",
-    "ja": "3段階ステータス、サブタスク、行番号ジャンプ付きコード内 TODO/FIXME 検出、TODO.md・Markdown 取込、スマート記法、10 言語ライブ切替を備えたネイティブ GPUI タスクワークベンチ。",
-    "ko": "3단계 워크플로, 하위 작업, 줄 번호 점프 지원 코드 TODO/FIXME 스캔, TODO.md·Markdown 가져오기, 스마트 입력 문법 및 10개 언어 실시간 전환을 지원하는 네이티브 GPUI 작업 패널.",
-    "de": "Natives GPUI-Aufgaben-Workbench mit 3-Stufen-Workflow, Unteraufgaben, Code-TODO/FIXME-Scanner inkl. Zeilensprung, TODO.md- & Markdown-Import, Schnell-Syntax und 10 Sprachen live.",
-    "fr": "Atelier de tâches GPUI natif avec flux en 3 états, sous-tâches, scanner TODO/FIXME avec saut de ligne, import TODO.md/Markdown, saisie rapide intelligente et 10 langues en direct.",
-    "es": "Panel nativo GPUI de tareas con flujo de 3 estados, subtareas, escáner de TODO/FIXME con salto a línea, importación de TODO.md/Markdown, sintaxis rápida e interfaz en 10 idiomas.",
-    "pt-BR": "Painel nativo GPUI de tarefas com fluxo em 3 estados, subtarefas, scanner de TODO/FIXME com salto de linha, importação de TODO.md/Markdown, sintaxe rápida e 10 idiomas ao vivo.",
-    "ru": "Нативная GPUI-панель задач: 3-этапный статус, подзадачи, сканер TODO/FIXME в коде с переходом к строке, импорт TODO.md/Markdown, быстрый синтаксис и 10 языков в реальном времени."
+    "zh-TW": "在專案裡管任務、拆子任務，還能一鍵掃出程式碼裡的 TODO 並跳轉定位。",
+    "ja": "プロジェクトのタスクやサブタスクを管理し、コード内の TODO をスキャンして該当行へジャンプできます。",
+    "ko": "프로젝트 할 일과 하위 작업을 관리하고, 코드의 TODO를 찾아 해당 줄로 바로 이동할 수 있습니다.",
+    "de": "Aufgaben und Unteraufgaben im Projekt verwalten sowie TODOs im Code scannen und direkt anspringen.",
+    "fr": "Gérez vos tâches et sous-tâches, et détectez les TODO du code pour y accéder en un clic.",
+    "es": "Gestiona tareas y subtareas, y detecta los TODO del código para saltar a la línea exacta.",
+    "pt-BR": "Gerencie tarefas e subtarefas, e encontre TODOs no código com salto direto para a linha.",
+    "ru": "Ведите задачи и подзадачи в проекте, находите TODO в коде и переходите к нужной строке."
   },
   "readmeLocales": {
     "en": "README.md",

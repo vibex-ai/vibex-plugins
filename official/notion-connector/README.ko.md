@@ -1,16 +1,21 @@
-# Notion 커넥터
+# Notion
 
-**Vibex** 공식 무의존성 Notion 커넥터입니다. 네이티브 GPUI 우측 패널과 독립 플로팅 리더에서 Notion 페이지를 검색·열람·생성·추가하고 현재 Agent 세션으로 원클릭 전송할 수 있으며, 별도 Node.js/Python 런타임 없이 4개의 순수 JS Agent 도구를 제공합니다.
+Vibex 안에서 바로 Notion 페이지를 검색, 읽기, 생성, 업데이트하세요. 코딩할 때마다 브라우저를 오갈 필요가 없습니다.
 
-## 주요 기능
+## 할 수 있는 일
 
-- **OS 키체인 기반 호스트 HTTP 프록시**: 토큰은 OS 키체인에만 보관되며 `https://api.notion.com/v1/*` 요청 시 Rust 호스트가 직접 헤더에 주입합니다.
-- **이중 인증**: 내부 통합 토큰 및 Notion OAuth 2.0 브라우저 인증 지원.
-- **순수 JS Agent 도구 4종**: `search_pages`, `get_page`, `create_page`, `append_blocks`.
-- **명령 팔레트, Skill, Prompt, 상태 표시줄 배지, 10개 언어 UI** 기본 탑재.
+- **코딩하면서 문서 보기**: 오른쪽 사이드바에서 페이지를 검색하고 즐겨찾기하며, 별도 창으로 띄워 편하게 읽을 수 있습니다.
+- **Agent에 바로 전달**: 기획서나 메모를 클릭 한 번으로 현재 Agent 세션에 컨텍스트로 보낼 수 있습니다.
+- **Agent에게 Notion 작업 맡기기**: 이렇게 말해 보세요.
+  - *"Notion에서 로그인 흐름 문서를 찾아 줘"*
+  - *"방금 정리한 디버깅 내용을 새 Notion 페이지로 저장해 줘"*
+  - *"회의록 페이지 끝에 오늘 할 일을 추가해 줘"*
 
-## 빠른 시작
+## 시작하기
 
-1. [Notion Integrations](https://www.notion.so/profile/integrations)에서 내부 통합을 만들고 토큰을 복사합니다.
-2. Notion 페이지의 **⋯ → Connections**에서 해당 통합을 연결합니다.
-3. Vibex **설정 센터 → 플러그인 → Notion 커넥터 → 설정**에 토큰을 저장합니다.
+1. [Notion Integrations](https://www.notion.so/profile/integrations)에서 내부 통합을 만들고 토큰(`ntn_...` 또는 `secret_...`)을 복사하세요.
+2. Vibex에서 열 Notion 페이지의 오른쪽 위 **⋯ → Connections**에서 방금 만든 통합을 연결하세요.
+3. **설정 → 플러그인 → Notion → 설정**에서 토큰을 붙여넣고 저장하세요(OAuth Client ID / Secret으로 브라우저 로그인도 가능합니다).
+4. 오른쪽 사이드바의 **Notion** 아이콘을 눌러 시작하세요.
+
+> **보안 안내**: Notion 토큰은 OS 키체인에 안전하게 저장되며 플러그인에 평문으로 노출되지 않습니다.

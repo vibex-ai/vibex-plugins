@@ -6,16 +6,16 @@
   "nameLocales": {
     "en": "Notion",
     "zh-CN": "Notion",
-    "zh-TW": "Notion 知識庫連接器",
-    "ja": "Notion コネクタ",
-    "ko": "Notion 커넥터",
-    "de": "Notion-Connector",
-    "fr": "Connecteur Notion",
-    "es": "Conector de Notion",
-    "pt-BR": "Conector Notion",
-    "ru": "Коннектор Notion"
+    "zh-TW": "Notion",
+    "ja": "Notion",
+    "ko": "Notion",
+    "de": "Notion",
+    "fr": "Notion",
+    "es": "Notion",
+    "pt-BR": "Notion",
+    "ru": "Notion"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "apiVersion": "1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
@@ -25,14 +25,14 @@
   "descriptionLocales": {
     "en": "Search docs, read pages, create notes, and send Notion content straight to your Agent.",
     "zh-CN": "直接搜文档、看页面、记笔记，还能一键把 Notion 内容发给 Agent。",
-    "zh-TW": "官方零依賴 Notion 知識庫連接器：內建系統鑰匙圈宿主代簽代理、雙模驗證（內部整合 Token + OAuth 2.0）、純 JS Agent 工具（搜尋/讀取/建立/追加頁面）、原生 GPUI 側欄與獨立浮窗閱讀器、一鍵傳送到目前 Agent 會話、命令面板與 10 語言介面。",
-    "ja": "公式ゼロ依存 Notion コネクタ：キーチェーン連動ホスト HTTP プロキシ、2 方式認証（内部トークン＋OAuth 2.0）、純 JS Agent ツール（検索/閲覧/作成/追記）、ネイティブ GPUI エクスプローラ＆フローティングリーダー、Agent へのワンクリック送信、10 言語 UI 搭載。",
-    "ko": "공식 무의존성 Notion 커넥터: OS 키체인 기반 호스트 HTTP 프록시, 이중 인증(내부 토큰 + OAuth 2.0), 순수 JS Agent 도구(검색/읽기/생성/추가), 네이티브 GPUI 탐색기 및 플로팅 리더, Agent 세션 원클릭 전송, 10개 언어 UI 지원.",
-    "de": "Offizieller Notion-Connector ohne Laufzeitabhängigkeiten: Keychain-gestützter Host-HTTP-Proxy, Dual-Auth (Internal Token + OAuth 2.0), reine JS-Agent-Tools (Suchen/Lesen/Erstellen/Anhängen), nativer GPUI-Explorer, schwebender Reader, Agent-Übernahme und 10-Sprachen-UI.",
-    "fr": "Connecteur Notion officiel sans dépendance externe : proxy HTTP hôte adossé au trousseau, double authentification (jeton interne + OAuth 2.0), outils Agent pur JS (rechercher/lire/créer/ajouter), explorateur GPUI natif, lecteur flottant, envoi vers l'Agent et UI 10 langues.",
-    "es": "Conector oficial de Notion sin dependencias externas: proxy HTTP firmado por el llavero del sistema, doble autenticación (Token interno + OAuth 2.0), herramientas Agent en JS puro (buscar/leer/crear/añadir), explorador GPUI nativo, lector flotante e interfaz en 10 idiomas.",
-    "pt-BR": "Conector oficial do Notion sem dependências externas: proxy HTTP do host com Keychain, autenticação dupla (Token Interno + OAuth 2.0), Agent Tools em JS puro (buscar/ler/criar/anexar), explorador GPUI nativo, leitor flutuante, envio para o Agent e interface em 10 idiomas.",
-    "ru": "Официальный коннектор Notion без внешних зависимостей: HTTP-прокси хоста с системным хранилищем ключей, двойная авторизация (внутренний токен + OAuth 2.0), JS-инструменты для агентов (поиск/чтение/создание/дополнение), нативный GPUI-обозреватель, плавающее окно чтения и 10 языков."
+    "zh-TW": "直接搜文件、看頁面、寫筆記，還能一鍵把 Notion 內容傳給 Agent。",
+    "ja": "ドキュメント検索・閲覧・ページ作成ができ、Notion の内容をそのまま Agent に送れます。",
+    "ko": "문서 검색, 페이지 읽기, 노트 작성이 가능하며 Notion 내용을 Agent에 바로 보낼 수 있습니다.",
+    "de": "Dokumente suchen, Seiten lesen, Notizen erstellen und Inhalte direkt an deinen Agent senden.",
+    "fr": "Recherchez des docs, lisez des pages, créez des notes et envoyez-les directement à votre Agent.",
+    "es": "Busca documentos, lee páginas, crea notas y envía contenido de Notion directo a tu Agent.",
+    "pt-BR": "Busque documentos, leia páginas, crie notas e envie conteúdo do Notion direto para o Agent.",
+    "ru": "Ищите документы, читайте страницы, создавайте заметки и отправляйте их прямо в Agent."
   },
   "readmeLocales": {
     "en": "README.md",

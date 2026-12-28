@@ -1,14 +1,18 @@
-# Tema Noche Aurora (Theme Pack v2)
+# Tema Aurora
 
-Un **Theme Pack v2** sereno y pensado para programar a diario, inspirado en las auroras boreales árticas y los amaneceres nórdicos en modo oscuro y claro.
+Un tema nórdico tranquilo y nítido, pensado para largas sesiones de código, cómodo para el día a día tanto en modo oscuro como claro.
 
 ![Aurora Borealis Night](assets/preview-dark.png)
 
-## Destacados
+## Qué incluye
 
-- **Paletas Oscura y Clara** — **Aurora Borealis Night** (obsidiana profunda `#070c14`) y **Aurora Nordic Dawn** (alabastro escarchado `#f5f9fc`).
-- **Fondos dedicados Claro y Oscuro** — Centro limpio y calmado para máxima legibilidad del código y chat.
-- **Atmósfera Aurora y Brillo del Editor** — Efecto nativo `aurora` con halo animado esmeralda-cian-violeta (respeta `reduced_motion`).
-- **Detalles polares minimalistas y 5 iconos SVG** — Estrella polar, prisma de hielo, brújula nórdica y los 5 reemplazos de iconos soportados.
+- **Modo oscuro y claro**: **Aurora Borealis Night** (oscuro) con acentos esmeralda, azul glaciar y violeta; **Aurora Nordic Dawn** (claro) con tonos suaves de bruma y buen contraste.
+- **Fondos de pantalla propios**: centro despejado para leer chats, diffs y código con claridad, con auroras arriba y siluetas de montaña abajo.
+- **Brillo suave**: ambiente sutil de aurora y borde luminoso discreto; se pausa automáticamente si tienes activado reducir movimiento.
+- **Detalles polares e iconos**: toques de estrella polar, prisma y brújula, además de iconos a juego para enviar, marca y barra lateral.
 
 ![Aurora Nordic Dawn](assets/preview-light.png)
+
+## Cómo usarlo
+
+Pulsa **Probar tema** en la página del plugin para verlo en vivo. Tras instalarlo, cambia entre modo oscuro y claro en **Ajustes → Apariencia**.

@@ -6,10 +6,10 @@
   "nameLocales": {
     "en": "Slack",
     "zh-CN": "Slack",
-    "zh-TW": "Slack 雙向 IM 頻道連接器",
-    "ja": "Slack 双方向 IM チャンネル"
+    "zh-TW": "Slack",
+    "ja": "Slack"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "apiVersion": "1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
@@ -19,8 +19,8 @@
   "descriptionLocales": {
     "en": "Chat with Vibex directly from Slack, or browse channels and send updates from the sidebar.",
     "zh-CN": "在 Slack 里直接和 Vibex 对话，也能在侧栏看频道消息、发通知。",
-    "zh-TW": "官方 Slack 雙向 IM 頻道外掛：內建 PluginImAdapter 雙向橋接、HMAC 簽章驗證 Events Webhook、Block Kit 互動按鈕、桌面端選用輪詢備援、Agent 工具與原生 GPUI 控制台及狀態列。",
-    "ja": "PluginImAdapter 双方向ブリッジ、HMAC 検証済み Events Webhook、Block Kit ボタン、任意ポーリングフォールバック、Agent ツール、ネイティブ GPUI コンソールを備えた公式 Slack IM チャンネルプラグイン。"
+    "zh-TW": "在 Slack 裡直接和 Vibex 對話，也能在側欄看頻道訊息、發通知。",
+    "ja": "Slack から Vibex と直接やり取りでき、サイドバーでチャンネルの閲覧や送信も行えます。"
   },
   "readmeLocales": {
     "en": "README.md",

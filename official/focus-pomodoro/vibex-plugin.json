@@ -6,16 +6,16 @@
   "nameLocales": {
     "en": "Pomodoro & Notes",
     "zh-CN": "番茄钟与便签",
-    "zh-TW": "番茄專注鐘與浮窗便籤",
-    "ja": "ポモドーロ集中＆フローティングメモ",
-    "ko": "포모도로 집중 타이머 & 플로팅 메모",
-    "de": "Fokus-Pomodoro & Schwebenotizen",
-    "fr": "Minuteur Pomodoro & Bloc-notes flottant",
-    "es": "Pomodoro Focus y Notas Flotantes",
-    "pt-BR": "Pomodoro Focus e Notas Flutuantes",
-    "ru": "Помодоро-таймер и заметки в окне"
+    "zh-TW": "番茄鐘與便條",
+    "ja": "ポモドーロ＆メモ",
+    "ko": "뽀모도로 & 메모",
+    "de": "Pomodoro & Notizen",
+    "fr": "Pomodoro & Notes",
+    "es": "Pomodoro y Notas",
+    "pt-BR": "Pomodoro e Notas",
+    "ru": "Помодоро и заметки"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
@@ -24,14 +24,14 @@
   "descriptionLocales": {
     "en": "Focus timer with pop-out floating windows, colored Markdown notes, and 7-day focus stats.",
     "zh-CN": "专注倒计时配独立浮窗和彩色便签，随时记下闪念，附 7 天专注统计。",
-    "zh-TW": "原生 GPUI 番茄專注鐘與浮窗便籤工作台：配備 Canvas 環形進度錶盤、可一鍵彈出的獨立專注浮窗與便籤浮窗、狀態列即時倒數角標、彩色便籤與 Markdown 即時預覽、7 日專注統計圖表與 10 語種即時切換。",
-    "ja": "ネイティブ GPUI ポモドーロタイマー＆フローティング Markdown メモ：Canvas 円形ダイヤル、独立フローティング窓のポップアウト、ステータスバーのカウントダウン、色分け付箋、7 日間集中グラフ、10 言語ライブ切替に対応。",
-    "ko": "네이티브 GPUI 포모도로 타이머 및 플로팅 Markdown 메모: Canvas 원형 다이얼, 독립 플로팅 창 팝아웃, 상태 표시줄 카운트다운 배지, 색상별 메모 카드, 7일 집중 통계 차트, 10개 언어 실시간 전환 지원.",
-    "de": "Nativer GPUI-Pomodoro-Timer & schwebendes Markdown-Notizstudio mit Canvas-Ringanzeige, unabhängigen Pop-out-Fenstern, Live-Statusleisten-Badge, farbigen Haftnotizen, 7-Tage-Fokusanalyse und 10 Sprachen live.",
-    "fr": "Minuteur Pomodoro GPUI natif et bloc-notes Markdown flottant avec cadran Canvas, fenêtres flottantes indépendantes, badge d'état en direct, notes colorées, statistiques sur 7 jours et 10 langues en direct.",
-    "es": "Temporizador Pomodoro nativo en GPUI y bloc de notas Markdown flotante con dial circular Canvas, ventanas flotantes independientes, contador en barra de estado, notas por color, analítica de 7 días e interfaz en 10 idiomas.",
-    "pt-BR": "Timer Pomodoro nativo em GPUI e bloco de notas Markdown flutuante com mostrador circular Canvas, janelas flutuantes independentes, contador na barra de status, notas coloridas, gráfico de 7 dias e 10 idiomas ao vivo.",
-    "ru": "Нативный GPUI Помодоро-таймер и плавающие Markdown-заметки: круговой Canvas-циферблат, независимые плавающие окна, таймер в строке состояния, цветные стикеры, статистика за 7 дней и 10 языков в реальном времени."
+    "zh-TW": "專注倒數配獨立浮窗與彩色便條，隨時記下閃念，附 7 天專注統計。",
+    "ja": "独立したミニウィンドウ付きの集中タイマーとカラーメモ。思いつきをすぐ記録でき、7 日間の統計も確認できます。",
+    "ko": "팝업 플로팅 창을 지원하는 집중 타이머와 컬러 메모. 떠오른 생각을 바로 적고 7일 집중 통계를 확인하세요.",
+    "de": "Fokus-Timer mit schwebenden Fenstern, farbigen Markdown-Notizen und 7-Tage-Statistik.",
+    "fr": "Minuteur de concentration avec fenêtres flottantes, notes Markdown colorées et suivi sur 7 jours.",
+    "es": "Temporizador de enfoque con ventanas flotantes, notas Markdown en color y estadísticas de 7 días.",
+    "pt-BR": "Timer de foco com janelas flutuantes, notas Markdown coloridas e estatísticas de 7 dias.",
+    "ru": "Таймер фокуса с плавающими окнами, цветными Markdown-заметками и статистикой за 7 дней."
   },
   "readmeLocales": {
     "en": "README.md",

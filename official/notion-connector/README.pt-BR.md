@@ -1,16 +1,21 @@
-# Conector Notion
+# Notion
 
-Conector oficial do Notion para o **Vibex** sem dependências externas. Pesquise, leia, crie e anexe blocos em páginas do Notion no painel GPUI nativo ou no leitor flutuante, envie páginas ao Agent ativo com um clique e disponibilize 4 ferramentas em JS puro para todos os Agents.
+Busque, leia, crie e atualize páginas do Notion direto no Vibex, sem ficar alternando para o navegador enquanto programa.
 
-## Destaques
+## O que você pode fazer
 
-- **Proxy HTTP do host com Keychain**: credenciais permanecem no Keychain do sistema e são injetadas apenas em `https://api.notion.com/v1/*`.
-- **Autenticação dupla**: Token interno ou Notion OAuth 2.0.
-- **4 Agent Tools em JS puro**: `search_pages`, `get_page`, `create_page`, `append_blocks`.
-- **Paleta de comandos, Skills, Prompts, barra de status e UI em 10 idiomas**.
+- **Consultar docs enquanto codifica**: pesquise páginas, favorite itens na barra lateral e abra qualquer página em uma janela flutuante de leitura.
+- **Enviar contexto para o Agent**: encaminhe uma especificação ou nota para a sessão atual em um clique.
+- **Deixar o Agent escrever no Notion**: experimente pedir:
+  - *“Encontre a documentação de login no Notion”*
+  - *“Salve este resumo de depuração como uma nova página no Notion”*
+  - *“Adicione as tarefas de hoje às notas da reunião”*
 
-## Início rápido
+## Como começar
 
-1. Crie uma integração interna em [Notion Integrations](https://www.notion.so/profile/integrations) e copie o token.
-2. Conecte suas páginas no Notion via **⋯ → Connections**.
-3. Salve o token em **Config Center → Plugins → Conector Notion → Configurações**.
+1. Acesse [Notion Integrations](https://www.notion.so/profile/integrations), crie uma integração interna e copie o token (`ntn_...` ou `secret_...`).
+2. No Notion, abra as páginas desejadas, clique em **⋯ → Connections** e adicione sua integração.
+3. Abra **Configurações → Plugins → Notion → Configurar**, cole o token e salve. (Também é possível usar OAuth Client ID / Secret para entrar pelo navegador.)
+4. Clique no ícone **Notion** na barra lateral direita para começar.
+
+> **Segurança**: seu token do Notion fica salvo no chaveiro do sistema e nunca é exposto em texto simples ao plugin.

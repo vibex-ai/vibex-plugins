@@ -1,16 +1,18 @@
-# Tareas del espacio para Vibex (v0.2)
+# Lista de tareas
 
-Panel nativo GPUI oficial construido sobre `nsh(js)` y `@vibex/api`, integrado con tu código y sincronizado en vivo en 10 idiomas.
+Una lista ligera pensada para programar: reúne tareas diarias, subtareas y comentarios `TODO` / `FIXME` de tu código en un solo lugar.
 
 ![Workspace TODO Workbench](./assets/preview-workbench.png)
 
-![Inspector de tareas e interfaz en 10 idiomas](./assets/preview-inspector.png)
+![Inline Task Inspector](./assets/preview-inspector.png)
 
-## Capacidades principales
+## Qué puedes hacer
 
-- **Flujo en 3 estados y progreso**: Pendiente, En curso y Hechas, orden inteligente, fijado y botón **Deshacer**.
-- **Entrada rápida inteligente**: Reconoce `!high`/`!med`/`!low`, `#etiquetas`, `@today`/`@tomorrow`/`@week` y `archivo.rs:42`.
-- **Inspector en línea**: Subtareas, notas, etiquetas, fechas límite y enlaces a archivos del espacio.
-- **Escáner de `TODO`/`FIXME` con salto a línea**: Detecta comentarios en el código y abre la línea exacta en el editor.
-- **Sincronización con `TODO.md` y Markdown**: Importa desde `TODO.md` o pega listas `- [ ]` directamente.
-- **10 idiomas en vivo**: Se actualiza al instante al cambiar el idioma en Vibex.
+- **Añadir rápido**: escribe `Corregir token !high #auth @today src/auth.rs:42` y pulsa Enter para detectar prioridad, etiquetas, fecha y ubicación en el código.
+- **Progreso y subtareas**: mueve tareas entre Pendiente, En curso y Hecho; añade subtareas, notas, etiquetas y fechas; fija, ordena y deshaz borrados accidentales.
+- **Escanear TODOs del código**: encuentra comentarios `TODO:` y `FIXME:` sin duplicados y haz clic en `archivo:línea` para ir directo a esa línea.
+- **Compatible con TODO.md**: importa un `TODO.md` existente en un clic o pega y exporta listas Markdown.
+
+## Cómo empezar
+
+Tras instalarlo, pulsa el icono **TODO** en la barra lateral derecha; sigue automáticamente el idioma y tema de Vibex. Personaliza sus opciones en **Ajustes → Plugins → Lista de tareas → Configurar**.

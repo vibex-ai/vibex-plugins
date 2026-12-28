@@ -1,15 +1,18 @@
-# Thème de Noël pour Vibex (Theme Pack v2)
+# Thème Noël
 
-Pack de thème festif officiel v2 pour Vibex comprenant les palettes **Christmas Hearth Dark** et **Christmas Snow Light**, fonds d'écran de pins hivernaux, bonnet de Noël et guirlande sur la zone de saisie, chutes de neige et icônes de saison.
+Un thème festif pour Vibex en mode sombre et clair, chaleureux tout en gardant un texte net et facile à lire.
 
 ![Christmas Hearth Dark](./assets/preview-dark.png)
 
 ![Christmas Snow Light](./assets/preview-light.png)
 
-## Points forts
+## Contenu
 
-- **Palettes Clair et Sombre** : 39 jetons UI sémantiques et 21 jetons de syntaxe conformes au contraste WCAG AA >= 4,5:1.
-- **Fonds d'écran dédiés** : Forêt de pins nocturne (Sombre) et matin enneigé (Clair) intégrés à la barre latérale givrée.
-- **Décorations** : Bonnet de Noël, houx, guirlande lumineuse et mini sapin dans la barre latérale.
-- **Effets visuels** : Lueur festive autour de la zone de saisie et neige douce (automatiquement fixe en mode mouvement réduit).
-- **Icônes de saison** : Bouton d'envoi flocon, étoile d'assistance et emblème pin.
+- **Modes sombre & clair** : **Christmas Hearth** (sombre) et **Christmas Snow** (clair), avec coloration syntaxique assortie.
+- **Fonds d'écran hivernaux** : paysages enneigés dédiés à chaque mode, fondus avec la barre latérale.
+- **Touches festives** : bonnet de Noël, houx et guirlande autour du champ de saisie, mini sapin dans la barre latérale et bouton flocon (purement décoratifs).
+- **Lueur & neige douce** : reflets rouge, or et sapin plus légères chutes de neige, automatiquement arrêtées si « Réduire les animations » est actif.
+
+## Utilisation
+
+Cliquez sur **Essayer le thème** pour prévisualiser en direct. Après installation, changez de mode dans **Paramètres → Apparence**.

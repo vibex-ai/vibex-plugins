@@ -1,24 +1,21 @@
-# PII & Secret Guard (Model Gateway Wasm Filter)
+# Secret Guard
 
-Official zero-dependency **WebAssembly 1.0** DLP & compliance filter for **Vibex Model Gateway**. Runs inside Vibex's deterministic, fuel-metered pure-Rust Wasm runtime (`wasm/pii-guard.wasm`, 8 KiB, zero host imports) across **OpenAI Chat, OpenAI Responses, Anthropic Messages, and Gemini** traffic through Vibex's Canonical IR.
+Automatically detects and handles sensitive information before messages are sent to AI models—and before responses come back—so you don't accidentally leak keys or personal data.
 
-## What It Protects
+## What it protects
 
-- **API Keys & Cloud Tokens**: OpenAI / Anthropic (`sk-`, `sk-proj-`, `sk-ant-`), GitHub PATs (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`), AWS Access Key IDs (`AKIA...`), Slack tokens (`xoxb-`, `xoxp-`, `xoxa-`, `xoxr-`).
-- **Private Keys**: PEM private key blocks (`-----BEGIN ... PRIVATE KEY-----`).
-- **Personal Identifiable Information (PII)**: 11-digit mobile phone numbers and email addresses.
-- **Enterprise Custom Keywords**: Up to 16 comma-separated internal codenames, hostnames, or confidential identifiers configured in Settings.
+- **API keys & cloud tokens**: OpenAI, Anthropic, GitHub, AWS, Slack, and more.
+- **Private keys**: PEM private key blocks.
+- **Personal info**: Mobile phone numbers and email addresses.
+- **Custom terms**: Up to 16 internal code names or sensitive keywords (comma-separated, at least 3 characters each).
 
-## Enforcement Modes
+## Two modes
 
-- **`redact` (default)**: Replaces matched spans in-flight with JSON-safe `[REDACTED:...]` tokens while keeping the prompt and reply structure intact. Clean requests hit the zero-allocation fast path (`allow`).
-- **`block`**: Rejects any request containing detected secrets or PII with HTTP `403` (`pii_secret_blocked`) before it leaves your machine.
+- **Redact (default)**: Replaces sensitive values with `[REDACTED:...]` before sending, keeping your conversation flowing.
+- **Block**: Rejects requests containing sensitive data outright—ideal for stricter environments.
 
-## Rebuilding `wasm/pii-guard.wasm` from Source
+## Getting started
 
-```bash
-rustup target add wasm32-unknown-unknown
-RUSTFLAGS="-C target-feature=-simd128,-multivalue,-reference-types" \
-  cargo build --manifest-path wasm-src/Cargo.toml --target wasm32-unknown-unknown --release
-cp wasm-src/target/wasm32-unknown-unknown/release/vibex_pii_secret_guard_wasm.wasm wasm/pii-guard.wasm
-```
+Works automatically as soon as it's installed. You can:
+- Open **Settings → Plugins → Secret Guard → Configure** to switch between redact and block, toggle each detector, or add custom keywords.
+- Open the right sidebar panel or click the status-bar shield to test detection rules on any sample text.

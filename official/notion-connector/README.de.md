@@ -1,16 +1,21 @@
-# Notion-Connector
+# Notion
 
-Offizieller Notion-Connector für **Vibex** ohne externe Laufzeitabhängigkeiten. Durchsuche, lies, erstelle und ergänze Notion-Seiten direkt in der nativen GPUI-Seitenleiste oder im schwebenden Reader, sende Seiten mit einem Klick an den aktiven Agent und stelle allen Agents 4 reine JS-Tools bereit.
+Suche, lese, erstelle und ergänze Notion-Seiten direkt in Vibex – ohne beim Programmieren ständig zum Browser zu wechseln.
 
-## Funktionen
+## Was du damit machen kannst
 
-- **Keychain-gestützter Host-HTTP-Proxy**: Zugangsdaten bleiben im OS-Schlüsselbund und werden nur für `https://api.notion.com/v1/*` injiziert.
-- **Dual-Auth**: Internes Integrationstoken (1 Schritt) oder Notion OAuth 2.0.
-- **4 reine JS-Agent-Tools**: `search_pages`, `get_page`, `create_page`, `append_blocks`.
-- **Command Palette, Skills, Prompts, Statusleiste & 10 Sprachen** integriert.
+- **Docs beim Coden nachschlagen**: Seiten in der Seitenleiste suchen, Favoriten merken und jede Seite in einem schwebenden Lesefenster öffnen.
+- **Kontext an deinen Agent senden**: Specs oder Notizen mit einem Klick direkt in die aktuelle Agent-Sitzung schicken.
+- **Dein Agent schreibt für dich**: Frag zum Beispiel:
+  - *„Finde die Login-Dokumentation in Notion“*
+  - *„Speichere unsere Fehleranalyse als neue Notion-Seite“*
+  - *„Hänge die heutigen Aufgaben an die Besprechungsnotiz an“*
 
-## Einrichtung
+## Erste Schritte
 
-1. Erstelle unter [Notion Integrations](https://www.notion.so/profile/integrations) eine interne Integration und kopiere das Token.
-2. Teile gewünschte Notion-Seiten über **⋯ → Connections** mit deiner Integration.
-3. Speichere das Token in Vibex unter **Config Center → Plugins → Notion-Connector → Einstellungen**.
+1. Erstelle unter [Notion Integrations](https://www.notion.so/profile/integrations) eine interne Integration und kopiere das Token (`ntn_...` oder `secret_...`).
+2. Öffne in Notion die gewünschten Seiten, wähle **⋯ → Connections** und füge die Integration hinzu.
+3. Öffne **Einstellungen → Plugins → Notion → Konfigurieren**, füge das Token ein und speichere. (Alternativ kannst du per OAuth Client ID / Secret im Browser anmelden.)
+4. Klicke rechts auf das **Notion**-Symbol, um zu starten.
+
+> **Sicherheit**: Dein Token liegt im System-Schlüsselbund und wird dem Plugin niemals im Klartext übergeben.

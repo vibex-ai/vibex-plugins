@@ -1,14 +1,18 @@
-# Minuteur Pomodoro & Bloc-notes flottant
+# Pomodoro & Notes
 
-Un studio natif GPUI réunissant **minuteur Pomodoro** et **bloc-notes Markdown flottant** : **cadran circulaire Canvas 2D**, **fenêtres flottantes** indépendantes, badge d'état en direct, notes colorées avec aperçu Markdown et **statistiques sur 7 jours**.
+Un minuteur de concentration, des fenêtres flottantes et des notes Markdown réunis au même endroit pour garder le rythme et noter vos idées sans casser votre élan.
 
 ![Focus Pomodoro Studio](assets/preview-timer.png)
 
-## Points forts
+## Ce que vous pouvez faire
 
-- **Cadran circulaire Canvas haute précision** — 60 graduations, arc dégradé par phase, chiffres tabulaires et heure de fin estimée.
-- **Panneau latéral + 2 fenêtres flottantes synchronisées** — Détachez le minuteur et le bloc-notes séparément, synchronisés en temps réel et fermables avec `Échap`.
-- **Notes Markdown colorées & aperçu instantané** — 5 palettes de notes, épinglage, recherche, annulation de suppression, éditeur multiligne et aperçu `TextView`.
-- **Analyse sur 7 jours & 10 langues en direct** — Objectif quotidien, série active, graphique 7 jours natif et durées entièrement paramétrables.
+- **4 modes de concentration** : standard (25 min), profond (50 min), pause courte (5 min) et pause longue (15 min). Ajustez de ±5 min à tout moment, suivez le décompte dans la barre d'état et recevez une alerte à la fin.
+- **Fenêtres flottantes** : gardez le minuteur ou les notes dans la barre latérale, ou détachez-les en mini-fenêtres synchronisées (`Esc` pour fermer).
+- **Notes colorées & capture rapide** : appuyez sur Entrée sous le minuteur pour enregistrer une idée horodatée sans perdre le fil. 5 couleurs, épinglage, recherche, annulation de suppression et aperçu Markdown.
+- **Statistiques sur 7 jours** : objectif quotidien, temps total, série en cours et graphique sur 7 jours.
 
 ![Floating Scratchpad & 7-Day Insights](assets/preview-scratchpad.png)
+
+## Démarrer
+
+Installez le plugin et cliquez sur son icône dans la barre latérale droite. Personnalisez les durées, l'intervalle de pause longue, l'objectif quotidien et l'affichage dans **Paramètres → Plugins → Pomodoro & Notes → Configurer**.

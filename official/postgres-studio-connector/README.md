@@ -1,24 +1,20 @@
-# PostgreSQL Studio Connector
+# PostgreSQL
 
-Official **Vibex** `mcp_bundle` flagship showcasing a persistent **`stdio` MCP subprocess pool** (`@modelcontextprotocol/server-postgres`), **OS Keychain credential injection**, a **strict read-only SQL guard**, a **warm QuickJS schema cache**, and a **native GPUI Schema & Query Explorer**.
+Browse PostgreSQL tables, run read-only SQL queries, and ask your Agent to inspect schemas, explain slow queries, and draft safe migrations right inside Vibex.
 
-## Highlights
+## What you can do
 
-- **Persistent `stdio` MCP Subprocess Pool (`contributes.mcpServers`)**: Spawns `@modelcontextprotocol/server-postgres` on demand inside Vibex's hardened MCP session pool (with idle TTL reuse and crash backoff) and exposes it cleanly to both Agents and plugin tools via `vibex.mcp.callOwnTool`.
-- **OS Keychain Credential Isolation**: Your PostgreSQL URI (`databaseUrl`) is stored strictly in your OS Keychain and substituted on the Rust host via `${secret:databaseUrl}`. Plaintext credentials never enter the plugin JS sandbox and no plugin `network` capability is required.
-- **Warm QuickJS Background Worker (`bg/worker.js`)**: Runs fast headless Agent tool execution on both Desktop and `vibex-server` with an in-memory 60-second schema & table metadata cache.
-- **Strict Read-Only SQL Safety Guard**: Tokenizes SQL (handling single/double quotes, dollar-quoted `$$` strings, and nested comments) to block `DROP`, `DELETE`, `UPDATE`, `INSERT`, `ALTER`, `TRUNCATE`, `GRANT`, `REVOKE`, `CREATE`, mutating CTEs, locking clauses, `EXPLAIN ANALYZE`, and stacked `;` statements — while automatically enforcing `LIMIT` bounds (`maxRows`).
-- **4 Guarded Agent Tools**:
-  - `plugin__postgres-studio-connector__list_tables` — List schema tables & views (warm-pool cached)
-  - `plugin__postgres-studio-connector__describe_table` — Inspect columns, data types, constraints & indexes
-  - `plugin__postgres-studio-connector__run_readonly_query` — Execute guarded read-only SQL with auto-`LIMIT`
-  - `plugin__postgres-studio-connector__explain_query` — Run safe `EXPLAIN (FORMAT JSON)` without `ANALYZE` side effects
-- **Native GPUI Schema & Query Workbench**: Browse and filter tables, inspect columns & indexes, send formatted table schemas into your active Agent session in one click, run read-only SQL with formatted row previews, and inspect live MCP subprocess status (EN / 简体中文 live switching).
+- **Explore your schema**: Search tables and views, inspect column types, constraints, and indexes, and send table details to your Agent in one click.
+- **Query safely**: Run SQL in the right sidebar and preview results in a table. Read-only protection is on by default—destructive changes are blocked and results are automatically limited.
+- **Work with your Agent**: Try asking:
+  - *"Show me the columns and indexes on the users table"*
+  - *"Explain why this query is slow and suggest how to optimize it"*
 
-## Quick Setup
+## Getting started
 
-1. Create a **read-only** PostgreSQL role (recommended) and prepare its connection URI, e.g.:
+1. Create a **read-only** database user and copy its connection URL, for example:
    `postgresql://readonly_user:password@localhost:5432/mydb`
-2. In Vibex, open **Config Center → Plugins → PostgreSQL Studio Connector → Settings**.
-3. Paste the URI into **PostgreSQL Connection URI** (`databaseUrl`), optionally adjust `defaultSchema` / `maxRows` / `strictReadOnly`, and click **Save**.
-4. Open **PostgreSQL Studio** in the right activity rail — or ask any Agent: *"Inspect the `public` schema and draft a safe index migration for our slowest query."*
+2. Open **Settings → Plugins → PostgreSQL → Configure**, paste your connection URL (`databaseUrl`), and adjust `defaultSchema`, `maxRows`, or `strictReadOnly` if needed.
+3. Click the **PostgreSQL** icon in the right sidebar to get started.
+
+> **Security**: Your connection URL is stored in your OS keychain and is never exposed in plain text to the plugin.

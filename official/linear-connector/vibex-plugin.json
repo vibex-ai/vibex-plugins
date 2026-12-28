@@ -7,10 +7,10 @@
   "nameLocales": {
     "en": "Linear",
     "zh-CN": "Linear",
-    "zh-TW": "Linear 需求與工單連接器",
-    "ja": "Linear コネクタ"
+    "zh-TW": "Linear",
+    "ja": "Linear"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
@@ -19,8 +19,8 @@
   "descriptionLocales": {
     "en": "Browse and create issues, send them to an Agent, and auto-link issues on git commits.",
     "zh-CN": "查看和新建工单、一键交给 Agent 实现，提交代码时还能自动关联。",
-    "zh-TW": "官方 Linear 工單與研發流程連接器：支援 OAuth 2.0 PKCE 與個人 API Key 雙模驗證、系統鑰匙圈 GraphQL 代理、即時 Webhook 與 Git 提交自動關聯鉤子、7 個純 JS Agent 工具、原生 GPUI 面板與一鍵傳給 Agent 實作。",
-    "ja": "公式 Linear コネクタ：OAuth 2.0 PKCE＋個人 API キーの 2 方式認証、キーチェーン連動 GraphQL プロキシ、Webhook・Git コミット連携フック、7 つの純 JS Agent ツール、ネイティブ GPUI パネル、Agent へのワンクリック送信。"
+    "zh-TW": "查看與新增工單、一鍵交給 Agent 實作，提交程式碼時還能自動關聯。",
+    "ja": "Issue の閲覧・作成、Agent への実装依頼ができ、Git コミット時の自動連携にも対応します。"
   },
   "readmeLocales": {
     "en": "README.md",

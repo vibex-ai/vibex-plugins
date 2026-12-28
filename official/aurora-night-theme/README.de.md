@@ -1,14 +1,18 @@
-# Aurora-Nacht-Theme (Theme Pack v2)
+# Aurora-Theme
 
-Ein ruhiges, alltagstaugliches **Theme Pack v2**, inspiriert von arktischen Polarlichtern und skandinavischen Wintermorgen — für ermüdungsfreies Programmieren im Dunkel- und Hellmodus.
+Ein ruhiges, klares nordisches Aurora-Theme für lange Coding-Sessions – dezent genug für den Alltag im Dunkel- und Hellmodus.
 
 ![Aurora Borealis Night](assets/preview-dark.png)
 
-## Highlights
+## Enthalten
 
-- **Zwei abgestimmte Paletten** — **Aurora Borealis Night** (tiefes Obsidian `#070c14`) und **Aurora Nordic Dawn** (klares Frost-Alabaster `#f5f9fc`).
-- **Passende Hell- & Dunkel-Hintergründe** — Ruhige Mitte für gestochen scharfen Code, gerahmt von Polarlichtern und Fjorden.
-- **Aurora-Atmosphäre & Eingabe-Glow** — Native `aurora`-Lichtbänder und sanft animierter Smaragd-Cyan-Violett-`glow` (respektiert `reduced_motion`).
-- **Dezente Polar-Ornamente & alle 5 Icon-Overrides** — Polarstern, Frost-Prisma, Kompass, Sternbild im Dunkelmodus und alle 5 benutzerdefinierten SVG-Icons.
+- **Dunkel- & Hellmodus**: **Aurora Borealis Night** (dunkel) mit Smaragd-, Gletscherblau- und Violett-Akzenten; **Aurora Nordic Dawn** (hell) mit sanftem Nebelton und klarem Kontrast.
+- **Eigene Aurora-Hintergründe**: Ruhige Mitte für scharfe Chats, Diffs und Code, eingerahmt von Nordlichtern oben und Bergsilhouetten unten.
+- **Sanfter Schimmer**: Dezentes Polarlicht und subtiler Rahmenverlauf; pausiert automatisch bei aktivierter Option „Bewegung reduzieren“.
+- **Dezente Akzente & Symbole**: Nordstern-, Kristall- und Kompass-Details sowie abgestimmte Symbole für Senden, Logo und Seitenleiste.
 
 ![Aurora Nordic Dawn](assets/preview-light.png)
+
+## So funktioniert's
+
+Klicke auf **Theme testen**, um es live auszuprobieren. Nach der Installation kannst du jederzeit unter **Einstellungen → Erscheinungsbild** zwischen Hell und Dunkel wechseln.

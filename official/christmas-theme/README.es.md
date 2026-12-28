@@ -1,15 +1,18 @@
-# Tema de Navidad para Vibex (Theme Pack v2)
+# Tema Navidad
 
-Paquete temático festivo oficial v2 para Vibex con paletas **Christmas Hearth Dark** y **Christmas Snow Light**, fondos de pinos invernales, gorro de Papá Noel y luces en el editor, nieve suave, brillo festivo en el borde e iconos navideños.
+Un tema festivo para Vibex en modo oscuro y claro, cálido pero con texto nítido y fácil de leer.
 
 ![Christmas Hearth Dark](./assets/preview-dark.png)
 
 ![Christmas Snow Light](./assets/preview-light.png)
 
-## Características destacadas
+## Qué incluye
 
-- **Paletas Claro y Oscuro**: 39 tokens semánticos de interfaz y 21 tokens de sintaxis con contraste WCAG AA >= 4.5:1.
-- **Fondos integrados**: Bosque invernal nocturno (Oscuro) y mañana nevada (Claro) adaptados a la barra lateral translúcida.
-- **Decoraciones**: Gorro de Papá Noel, muérdago, guirnalda de luces y mini árbol navideño en la barra lateral.
-- **Efectos visuales**: Borde brillante festivo y nieve suave (estático automáticamente con Movimiento Reducido).
-- **Iconos festivos**: Botón de envío de copo de nieve, estrella auxiliar e insignia de pino.
+- **Modo oscuro y claro**: **Christmas Hearth** (oscuro) y **Christmas Snow** (claro), con resaltado de sintaxis a juego.
+- **Fondos de invierno**: paisajes nevados propios para cada modo que se integran con la barra lateral.
+- **Detalles navideños**: gorro, acebo y luces en el cuadro de entrada, mini árbol en la barra lateral y botón de copo de nieve (solo decorativo).
+- **Brillo y nieve suave**: acentos en rojo, dorado y pino más una nevada suave que se detiene automáticamente al reducir movimiento.
+
+## Cómo usarlo
+
+Pulsa **Probar tema** para verlo en vivo. Una vez instalado, cambia entre modo oscuro y claro en **Ajustes → Apariencia**.

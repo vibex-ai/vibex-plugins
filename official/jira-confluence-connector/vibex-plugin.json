@@ -6,10 +6,10 @@
   "nameLocales": {
     "en": "Jira & Confluence",
     "zh-CN": "Jira & Confluence",
-    "zh-TW": "Jira 與 Confluence 企業連接器",
-    "ja": "Jira & Confluence コネクタ"
+    "zh-TW": "Jira & Confluence",
+    "ja": "Jira & Confluence"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "apiVersion": "1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
@@ -19,8 +19,8 @@
   "descriptionLocales": {
     "en": "Search issues, update status, comment, and browse Confluence docs on self-hosted or Cloud instances.",
     "zh-CN": "直接查工单、改状态、写评论、看 Wiki，支持公司内网部署和云端版。",
-    "zh-TW": "官方 Jira 與 Confluence 連接器，同時支援企業私有化內網（Server / Data Center）與 Atlassian Cloud：鑰匙圈宿主代簽代理、6 個純 JS Agent 工具、ADF/XHTML 轉 Markdown 與原生 GPUI 側欄。",
-    "ja": "Atlassian Cloud とオンプレミス LAN（Server / Data Center）両対応の公式 Jira & Confluence コネクタ。キーチェーン代簽 HTTP プロキシ、6 つの純 JS Agent ツール、ADF/XHTML 変換、ネイティブ GPUI パネル搭載。"
+    "zh-TW": "直接查工單、改狀態、寫留言、看 Wiki，支援公司內網部署與雲端版。",
+    "ja": "チケット検索、ステータス更新、コメント、Confluence 閲覧に対応。社内サーバー版とクラウド版の両方で使えます。"
   },
   "readmeLocales": {
     "en": "README.md",

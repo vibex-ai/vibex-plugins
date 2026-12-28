@@ -1,16 +1,18 @@
-# Workspace TODO für Vibex (v0.2)
+# Aufgabenliste
 
-Offizielles natives GPUI-Aufgaben-Workbench auf Basis von `nsh(js)` und `@vibex/api` — mit 10 Sprachen live, Code-Scanner und Editor-Zeilensprung.
+Eine schlanke Aufgabenliste fürs Programmieren: Verwalte tägliche Aufgaben, Unteraufgaben und `TODO`-/ `FIXME`-Kommentare aus deinem Code an einem Ort.
 
 ![Workspace TODO Workbench](./assets/preview-workbench.png)
 
-![Inline-Aufgabeninspektor & 10 Sprachen](./assets/preview-inspector.png)
+![Inline Task Inspector](./assets/preview-inspector.png)
 
-## Funktionen
+## Was du damit machen kannst
 
-- **3-Stufen-Workflow & Fortschrittsbalken**: Offen, Aktiv und Erledigt mit smarter Sortierung, Anpinnen und **Rückgängig**-Funktion.
-- **Smarte Schnelleingabe**: Inline-Erkennung für `!high`/`!med`/`!low`, `#tags`, `@today`/`@tomorrow`/`@week` und `datei.rs:42`.
-- **Inline-Inspektor**: Unteraufgaben, Notizen, Tags, Fälligkeitsdaten und verknüpfte Arbeitsbereichsdateien direkt in der Karte bearbeiten.
-- **Code-TODO/FIXME-Scanner**: Durchsucht Quelldateien nach `TODO:`/`FIXME:`-Kommentaren inkl. Direkt-Sprung in den Editor.
-- **`TODO.md`- & Markdown-Import**: Importiert `TODO.md` oder eingefügte Markdown-Checklisten und bietet eine Markdown-Vorschau.
-- **10 Sprachen live**: Synchronisiert automatisch mit den Vibex-Spracheinstellungen.
+- **Schnell hinzufügen**: Tippe `Token-Refresh fixen !high #auth @today src/auth.rs:42` und drücke Enter – Priorität, Tags, Fälligkeitsdatum und Dateiposition werden automatisch erkannt.
+- **Fortschritt & Unteraufgaben**: Verschiebe Aufgaben zwischen Offen, In Arbeit und Erledigt; ergänze Unteraufgaben, Notizen, Tags und Termine; anpinnen, sortieren und Löschen rückgängig machen.
+- **Code-TODOs scannen**: Finde `TODO:`- und `FIXME:`-Kommentare im Projekt ohne Duplikate und springe per Klick auf `datei:zeile` direkt zur richtigen Stelle.
+- **TODO.md nutzen**: Importiere eine vorhandene `TODO.md` mit einem Klick oder füge Markdown-Checklisten ein und exportiere sie.
+
+## Erste Schritte
+
+Nach der Installation einfach das **TODO**-Symbol in der rechten Seitenleiste öffnen – Sprache und Theme werden automatisch von Vibex übernommen. Einstellungen findest du unter **Einstellungen → Plugins → Aufgabenliste → Konfigurieren**.

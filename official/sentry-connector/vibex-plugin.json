@@ -7,10 +7,10 @@
   "nameLocales": {
     "en": "Sentry",
     "zh-CN": "Sentry",
-    "zh-TW": "Sentry 錯誤監控連接器",
-    "ja": "Sentry コネクタ"
+    "zh-TW": "Sentry",
+    "ja": "Sentry"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
@@ -19,8 +19,8 @@
   "descriptionLocales": {
     "en": "Inspect errors and stack traces, hand fixes to your Agent, and resolve issues in place.",
     "zh-CN": "查看线上报错和堆栈，一键交给 Agent 排查修复，改完直接标为已解决。",
-    "zh-TW": "官方 Sentry 錯誤監控連接器：同時支援 Sentry Cloud 與自託管執行個體、系統鑰匙圈宿主代簽代理、即時 Webhook 告警與定時輪詢、6 個純 JS Agent 工具、原生 GPUI 堆疊面板與一鍵傳送 Agent 修復。",
-    "ja": "公式 Sentry エラートラッキングコネクタ：Sentry Cloud とセルフホスト両対応、キーチェーン連動ホスト HTTP プロキシ、Webhook 受信・定期ポーリング、6 つの純 JS Agent ツール、ネイティブ GPUI パネル、Agent へのワンクリック送信。"
+    "zh-TW": "查看線上錯誤與堆疊，一鍵交給 Agent 排查修復，修完直接標為已解決。",
+    "ja": "エラーやスタックトレースを確認し、Agent に修正を任せてそのまま解決済みにできます。"
   },
   "readmeLocales": {
     "en": "README.md",

@@ -1,16 +1,18 @@
-# Workspace TODO for Vibex (v0.2)
+# TODO
 
-Official native GPUI task workbench built on Vibex's sandboxed `nsh(js)` runtime and `@vibex/api` host bridge, deeply integrated with your active workspace and live 10-language UI.
+A lightweight task list built for coding: keep everyday tasks, subtasks, and `TODO` / `FIXME` comments from your codebase in one place.
 
 ![Workspace TODO Workbench](./assets/preview-workbench.png)
 
 ![Inline Task Inspector & 10-Language UI](./assets/preview-inspector.png)
 
-## Key Capabilities
+## What you can do
 
-- **3-State Workflow & Progress Dashboard**: Track `To do`, `Doing`, and `Done` with a live completion progress bar, smart sorting (`Smart` / `Priority` / `Due` / `Newest`), pin-to-top, and one-click delete **Undo**.
-- **Smart Quick-Add Syntax**: Type naturally like `Fix refresh token !high #auth @today crates/auth/src/session.rs:42` to set priority, tags, due date, and code reference in one stroke.
-- **Inline Task Inspector**: Expand any card to manage **Subtasks** (with live `done/total` counter), **Notes**, **Tags**, **Due Dates** (`Today` / `Tomorrow` / `This week` with overdue highlight), and **Linked Workspace Files**.
-- **Codebase `TODO`/`FIXME` Scanner & Jump-to-Editor**: Scan source files in the active workspace for `TODO:` / `FIXME:` comments and click any `file:line` chip to jump directly to that exact line in Vibex's code editor.
-- **`TODO.md` & Markdown Sync**: Import tasks from `TODO.md` or paste Markdown checklists (`- [ ] ...`) directly, and view a live Markdown export snapshot of your filtered list.
-- **Live 10-Language Localization**: Automatically syncs with Vibex's active language (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `de`, `fr`, `es`, `pt-BR`, `ru`) via `vibex.app.locale` with zero reload.
+- **Add tasks fast**: Type `Fix token refresh !high #auth @today src/auth.rs:42` and press Enter to automatically parse priority, tags, due date, and file location.
+- **Track progress & subtasks**: Move tasks through To Do, In Progress, and Done; add subtasks, notes, tags, and due dates; pin, sort, and undo accidental deletes.
+- **Scan code TODOs**: Find `TODO:` and `FIXME:` comments across your project, import them without duplicates, and click any `file:line` badge to jump straight to that line.
+- **Work with TODO.md**: Import an existing `TODO.md` in one click, or paste and export Markdown checklists.
+
+## Getting started
+
+Install the plugin and click the **TODO** icon in the right sidebar—it automatically follows your Vibex language and theme. You can adjust default priority, filters, completed-task sorting, and the status-bar badge under **Settings → Plugins → TODO → Configure**.

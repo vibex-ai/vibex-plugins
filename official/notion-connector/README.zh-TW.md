@@ -1,16 +1,21 @@
-# Notion 知識庫連接器
+# Notion
 
-**Vibex** 官方零依賴 Notion 知識庫連接器。在原生 GPUI 側欄與獨立浮窗中搜尋、閱讀、建立與追加 Notion 頁面，一鍵將知識庫頁面注入目前 Agent 會話，並內建 4 個純 JS Agent 工具，無需外部 Node.js 或 Python 執行環境。
+在 Vibex 裡直接搜尋、閱讀、建立與更新 Notion 頁面，寫程式時不用來回切瀏覽器查文件。
 
-## 核心特色
+## 你可以用它做什麼
 
-- **系統鑰匙圈宿主代簽代理**：憑證全程保存在 OS Keychain 中，僅由 Vibex Rust 宿主在請求 `https://api.notion.com/v1/*` 時注入標頭，明文金鑰絕不進入外掛沙盒。
-- **雙模驗證**：支援「內部整合 Token（一步配置）」與「Notion OAuth 2.0 瀏覽器授權」。
-- **4 個純 JS Agent 工具**：`search_pages`、`get_page`、`create_page`、`append_blocks`，自動暴露給所有 Vibex Agent。
-- **完整殼層整合**：包含右側欄、獨立浮窗閱讀器、底部狀態列指示器、命令面板動作、Skills、Prompts、Hooks 與 10 種語言介面。
+- **邊寫程式邊查文件**：在右側欄搜尋頁面、收藏常用文件，也能彈出獨立視窗專心閱讀。
+- **一鍵交給 Agent**：把某篇需求文件或技術方案直接傳給目前的 Agent 當參考，減少複製貼上。
+- **讓 Agent 幫你寫 Notion**：可以直接說：
+  - *「幫我在 Notion 裡搜一下登入流程文件」*
+  - *「把剛才的排查結論整理成新頁面存到 Notion」*
+  - *「在會議紀錄頁面末尾追加今天的待辦清單」*
 
-## 快速開始
+## 開始使用
 
-1. 在 [Notion Integrations](https://www.notion.so/profile/integrations) 建立內部整合並複製 Token。
-2. 在 Notion 頁面右上角 **⋯ → Connections** 將頁面授權給該整合。
-3. 於 Vibex **設定中心 → 外掛 → Notion 知識庫連接器 → 設定** 貼上 Token 並儲存。
+1. 前往 [Notion Integrations](https://www.notion.so/profile/integrations) 建立一個內部整合（Internal Integration）並複製 Token（`ntn_...` 或 `secret_...`）。
+2. 在 Notion 中打開要讓 Vibex 存取的頁面，點擊右上角 **⋯ → Connections** 關聯這個整合。
+3. 打開 **設定 → 外掛 → Notion → 設定**，填入 Token 並儲存。（也支援填寫 OAuth Client ID / Secret 透過瀏覽器授權登入。）
+4. 點擊右側欄 **Notion** 圖示即可開始使用。
+
+> **安全提示**：你的 Notion 權杖儲存在系統鑰匙圈裡，外掛本身看不到明文。

@@ -6,16 +6,16 @@
   "nameLocales": {
     "en": "Aurora",
     "zh-CN": "极光主题",
-    "zh-TW": "極光暗夜主題",
-    "ja": "オーロラナイト テーマ",
-    "ko": "오로라 나이트 테마",
-    "de": "Aurora-Nacht-Theme",
-    "fr": "Thème Nuit Boréale",
-    "es": "Tema Noche Aurora",
-    "pt-BR": "Tema Noite Aurora",
-    "ru": "Тема Северное сияние"
+    "zh-TW": "極光主題",
+    "ja": "オーロラテーマ",
+    "ko": "오로라 테마",
+    "de": "Aurora-Theme",
+    "fr": "Thème Aurore",
+    "es": "Tema Aurora",
+    "pt-BR": "Tema Aurora",
+    "ru": "Тема Аврора"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minVibexVersion": "0.2.0",
   "publisher": "vibex-ai",
   "license": "MIT",
@@ -23,14 +23,14 @@
   "descriptionLocales": {
     "en": "Nordic aurora theme in dark and light modes with wallpapers, soft aurora glow, and clean icons.",
     "zh-CN": "耐看的北欧极光配色，含深浅两套壁纸、流动极光与微光边框，护眼耐看。",
-    "zh-TW": "專為日常開發打磨的北歐極光深度主題包 v2：包含極光暗夜／極光晨曦深淺雙桌布、流動極光氛圍層、翡翠青紫漸層輸入框流光、克制精緻的極星掛件，以及全部 5 個自訂圖示槽位覆寫。",
-    "ja": "毎日のコーディング向けに仕上げた北欧オーロラテーマパック v2：オーロラナイト／北欧ドーンのダーク＆ライト壁紙、揺らめくオーロラ演出、エメラルド〜バイオレットの入力欄グロー、極星オーナメント、全5種のアイコン差し替えを収録。",
-    "ko": "매일의 코딩을 위해 다듬은 북유럽 오로라 테마 팩 v2: 오로라 나이트 / 노르딕 던 다크·라이트 배경화면, 흐르는 오로라 분위기 효과, 에메랄드-시안-바이올렛 입력창 글로우, 미니멀 극성 장식 및 5개 커스텀 아이콘 교체 포함.",
-    "de": "Nordisches Aurora-Theme-Paket v2 für den Programmieralltag: Arktis-Nacht- & Morgendämmerungs-Hintergründe, sanfte Polarlicht-Atmosphäre, smaragd-violettes Eingabe-Leuchten, dezente Polar-Ornamente und alle 5 benutzerdefinierten Icon-Overrides.",
-    "fr": "Pack de thème Aurore Boréale v2 conçu pour coder au quotidien : fonds clair/sombre nordiques, voiles d'aurore animés, lueur émeraude-cyan-violette sur la saisie, ornements polaires discrets et 5 icônes personnalisées.",
-    "es": "Paquete temático Aurora Nórdica v2 diseñado para programar a diario: fondos claro/oscuro árticos, atmósfera de aurora en movimiento, brillo esmeralda-cian-violeta en el editor, detalles polares minimalistas y 5 iconos personalizados.",
-    "pt-BR": "Pacote de tema Aurora Nórdica v2 feito para programar todos os dias: papéis de parede claro e escuro, atmosfera de aurora boreal, brilho esmeralda-ciano-violeta no editor, detalhes polares minimalistas e todos os 5 ícones personalizados.",
-    "ru": "Скандинавская тема «Северное сияние» v2 для повседневной работы: светлые и тёмные арктические обои, анимация полярного сияния, изумрудно-фиолетовое свечение поля ввода, сдержанные полярные акценты и все 5 замен иконок."
+    "zh-TW": "耐看的北歐極光配色，含深淺兩套桌布、流動極光與微光邊框，護眼耐看。",
+    "ja": "見やすい北欧オーロラ配色。ダーク／ライトの壁紙と穏やかな光の効果で、長時間の作業でも快適。",
+    "ko": "눈이 편안한 북유럽 오로라 테마. 다크/라이트 배경화면과 은은한 오로라 빛을 담았습니다.",
+    "de": "Nordisches Aurora-Design in Hell und Dunkel mit Hintergrundbildern, sanftem Schimmer und klaren Symbolen.",
+    "fr": "Thème aurore boréale clair et sombre avec fonds d'écran, lueur douce et icônes épurées.",
+    "es": "Tema aurora nórdica claro y oscuro con fondos de pantalla, brillo suave e iconos limpios.",
+    "pt-BR": "Tema aurora nórdica claro e escuro com papéis de parede, brilho suave e ícones limpos.",
+    "ru": "Скандинавская тема с северным сиянием: тёмный и светлый режимы, обои, мягкое свечение и иконки."
   },
   "readmeLocales": {
     "en": "README.md",

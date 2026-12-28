@@ -1,14 +1,18 @@
-# Pomodoro Focus e Notas Flutuantes
+# Pomodoro e Notas
 
-Um estúdio nativo em GPUI que reúne **Timer Pomodoro** e **Bloco de Notas Markdown Flutuante** com **mostrador circular Canvas 2D**, **janelas flutuantes** independentes, contador na barra de status, notas coloridas e **gráfico de 7 dias**.
+Timer de foco, janelas flutuantes e notas em Markdown no mesmo lugar para manter o ritmo e anotar ideias rápidas enquanto programa.
 
 ![Focus Pomodoro Studio](assets/preview-timer.png)
 
-## Destaques
+## O que você pode fazer
 
-- **Mostrador circular Canvas de precisão** — 60 marcações, arco gradiente por fase, dígitos tabulares e horário previsto de término.
-- **Painel lateral + 2 janelas flutuantes sincronizadas** — Destaque o Timer e as Notas em janelas independentes, sincronizadas em tempo real e fecháveis com `Esc`.
-- **Notas Markdown coloridas com pré-visualização** — 5 cores, fixação, busca, desfazer exclusão, editor multilinha e visualização em `TextView`.
-- **Insights de 7 dias e 10 idiomas ao vivo** — Meta diária, sequência de dias, gráfico de barras de 7 dias e durações configuráveis nos ajustes do plugin.
+- **4 modos de foco**: padrão (25 min), profundo (50 min), pausa curta (5 min) e pausa longa (15 min). Ajuste ±5 minutos quando quiser, acompanhe na barra de status e receba aviso ao finalizar.
+- **Janelas flutuantes**: mantenha na barra lateral ou destaque o timer e as notas em mini janelas sincronizadas (pressione `Esc` para fechar).
+- **Notas coloridas e captura rápida**: pressione Enter abaixo do timer para salvar uma ideia com horário sem perder o foco. Suporta 5 cores, fixação, busca, desfazer exclusão e prévia em Markdown.
+- **Estatísticas de 7 dias**: progresso da meta diária, minutos acumulados, sequência de dias e gráfico dos últimos 7 dias.
 
 ![Floating Scratchpad & 7-Day Insights](assets/preview-scratchpad.png)
+
+## Como começar
+
+Instale o plugin e clique no ícone na barra lateral direita. Personalize durações, intervalos, meta diária e a barra de status em **Configurações → Plugins → Pomodoro e Notas → Configurar**.

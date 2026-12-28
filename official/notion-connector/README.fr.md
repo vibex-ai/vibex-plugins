@@ -1,16 +1,21 @@
-# Connecteur Notion
+# Notion
 
-Connecteur officiel Notion sans dépendance externe pour **Vibex**. Recherchez, lisez, créez et complétez vos pages Notion dans le panneau GPUI natif ou le lecteur flottant, envoyez une page à votre Agent actif en un clic et exposez 4 outils Notion en pur JS à tous les Agents.
+Recherchez, lisez, créez et mettez à jour vos pages Notion directement depuis Vibex, sans basculer vers votre navigateur pendant que vous codez.
 
-## Points forts
+## Ce que vous pouvez faire
 
-- **Proxy HTTP hôte adossé au trousseau** : les jetons restent dans le trousseau du système et ne sont injectés que vers `https://api.notion.com/v1/*`.
-- **Double authentification** : jeton d'intégration interne ou Notion OAuth 2.0.
-- **4 outils Agent pur JS** : `search_pages`, `get_page`, `create_page`, `append_blocks`.
-- **Palette de commandes, Skills, Prompts, barre d'état et UI 10 langues**.
+- **Consulter vos docs en codant** : cherchez des pages, ajoutez des favoris dans la barre latérale et ouvrez n'importe quelle page dans une fenêtre de lecture flottante.
+- **Envoyer le contexte à votre Agent** : transférez une spec ou une note dans la session Agent en un clic.
+- **Laisser votre Agent écrire dans Notion** : demandez par exemple :
+  - *« Trouve la doc de connexion dans Notion »*
+  - *« Enregistre ce résumé de débogage dans une nouvelle page Notion »*
+  - *« Ajoute les actions du jour à la page de compte rendu »*
 
-## Démarrage rapide
+## Démarrer
 
-1. Créez une intégration interne sur [Notion Integrations](https://www.notion.so/profile/integrations) et copiez le jeton.
-2. Connectez vos pages Notion via **⋯ → Connections**.
-3. Enregistrez le jeton dans **Centre de config → Plugins → Connecteur Notion → Paramètres**.
+1. Rendez-vous sur [Notion Integrations](https://www.notion.so/profile/integrations), créez une intégration interne et copiez le jeton (`ntn_...` ou `secret_...`).
+2. Ouvrez les pages Notion concernées, cliquez sur **⋯ → Connections** et ajoutez votre intégration.
+3. Ouvrez **Paramètres → Plugins → Notion → Configurer**, collez le jeton et enregistrez. (Vous pouvez aussi renseigner un OAuth Client ID / Secret pour vous connecter via le navigateur.)
+4. Cliquez sur l'icône **Notion** dans la barre latérale droite.
+
+> **Sécurité** : votre jeton Notion est conservé dans le trousseau du système et n'est jamais exposé en clair au plugin.

@@ -6,10 +6,10 @@
   "nameLocales": {
     "en": "Secret Guard",
     "zh-CN": "敏感信息脱敏",
-    "zh-TW": "模型閘道敏感資訊去識別化守衛",
-    "ja": "PII・シークレット保護ゲートウェイ"
+    "zh-TW": "敏感資訊遮蔽",
+    "ja": "機密情報ガード"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "apiVersion": "1",
   "minVibexVersion": "0.2.0",
   "nshRuntimeVersion": "0.11.0",
@@ -19,8 +19,8 @@
   "descriptionLocales": {
     "en": "Automatically hide or block API keys, private keys, phone numbers, emails, and custom secrets before sending to AI.",
     "zh-CN": "在发给 AI 前自动隐藏或拦截密钥、私钥、手机号、邮箱和自定义敏感词。",
-    "zh-TW": "官方零依賴 Rust WebAssembly 1.0 模型閘道過濾器：在請求送出前與回應返回前毫秒級自動去識別化或攔截 API Key、GitHub/AWS/Slack 權杖、私鑰 PEM、手機號、信箱與自訂機密詞。",
-    "ja": "全 LLM プロバイダ横断で API キー、GitHub/AWS/Slack トークン、秘密鍵 PEM、電話番号、メール、カスタム機密語をミリ秒単位で自動マスク・遮断する Rust WebAssembly 1.0 ゲートウェイフィルタ。"
+    "zh-TW": "在送給 AI 前自動隱藏或攔截金鑰、私鑰、手機號碼、信箱與自訂敏感詞。",
+    "ja": "AI への送信前に API キー、秘密鍵、電話番号、メールアドレス、カスタム機密語を自動で伏せ字化または遮断します。"
   },
   "readmeLocales": {
     "en": "README.md",
