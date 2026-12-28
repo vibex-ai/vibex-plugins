@@ -2,10 +2,10 @@
   "schemaVersion": "vibex-plugin.v1",
   "id": "vibex-ai.slack-channel",
   "slug": "slack-channel",
-  "name": "Slack IM Channel",
+  "name": "Slack",
   "nameLocales": {
-    "en": "Slack IM Channel",
-    "zh-CN": "Slack 双向 IM 频道连接器",
+    "en": "Slack",
+    "zh-CN": "Slack",
     "zh-TW": "Slack 雙向 IM 頻道連接器",
     "ja": "Slack 双方向 IM チャンネル"
   },
@@ -15,10 +15,10 @@
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
   "license": "MIT",
-  "description": "Official bidirectional Slack IM Channel plugin for Vibex featuring PluginImAdapter bridge, HMAC-verified Events webhook, Block Kit buttons, optional polling fallback, Agent Tools, and native GPUI console.",
+  "description": "Chat with Vibex directly from Slack, or browse channels and send updates from the sidebar.",
   "descriptionLocales": {
-    "en": "Official bidirectional Slack IM Channel plugin for Vibex featuring PluginImAdapter bridge, HMAC-verified Events webhook, Block Kit buttons, optional polling fallback, Agent Tools, and native GPUI console.",
-    "zh-CN": "官方 Slack 双向 IM 频道插件：内置 PluginImAdapter 双向桥接、HMAC 签名校验 Events Webhook、Block Kit 交互按钮、桌面端可选轮询兜底、Agent 工具与原生 GPUI 控制台及状态栏。",
+    "en": "Chat with Vibex directly from Slack, or browse channels and send updates from the sidebar.",
+    "zh-CN": "在 Slack 里直接和 Vibex 对话，也能在侧栏看频道消息、发通知。",
     "zh-TW": "官方 Slack 雙向 IM 頻道外掛：內建 PluginImAdapter 雙向橋接、HMAC 簽章驗證 Events Webhook、Block Kit 互動按鈕、桌面端選用輪詢備援、Agent 工具與原生 GPUI 控制台及狀態列。",
     "ja": "PluginImAdapter 双方向ブリッジ、HMAC 検証済み Events Webhook、Block Kit ボタン、任意ポーリングフォールバック、Agent ツール、ネイティブ GPUI コンソールを備えた公式 Slack IM チャンネルプラグイン。"
   },

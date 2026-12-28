@@ -3,10 +3,10 @@
   "apiVersion": "1",
   "id": "vibex-ai.sentry-connector",
   "slug": "sentry-connector",
-  "name": "Sentry Connector",
+  "name": "Sentry",
   "nameLocales": {
-    "en": "Sentry Connector",
-    "zh-CN": "Sentry 错误监控连接器",
+    "en": "Sentry",
+    "zh-CN": "Sentry",
     "zh-TW": "Sentry 錯誤監控連接器",
     "ja": "Sentry コネクタ"
   },
@@ -15,10 +15,10 @@
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
   "license": "MIT",
-  "description": "Official Sentry error-tracking connector supporting Sentry Cloud & Self-Hosted, Keychain-signed HTTP proxy, webhooks, scheduled polling, pure-JS Agent Tools, native GPUI triage panel, and one-click Send to Agent.",
+  "description": "Inspect errors and stack traces, hand fixes to your Agent, and resolve issues in place.",
   "descriptionLocales": {
-    "en": "Official Sentry error-tracking connector supporting Sentry Cloud & Self-Hosted, Keychain-signed HTTP proxy, webhooks, scheduled polling, pure-JS Agent Tools, native GPUI triage panel, and one-click Send to Agent.",
-    "zh-CN": "官方 Sentry 错误监控连接器：同时支持 Sentry Cloud 与自托管实例、系统密钥链宿主代签代理、实时 Webhook 告警与定时轮询、6 个纯 JS Agent 工具、原生 GPUI 异常堆栈面板与一键发送 Agent 修复。",
+    "en": "Inspect errors and stack traces, hand fixes to your Agent, and resolve issues in place.",
+    "zh-CN": "查看线上报错和堆栈，一键交给 Agent 排查修复，改完直接标为已解决。",
     "zh-TW": "官方 Sentry 錯誤監控連接器：同時支援 Sentry Cloud 與自託管執行個體、系統鑰匙圈宿主代簽代理、即時 Webhook 告警與定時輪詢、6 個純 JS Agent 工具、原生 GPUI 堆疊面板與一鍵傳送 Agent 修復。",
     "ja": "公式 Sentry エラートラッキングコネクタ：Sentry Cloud とセルフホスト両対応、キーチェーン連動ホスト HTTP プロキシ、Webhook 受信・定期ポーリング、6 つの純 JS Agent ツール、ネイティブ GPUI パネル、Agent へのワンクリック送信。"
   },

@@ -3,10 +3,10 @@
   "apiVersion": "1",
   "id": "vibex-ai.linear-connector",
   "slug": "linear-connector",
-  "name": "Linear Connector",
+  "name": "Linear",
   "nameLocales": {
-    "en": "Linear Connector",
-    "zh-CN": "Linear 需求与工单连接器",
+    "en": "Linear",
+    "zh-CN": "Linear",
     "zh-TW": "Linear 需求與工單連接器",
     "ja": "Linear コネクタ"
   },
@@ -15,10 +15,10 @@
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
   "license": "MIT",
-  "description": "Official Linear issue-tracker connector with dual auth (OAuth 2.0 PKCE + API Key), Keychain-signed GraphQL proxy, webhooks, git-commit hooks, 7 pure-JS Agent Tools, native GPUI issue panel, and Send to Agent.",
+  "description": "Browse and create issues, send them to an Agent, and auto-link issues on git commits.",
   "descriptionLocales": {
-    "en": "Official Linear issue-tracker connector with dual auth (OAuth 2.0 PKCE + API Key), Keychain-signed GraphQL proxy, webhooks, git-commit hooks, 7 pure-JS Agent Tools, native GPUI issue panel, and Send to Agent.",
-    "zh-CN": "官方 Linear 工单与研发流程连接器：支持 OAuth 2.0 PKCE 与个人 API Key 双模认证、系统密钥链 GraphQL 代理、实时 Webhook 与 Git 提交自动关联钩子、7 个纯 JS Agent 工具、原生 GPUI 面板与一键发给 Agent 实现。",
+    "en": "Browse and create issues, send them to an Agent, and auto-link issues on git commits.",
+    "zh-CN": "查看和新建工单、一键交给 Agent 实现，提交代码时还能自动关联。",
     "zh-TW": "官方 Linear 工單與研發流程連接器：支援 OAuth 2.0 PKCE 與個人 API Key 雙模驗證、系統鑰匙圈 GraphQL 代理、即時 Webhook 與 Git 提交自動關聯鉤子、7 個純 JS Agent 工具、原生 GPUI 面板與一鍵傳給 Agent 實作。",
     "ja": "公式 Linear コネクタ：OAuth 2.0 PKCE＋個人 API キーの 2 方式認証、キーチェーン連動 GraphQL プロキシ、Webhook・Git コミット連携フック、7 つの純 JS Agent ツール、ネイティブ GPUI パネル、Agent へのワンクリック送信。"
   },

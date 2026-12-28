@@ -1,32 +1,28 @@
-# Jira 与 Confluence 企业连接器
+# Jira & Confluence
 
-**Vibex** 官方零依赖 **Jira & Confluence** 连接器，原生同时支持 **企业私有化内网部署（Server / Data Center）** 与 **Atlassian Cloud**。
+把 Jira 工单和 Confluence 文档带进 Vibex，同时支持公司内网私有部署（Server / Data Center）和 Atlassian Cloud。
 
-## 核心亮点
+## 你可以用它做什么
 
-- **企业内网私有化 + Cloud 双模架构**：
-  - **私有化 Server / Data Center（`server_dc`）**：使用 Jira REST API v2 与 Confluence REST API 及个人访问令牌（`Authorization: Bearer ${secret:jiraToken}`），基于 Vibex 用户审批的 `privateHosts`（`${setting:jiraBaseUrl}`、`${setting:confluenceBaseUrl}`）及内网 HTTP 支持（`allowInsecureHttp: true`）；Rust 宿主始终硬拦截云元数据端点（`169.254.169.254` 等）。
-  - **Atlassian Cloud（`cloud`）**：使用 Jira REST API v3（内置 ADF 双向转换）与 Confluence `/wiki/rest/api/`，通过白名单 `*.atlassian.net` 与密钥链托管的 Basic Auth（`Basic ${secret:atlassianBasicAuth}`）或 Bearer PAT 通信。
-- **零明文密钥泄漏**：凭证全程保存在系统密钥链中，无论桌面端还是无头 `vibex-server` 均在 Rust 宿主层完成代签注入。
-- **6 个纯 JS Agent 工具**（由预热 QuickJS 后台 Worker `bg/worker.js` 提供查询缓存与并发响应）：
-  - `plugin__jira-confluence-connector__search_jira_issues` — 按 JQL 或项目 Key 搜索工单
-  - `plugin__jira-confluence-connector__get_jira_issue` — 获取工单详情、正文（兼容 ADF/纯文本）、评论与子任务
-  - `plugin__jira-confluence-connector__transition_jira_issue` — 按流转名称（不区分大小写）推进工单状态
-  - `plugin__jira-confluence-connector__add_jira_comment` — 自动按 Server v2 文本或 Cloud v3 ADF 格式发表评论
-  - `plugin__jira-confluence-connector__search_confluence_pages` — 基于 CQL 检索知识库页面
-  - `plugin__jira-confluence-connector__get_confluence_page` — 将 Confluence XHTML 存储格式转换为整洁的 Markdown
-- **原生 GPUI 右侧栏面板**：内置 Jira 工单列表/详情/评论、Confluence 文档检索与 Markdown 预览、一键 **发给 Agent**、以及 Cloud / 私有化内网连接诊断面板，支持中英文实时切换。
+- **看工单、推进度**：按关键词、项目或 JQL 查工单，查看详情、评论和子任务，也能直接流转状态或发表评论。
+- **查 Wiki 文档**：检索 Confluence 页面并直接阅读排版好的内容，一键把需求文档或工单上下文发给 Agent。
+- **配合 Agent 干活**：可以直接说：
+  - *「帮我查 PROJ-123 的需求和最新评论」*
+  - *「把这张单子流转到进行中，并留一条处理说明」*
+  - *「在 Confluence 里找一下发布回滚手册」*
 
-## 快速配置
+## 开始使用
 
-### 企业私有化内网（Server / Data Center）
-1. 打开 **配置中心 → 插件 → Jira 与 Confluence 企业连接器 → 配置**。
-2. 保持 **部署模式** 为 `server_dc`。
-3. 填写 **Jira 服务地址**（如 `https://jira.corp.internal` 或 `http://10.0.1.20:8080`）与可选的 **Confluence 服务地址**（如 `https://wiki.corp.internal`）。
-4. 将个人访问令牌（PAT）保存到 `jiraToken` 并保存配置，按提示批准私有内网主机权限。
+打开 **配置中心 → 插件 → Jira & Confluence → 配置**：
 
-### Atlassian Cloud
-1. 将 **部署模式** 切换为 `cloud`。
-2. 填写 **Jira 服务地址** 为 `https://<your-site>.atlassian.net`（**Confluence 服务地址** 留空将自动使用 `<jiraBaseUrl>/wiki`）。
-3. 将 `邮箱:API_Token` 做 Base64 编码后填入 `atlassianBasicAuth` 并保存。
-4. 点击右侧栏 **Jira & Confluence** 图标，或直接在对话中让 Agent 读取任意工单（如 `ENG-101`）。
+- **公司内网版（Server / Data Center）**
+  1. 部署模式保持为 `server_dc`。
+  2. 填写 Jira 地址（如 `https://jira.corp.internal`），如有独立的 Confluence 再填 Confluence 地址。
+  3. 填入个人访问令牌（`jiraToken`），保存后按提示允许访问你的内网地址。
+
+- **云端版（Atlassian Cloud）**
+  1. 将部署模式切换为 `cloud`。
+  2. 填写 Jira 地址（如 `https://your-site.atlassian.net`），Confluence 地址留空即可自动使用 `/wiki`。
+  3. 填入对应的认证凭证并保存，可选设置默认项目和默认空间。
+
+> **安全提示**：访问凭证保存在系统钥匙串里；内网地址仅在你确认允许后才会访问。

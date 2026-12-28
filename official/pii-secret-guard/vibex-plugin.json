@@ -2,10 +2,10 @@
   "schemaVersion": "vibex-plugin.v1",
   "id": "vibex-ai.pii-secret-guard",
   "slug": "pii-secret-guard",
-  "name": "PII & Secret Guard",
+  "name": "Secret Guard",
   "nameLocales": {
-    "en": "PII & Secret Guard",
-    "zh-CN": "模型网关敏感信息脱敏守卫",
+    "en": "Secret Guard",
+    "zh-CN": "敏感信息脱敏",
     "zh-TW": "模型閘道敏感資訊去識別化守衛",
     "ja": "PII・シークレット保護ゲートウェイ"
   },
@@ -15,10 +15,10 @@
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
   "license": "MIT",
-  "description": "Zero-dependency Rust WebAssembly 1.0 Model Gateway filter that redacts or blocks API keys, GitHub/AWS/Slack tokens, PEM private keys, phones, emails, and custom secrets across all LLM providers.",
+  "description": "Automatically hide or block API keys, private keys, phone numbers, emails, and custom secrets before sending to AI.",
   "descriptionLocales": {
-    "en": "Zero-dependency Rust WebAssembly 1.0 Model Gateway filter that redacts or blocks API keys, GitHub/AWS/Slack tokens, PEM private keys, phones, emails, and custom secrets across all LLM providers.",
-    "zh-CN": "官方零依赖 Rust WebAssembly 1.0 模型网关过滤器：在请求发出前与响应返回前毫秒级自动脱敏或拦截 API Key、GitHub/AWS/Slack 令牌、私钥 PEM、手机号、邮箱与企业自定义机密词，一次通吃 Claude/Codex/Gemini。",
+    "en": "Automatically hide or block API keys, private keys, phone numbers, emails, and custom secrets before sending to AI.",
+    "zh-CN": "在发给 AI 前自动隐藏或拦截密钥、私钥、手机号、邮箱和自定义敏感词。",
     "zh-TW": "官方零依賴 Rust WebAssembly 1.0 模型閘道過濾器：在請求送出前與回應返回前毫秒級自動去識別化或攔截 API Key、GitHub/AWS/Slack 權杖、私鑰 PEM、手機號、信箱與自訂機密詞。",
     "ja": "全 LLM プロバイダ横断で API キー、GitHub/AWS/Slack トークン、秘密鍵 PEM、電話番号、メール、カスタム機密語をミリ秒単位で自動マスク・遮断する Rust WebAssembly 1.0 ゲートウェイフィルタ。"
   },

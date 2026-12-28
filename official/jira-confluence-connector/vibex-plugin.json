@@ -2,10 +2,10 @@
   "schemaVersion": "vibex-plugin.v1",
   "id": "vibex-ai.jira-confluence-connector",
   "slug": "jira-confluence-connector",
-  "name": "Jira & Confluence Connector",
+  "name": "Jira & Confluence",
   "nameLocales": {
-    "en": "Jira & Confluence Connector",
-    "zh-CN": "Jira 与 Confluence 企业连接器",
+    "en": "Jira & Confluence",
+    "zh-CN": "Jira & Confluence",
     "zh-TW": "Jira 與 Confluence 企業連接器",
     "ja": "Jira & Confluence コネクタ"
   },
@@ -15,10 +15,10 @@
   "nshRuntimeVersion": "0.11.0",
   "publisher": "vibex-ai",
   "license": "MIT",
-  "description": "Official Jira & Confluence connector supporting Atlassian Cloud and self-hosted Enterprise LAN Data Center with Keychain-signed HTTP proxy, 6 pure-JS Agent Tools, ADF/XHTML converters, and native GPUI panel.",
+  "description": "Search issues, update status, comment, and browse Confluence docs on self-hosted or Cloud instances.",
   "descriptionLocales": {
-    "en": "Official Jira & Confluence connector supporting Atlassian Cloud and self-hosted Enterprise LAN Data Center with Keychain-signed HTTP proxy, 6 pure-JS Agent Tools, ADF/XHTML converters, and native GPUI panel.",
-    "zh-CN": "官方 Jira 与 Confluence 连接器，同时支持企业私有化内网（Server / Data Center）与 Atlassian Cloud：密钥链宿主代签代理、6 个纯 JS Agent 工具、ADF/XHTML 转 Markdown 与原生 GPUI 侧栏。",
+    "en": "Search issues, update status, comment, and browse Confluence docs on self-hosted or Cloud instances.",
+    "zh-CN": "直接查工单、改状态、写评论、看 Wiki，支持公司内网部署和云端版。",
     "zh-TW": "官方 Jira 與 Confluence 連接器，同時支援企業私有化內網（Server / Data Center）與 Atlassian Cloud：鑰匙圈宿主代簽代理、6 個純 JS Agent 工具、ADF/XHTML 轉 Markdown 與原生 GPUI 側欄。",
     "ja": "Atlassian Cloud とオンプレミス LAN（Server / Data Center）両対応の公式 Jira & Confluence コネクタ。キーチェーン代簽 HTTP プロキシ、6 つの純 JS Agent ツール、ADF/XHTML 変換、ネイティブ GPUI パネル搭載。"
   },
