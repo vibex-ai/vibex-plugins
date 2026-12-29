@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.dots-assistant",
+  "slug": "dots-assistant",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/dots-assistant",
+  "trustTier": "official",
+  "notes": "Official Vibex Dots Cloud Assistant connector bridging a user's primary ChatGPT Dot into Bot Space with echo deduplication and local Bot handoffs."
+}

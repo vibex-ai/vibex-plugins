@@ -663,6 +663,100 @@ export function validateManifest(manifest) {
       });
     }
   }
+  const declaredMcpIds = new Set((contributes.mcpServers || []).map((s) => s?.id).filter(Boolean));
+  const seenCloudIds = new Set();
+  for (const ca of contributes.cloudAssistants || []) {
+    if (!ca || !isPluginSegment(ca.id, 48)) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_invalid",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant id "${ca?.id}" must be lowercase kebab-case`,
+      });
+    } else if (seenCloudIds.has(ca.id)) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_duplicate",
+        path: "contributes.cloudAssistants",
+        message: `duplicate cloudAssistant id "${ca.id}"`,
+      });
+    } else {
+      seenCloudIds.add(ca.id);
+    }
+    if (typeof ca?.displayName !== "string" || !ca.displayName.trim()) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_invalid",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant "${ca?.id}" requires non-empty displayName`,
+      });
+    }
+    if (ca?.icon != null && !isSafeRelativePath(ca.icon)) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_icon_invalid",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant "${ca?.id}" icon "${ca.icon}" must be a safe relative path`,
+      });
+    }
+    const auth = ca?.auth || {};
+    if (!["api_key", "oauth_pkce", "oauth_device", "plugin_guided"].includes(auth.kind)) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_auth_invalid",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant "${ca?.id}" has unsupported auth.kind "${auth.kind}"`,
+      });
+    }
+    if ((auth.kind === "oauth_pkce" || auth.kind === "oauth_device") && !contributes.oauth) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_oauth_missing",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant "${ca?.id}" uses OAuth but manifest does not declare contributes.oauth`,
+      });
+    }
+    if (auth.accountHelpUrl != null && !isValidPublicHttpsUrl(auth.accountHelpUrl)) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_url_invalid",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant "${ca?.id}" accountHelpUrl must be a public https:// URL`,
+      });
+    }
+    if (auth.serviceHomeUrl != null && !isValidPublicHttpsUrl(auth.serviceHomeUrl)) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_url_invalid",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant "${ca?.id}" serviceHomeUrl must be a public https:// URL`,
+      });
+    }
+    const exec = ca?.execution || {};
+    const runtime = exec.runtime || "plugin_tool";
+    if (!["plugin_tool", "mcp_server"].includes(runtime)) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_invalid",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant "${ca?.id}" has unsupported execution.runtime "${runtime}"`,
+      });
+    }
+    if (
+      typeof exec.verifyAccountTool !== "string" ||
+      !exec.verifyAccountTool.trim() ||
+      typeof exec.readConversationTool !== "string" ||
+      !exec.readConversationTool.trim() ||
+      typeof exec.sendMessageTool !== "string" ||
+      !exec.sendMessageTool.trim()
+    ) {
+      errors.push({
+        code: "plugin_manifest_cloud_assistant_tools_missing",
+        path: "contributes.cloudAssistants",
+        message: `cloudAssistant "${ca?.id}" requires verifyAccountTool, readConversationTool, and sendMessageTool`,
+      });
+    }
+    if (runtime === "mcp_server") {
+      if (typeof exec.mcpServerId !== "string" || !declaredMcpIds.has(exec.mcpServerId.trim())) {
+        errors.push({
+          code: "plugin_manifest_cloud_assistant_mcp_missing",
+          path: "contributes.cloudAssistants",
+          message: `cloudAssistant "${ca?.id}" with runtime=mcp_server requires mcpServerId matching contributes.mcpServers`,
+        });
+      }
+    }
+  }
   const capabilities = manifest.capabilities || {};
   for (const listField of ["workspace", "git", "forge", "agent", "theme", "gateway"]) {
     if (capabilities[listField] != null) {
@@ -980,6 +1074,12 @@ function checkRepository(repoRoot) {
               ...(contrib.prompts || []),
               ...(contrib.hooks || []),
               ...(contrib.gatewayFilters || []).map((f) => f.wasm),
+              ...(contrib.cloudAssistants || []).map((ca) => ca.icon),
+              ...(contrib.mcpServers || []).flatMap((srv) =>
+                (srv.args || [])
+                  .filter((a) => typeof a === "string" && a.startsWith("${pluginDir}/"))
+                  .map((a) => a.slice("${pluginDir}/".length)),
+              ),
               ...Object.values(manifest.readmeLocales || {}),
             ].filter(Boolean);
             for (const rel of requiredRelPaths) {

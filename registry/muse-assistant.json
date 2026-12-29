@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.muse-assistant",
+  "slug": "muse-assistant",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/muse-assistant",
+  "trustTier": "official",
+  "notes": "Official Vibex Muse Cloud Assistant connector with multi-thread sync, image and file attachments, Needs You egress approvals, and VM sleep-aware polling."
+}

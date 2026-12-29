@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "apiVersion": "1",
+  "id": "vibex-ai.muse-assistant",
+  "slug": "muse-assistant",
+  "name": "Muse",
+  "nameLocales": {
+    "en": "Muse",
+    "zh-CN": "Muse",
+    "zh-TW": "Muse",
+    "ja": "Muse"
+  },
+  "version": "0.1.0",
+  "minVibexVersion": "0.2.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Connect your Muse cloud assistant into Bot Space with multi-thread sync, image attachments, egress approvals, and VM sleep-aware polling.",
+  "descriptionLocales": {
+    "en": "Connect your Muse cloud assistant into Bot Space with multi-thread sync, image attachments, egress approvals, and VM sleep-aware polling.",
+    "zh-CN": "将你的 Muse 云端助手接入 Bot 空间，支持新建与切换会话、图片与附件收发、出站网络审批与休眠检测。",
+    "zh-TW": "將你的 Muse 雲端助手接入 Bot 空間，支援新增與切換對話、圖片與附件收發、出站網路審批與休眠偵測。",
+    "ja": "Muse クラウドエージェントを Bot スペースに接続し、スレッド同期、画像・添付ファイル、外部通信承認、スリープ検知に対応します。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "connector",
+  "tags": [
+    "muse",
+    "cloud-assistant",
+    "bot",
+    "connector",
+    "mcp",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/muse-assistant",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "mcpServers": [
+      {
+        "id": "muse-bridge",
+        "displayName": "Muse Cloud Assistant Bridge",
+        "transport": "stdio",
+        "command": "node",
+        "args": [
+          "${pluginDir}/mcp/server.mjs"
+        ],
+        "env": {
+          "MUSED_BIN": "${setting:musedPath}"
+        },
+        "exposeToAgentsByDefault": false
+      }
+    ],
+    "cloudAssistants": [
+      {
+        "id": "muse",
+        "displayName": "Muse",
+        "description": "Connect your Muse cloud assistant via the local mused companion CLI (threads, images, attachments, approvals, and sleep-aware polling).",
+        "icon": "assets/icon.svg",
+        "auth": {
+          "kind": "plugin_guided",
+          "accountHelpUrl": "https://muse.ai",
+          "serviceHomeUrl": "https://muse.ai"
+        },
+        "capabilities": {
+          "listConversations": true,
+          "createConversation": true,
+          "imageInput": true,
+          "attachmentDownload": true,
+          "approvals": true,
+          "cancelTurn": true,
+          "subtasks": false,
+          "asleepCheck": true,
+          "liveStatusStream": false
+        },
+        "pollProfile": {
+          "turnPollMs": 1200,
+          "idlePollMs": 45000,
+          "longTurnThresholdMs": 180000
+        },
+        "execution": {
+          "runtime": "mcp_server",
+          "mcpServerId": "muse-bridge",
+          "verifyAccountTool": "cloud_verify_account",
+          "listConversationsTool": "cloud_list_conversations",
+          "readConversationTool": "cloud_read_conversation",
+          "sendMessageTool": "cloud_send_message",
+          "cancelTurnTool": "cloud_cancel_turn",
+          "resolveApprovalTool": "cloud_resolve_approval",
+          "checkAsleepTool": "cloud_check_asleep",
+          "downloadAttachmentTool": "cloud_download_attachment"
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "musedPath": {
+          "type": "string",
+          "title": "mused Binary Path (Optional)",
+          "titleLocales": {
+            "zh-CN": "mused 可执行文件路径（可选）",
+            "zh-TW": "mused 執行檔路徑（選填）",
+            "ja": "mused バイナリパス（任意）"
+          },
+          "description": "Leave blank to resolve `mused` from your system PATH, or specify an explicit executable path.",
+          "descriptionLocales": {
+            "zh-CN": "留空则自动从系统 PATH 查找 `mused`，也可填写完整可执行文件路径。",
+            "zh-TW": "留空則自動從系統 PATH 尋找 `mused`，亦可填寫完整執行檔路徑。",
+            "ja": "空欄の場合はシステムの PATH から `mused` を解決します。任意の実行ファイルパスも指定できます。"
+          },
+          "default": ""
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "openUrl": {
+      "schemes": ["https"]
+    }
+  }
+}

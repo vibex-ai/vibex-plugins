@@ -719,3 +719,57 @@ test("validateManifest validates backgroundEntry, webhooks, schedules, imChannel
     validateManifest(badSchedule).some((e) => e.code === "plugin_manifest_schedule_invalid"),
   );
 });
+
+test("validateManifest validates contributes.cloudAssistants and packs official cloud assistant plugins", () => {
+  const homeTmpBase = path.join(os.homedir(), "tmp");
+  fs.mkdirSync(homeTmpBase, { recursive: true });
+  const outDir = fs.mkdtempSync(path.join(homeTmpBase, "vibex-cloud-pack-"));
+  try {
+    for (const slug of ["manus-assistant", "muse-assistant", "dots-assistant"]) {
+      const pluginDir = path.join(REPO_ROOT, "official", slug);
+      const manifest = JSON.parse(
+        fs.readFileSync(path.join(pluginDir, "vibex-plugin.json"), "utf8"),
+      );
+      assert.deepEqual(validateManifest(manifest), [], `${slug} manifest should validate cleanly`);
+      assert.equal(manifest.contributes.cloudAssistants.length, 1);
+
+      const packed = packPluginDirectory({ pluginDir, outDir });
+      assert.ok(fs.existsSync(packed.archivePath), `${slug} archive should be written`);
+      assert.match(packed.sha256, /^[0-9a-f]{64}$/);
+    }
+
+    const badCloud = {
+      schemaVersion: "vibex-plugin.v1",
+      id: "acme.bad-cloud",
+      slug: "bad-cloud",
+      name: "Bad Cloud",
+      version: "0.1.0",
+      minVibexVersion: "0.2.0",
+      publisher: "acme",
+      license: "MIT",
+      description: "Invalid cloud assistant declaration",
+      category: "connector",
+      contributes: {
+        cloudAssistants: [
+          {
+            id: "bad",
+            displayName: "Bad",
+            auth: { kind: "oauth_pkce" },
+            execution: {
+              runtime: "mcp_server",
+              mcpServerId: "missing-server",
+              verifyAccountTool: "v",
+              readConversationTool: "r",
+              sendMessageTool: "s",
+            },
+          },
+        ],
+      },
+    };
+    const codes = new Set(validateManifest(badCloud).map((e) => e.code));
+    assert.ok(codes.has("plugin_manifest_cloud_assistant_oauth_missing"));
+    assert.ok(codes.has("plugin_manifest_cloud_assistant_mcp_missing"));
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});

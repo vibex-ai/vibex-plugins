@@ -1,0 +1,180 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "apiVersion": "1",
+  "id": "vibex-ai.dots-assistant",
+  "slug": "dots-assistant",
+  "name": "Dots",
+  "nameLocales": {
+    "en": "Dots",
+    "zh-CN": "Dots",
+    "zh-TW": "Dots",
+    "ja": "Dots"
+  },
+  "version": "0.1.0",
+  "minVibexVersion": "0.2.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Connect your ChatGPT Dots cloud assistant into Bot Space for direct text messaging, proactive updates, and local Bot handoffs.",
+  "descriptionLocales": {
+    "en": "Connect your ChatGPT Dots cloud assistant into Bot Space for direct text messaging, proactive updates, and local Bot handoffs.",
+    "zh-CN": "将你的 ChatGPT Dots 云端助手接入 Bot 空间，支持同步主对话、接收主动更新与本地 Bot 委派。",
+    "zh-TW": "將你的 ChatGPT Dots 雲端助手接入 Bot 空間，支援同步主對話、接收主動更新與本機 Bot 委派。",
+    "ja": "ChatGPT Dots を Bot スペースに接続し、メイン会話の同期、プロアクティブ更新、ローカル Bot からの委譲に対応します。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "connector",
+  "tags": [
+    "dots",
+    "chatgpt",
+    "cloud-assistant",
+    "bot",
+    "connector",
+    "mcp",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/dots-assistant",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "mcpServers": [
+      {
+        "id": "dots-bridge",
+        "displayName": "Dots Cloud Assistant Bridge",
+        "transport": "stdio",
+        "command": "node",
+        "args": [
+          "${pluginDir}/mcp/server.mjs"
+        ],
+        "env": {
+          "DOTS_CODEX_BIN": "${setting:codexPath}",
+          "DOTS_CODEX_HOME": "${setting:codexHome}",
+          "DOTS_ACCESS_TOKEN": "${secret:accessToken}",
+          "DOTS_ACCOUNT_ID": "${setting:chatgptAccountId}"
+        },
+        "exposeToAgentsByDefault": false
+      }
+    ],
+    "cloudAssistants": [
+      {
+        "id": "dots",
+        "displayName": "Dots",
+        "description": "Connect your primary ChatGPT Dot into Vibex Bot Space (reuses your local Codex ChatGPT sign-in or an optional keychain token).",
+        "icon": "assets/icon.svg",
+        "auth": {
+          "kind": "plugin_guided",
+          "accountHelpUrl": "https://chatgpt.com/dots",
+          "serviceHomeUrl": "https://chatgpt.com/dots"
+        },
+        "capabilities": {
+          "listConversations": false,
+          "createConversation": false,
+          "imageInput": false,
+          "attachmentDownload": false,
+          "approvals": false,
+          "cancelTurn": false,
+          "subtasks": false,
+          "asleepCheck": false,
+          "liveStatusStream": false
+        },
+        "pollProfile": {
+          "turnPollMs": 2000,
+          "idlePollMs": 45000,
+          "longTurnThresholdMs": 180000
+        },
+        "execution": {
+          "runtime": "mcp_server",
+          "mcpServerId": "dots-bridge",
+          "verifyAccountTool": "cloud_verify_account",
+          "readConversationTool": "cloud_read_conversation",
+          "sendMessageTool": "cloud_send_message"
+        }
+      }
+    ],
+    "settingsSchema": {
+      "type": "object",
+      "properties": {
+        "codexPath": {
+          "type": "string",
+          "title": "Codex CLI Path (Optional)",
+          "titleLocales": {
+            "zh-CN": "Codex CLI 路径（可选）",
+            "zh-TW": "Codex CLI 路徑（選填）",
+            "ja": "Codex CLI パス（任意）"
+          },
+          "description": "Leave blank to resolve `codex` from PATH for reusing your ChatGPT sign-in.",
+          "descriptionLocales": {
+            "zh-CN": "留空则自动从系统 PATH 查找 `codex` 以复用 ChatGPT 登录态。",
+            "zh-TW": "留空則自動從系統 PATH 尋找 `codex` 以複用 ChatGPT 登入狀態。",
+            "ja": "空欄の場合は PATH から `codex` を解決して ChatGPT ログイン状態を再利用します。"
+          },
+          "default": ""
+        },
+        "codexHome": {
+          "type": "string",
+          "title": "CODEX_HOME Override (Optional)",
+          "titleLocales": {
+            "zh-CN": "自定义 CODEX_HOME 目录（可选）",
+            "zh-TW": "自訂 CODEX_HOME 目錄（選填）",
+            "ja": "CODEX_HOME 上書きパス（任意）"
+          },
+          "description": "Optional custom CODEX_HOME directory holding your ChatGPT sign-in profile.",
+          "descriptionLocales": {
+            "zh-CN": "可选：指定保存 ChatGPT 登录配置的自定义 CODEX_HOME 目录。",
+            "zh-TW": "選填：指定保存 ChatGPT 登入設定的自訂 CODEX_HOME 目錄。",
+            "ja": "任意：ChatGPT ログインプロファイルがあるカスタム CODEX_HOME を指定します。"
+          },
+          "default": ""
+        },
+        "accessToken": {
+          "type": "string",
+          "format": "secret",
+          "title": "Manual Access Token (Optional Fallback)",
+          "titleLocales": {
+            "zh-CN": "手动 Access Token（可选兜底）",
+            "zh-TW": "手動 Access Token（選填備援）",
+            "ja": "手動アクセストークン（任意フォールバック）"
+          },
+          "description": "Optional ChatGPT access token stored in OS Keychain when not using Codex CLI authentication.",
+          "descriptionLocales": {
+            "zh-CN": "可选：若未安装 Codex CLI，可在此填入保存于系统钥匙串的 ChatGPT Access Token。",
+            "zh-TW": "選填：若未安裝 Codex CLI，可在此填入儲存於系統鑰匙圈的 ChatGPT Access Token。",
+            "ja": "任意：Codex CLI を利用しない場合に OS キーチェーンへ保存する ChatGPT アクセストークンです。"
+          }
+        },
+        "chatgptAccountId": {
+          "type": "string",
+          "title": "ChatGPT Account ID (Optional Fallback)",
+          "titleLocales": {
+            "zh-CN": "ChatGPT Account ID（可选兜底）",
+            "zh-TW": "ChatGPT Account ID（選填備援）",
+            "ja": "ChatGPT アカウント ID（任意フォールバック）"
+          },
+          "description": "Paired with Manual Access Token when not using Codex CLI authentication.",
+          "descriptionLocales": {
+            "zh-CN": "搭配上方手动 Access Token 使用的 ChatGPT Account ID。",
+            "zh-TW": "搭配上方手動 Access Token 使用的 ChatGPT Account ID。",
+            "ja": "手動アクセストークンと併用する ChatGPT アカウント ID です。"
+          },
+          "default": ""
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "openUrl": {
+      "schemes": ["https"]
+    },
+    "network": {
+      "http": [
+        {
+          "host": "chatgpt.com",
+          "methods": ["GET", "POST"],
+          "pathPrefixes": ["/backend-api/"]
+        }
+      ]
+    }
+  }
+}

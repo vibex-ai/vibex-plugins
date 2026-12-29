@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "vibex-plugin.v1",
+  "apiVersion": "1",
+  "id": "vibex-ai.manus-assistant",
+  "slug": "manus-assistant",
+  "name": "Manus",
+  "nameLocales": {
+    "en": "Manus",
+    "zh-CN": "Manus",
+    "zh-TW": "Manus",
+    "ja": "Manus"
+  },
+  "version": "0.1.0",
+  "minVibexVersion": "0.2.0",
+  "publisher": "vibex-ai",
+  "license": "MIT",
+  "description": "Connect your Manus cloud assistant into Bot Space via Manus Open API v2 with subtasks, approvals, and local Bot handoffs.",
+  "descriptionLocales": {
+    "en": "Connect your Manus cloud assistant into Bot Space via Manus Open API v2 with subtasks, approvals, and local Bot handoffs.",
+    "zh-CN": "通过 Manus Open API v2 将你的 Manus 云端助手接入 Bot 空间，支持多会话同步、子任务进度、云端审批与本地 Bot 委派。",
+    "zh-TW": "透過 Manus Open API v2 將你的 Manus 雲端助手接入 Bot 空間，支援多對話同步、子任務進度、雲端審批與本機 Bot 委派。",
+    "ja": "Manus Open API v2 経由で Manus クラウドエージェントを Bot スペースに接続し、サブタスクや承認・ローカル Bot 委譲に対応します。"
+  },
+  "readmeLocales": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "category": "connector",
+  "tags": [
+    "manus",
+    "cloud-assistant",
+    "bot",
+    "connector",
+    "api-v2",
+    "official"
+  ],
+  "icon": "assets/icon.svg",
+  "homepage": "https://github.com/vibex-ai/vibex-plugins/tree/main/official/manus-assistant",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "contributes": {
+    "backgroundEntry": "bg/worker.js",
+    "cloudAssistants": [
+      {
+        "id": "manus",
+        "displayName": "Manus",
+        "description": "Connect your Manus cloud assistant via Manus Open API v2 (conversations, subtasks, and approvals).",
+        "icon": "assets/icon.svg",
+        "auth": {
+          "kind": "api_key",
+          "keyHeader": "x-manus-api-key",
+          "accountHelpUrl": "https://manus.im/app#settings/developers",
+          "serviceHomeUrl": "https://manus.im/app"
+        },
+        "capabilities": {
+          "listConversations": true,
+          "createConversation": false,
+          "imageInput": true,
+          "attachmentDownload": true,
+          "approvals": true,
+          "cancelTurn": true,
+          "subtasks": true,
+          "asleepCheck": false,
+          "liveStatusStream": false
+        },
+        "pollProfile": {
+          "turnPollMs": 2000,
+          "idlePollMs": 45000,
+          "longTurnThresholdMs": 180000
+        },
+        "execution": {
+          "runtime": "plugin_tool",
+          "verifyAccountTool": "cloud_verify_account",
+          "listConversationsTool": "cloud_list_conversations",
+          "readConversationTool": "cloud_read_conversation",
+          "sendMessageTool": "cloud_send_message",
+          "cancelTurnTool": "cloud_cancel_turn",
+          "resolveApprovalTool": "cloud_resolve_approval"
+        }
+      }
+    ],
+    "agentTools": [
+      {
+        "name": "cloud_verify_account",
+        "description": "Verify Manus Open API v2 credentials and return the stable remote user identity.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "accountId": { "type": "string" },
+            "apiKey": { "type": "string" }
+          }
+        }
+      },
+      {
+        "name": "cloud_list_conversations",
+        "description": "Enumerate non-primary Manus assistant conversations.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "accountId": { "type": "string" },
+            "apiKey": { "type": "string" }
+          }
+        }
+      },
+      {
+        "name": "cloud_read_conversation",
+        "description": "Read normalized messages, subtask cards, live working state, and pending confirmations for a Manus conversation.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "accountId": { "type": "string" },
+            "apiKey": { "type": "string" },
+            "remoteConversationId": { "type": "string" },
+            "limit": { "type": "integer" }
+          }
+        }
+      },
+      {
+        "name": "cloud_send_message",
+        "description": "Send a user text or image message to a Manus conversation.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "accountId": { "type": "string" },
+            "apiKey": { "type": "string" },
+            "remoteConversationId": { "type": "string" },
+            "text": { "type": "string" },
+            "clientRef": { "type": "string" },
+            "images": { "type": "array" }
+          }
+        }
+      },
+      {
+        "name": "cloud_cancel_turn",
+        "description": "Stop an in-flight Manus task turn.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "accountId": { "type": "string" },
+            "apiKey": { "type": "string" },
+            "remoteConversationId": { "type": "string" }
+          }
+        }
+      },
+      {
+        "name": "cloud_resolve_approval",
+        "description": "Submit an owner confirmation decision for a pending Manus action.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "accountId": { "type": "string" },
+            "apiKey": { "type": "string" },
+            "remoteConversationId": { "type": "string" },
+            "remoteAskId": { "type": "string" },
+            "remoteAskKind": { "type": "string" },
+            "optionId": { "type": "string" }
+          }
+        }
+      }
+    ]
+  },
+  "capabilities": {
+    "openUrl": {
+      "schemes": ["https"]
+    },
+    "network": {
+      "http": [
+        {
+          "host": "api.manus.ai",
+          "methods": ["GET", "POST"],
+          "pathPrefixes": ["/v2/"]
+        }
+      ]
+    }
+  }
+}

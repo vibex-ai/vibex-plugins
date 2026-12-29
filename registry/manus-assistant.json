@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "vibex-plugin-registry-entry.v1",
+  "id": "vibex-ai.manus-assistant",
+  "slug": "manus-assistant",
+  "repository": "https://github.com/vibex-ai/vibex-plugins",
+  "path": "official/manus-assistant",
+  "trustTier": "official",
+  "notes": "Official Vibex Manus Cloud Assistant connector backed by Manus Open API v2 with conversation sync, subtask activity cards, Needs You confirmations, and local Bot handoffs."
+}
