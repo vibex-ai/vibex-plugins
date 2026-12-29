@@ -5,17 +5,61 @@
  * Bridges Vibex's provider-neutral Cloud Assistant tool contract onto a local
  * `mused mcp --enable-raw` subprocess running inside Vibex's isolated per-account
  * directory (`VIBEX_CLOUD_ACCOUNT_DIR`), with zero access to project workspaces.
+ *
+ * On first use, automatically downloads and SHA-256-verifies the pinned `mused`
+ * companion binary into a shared cache under the cloud-assistants runtime root
+ * unless the user supplies a custom `musedPath` override.
  */
 
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
+import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import readline from "node:readline";
 
 const CALL_TIMEOUT_MS = 60_000;
 const SLOW_TIMEOUT_MS = 180_000;
+const DOWNLOAD_TIMEOUT_MS = 120_000;
+const MAX_ARCHIVE_BYTES = 64 * 1024 * 1024;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const SIGN_IN_OUTPUT_CAP = 64 * 1024;
+
+const MUSED_VERSION = "0.2.2";
+const MUSED_RELEASE_BASE = `https://github.com/yodeput/mused/releases/download/v${MUSED_VERSION}`;
+
+const MUSED_BUILDS = {
+  "darwin-arm64": {
+    file: `mused-${MUSED_VERSION}-aarch64-apple-darwin.tar.gz`,
+    sha256: "e10d2e633cffecee644d9a26ffb3f65b13591c68a7d9fa0605228413b3653243",
+    archive: "tar.gz",
+    binName: "mused",
+  },
+  "darwin-x64": {
+    file: `mused-${MUSED_VERSION}-x86_64-apple-darwin.tar.gz`,
+    sha256: "18ee583ae082c5ab613d76ed32213eb8ff57f72f564b23f3e33390f167c78c8b",
+    archive: "tar.gz",
+    binName: "mused",
+  },
+  "linux-arm64": {
+    file: `mused-${MUSED_VERSION}-aarch64-unknown-linux-musl.tar.gz`,
+    sha256: "2879228d7382de3f2673e994bd443e751ac8d1ffec1e4b15a7e3ddb2b91be388",
+    archive: "tar.gz",
+    binName: "mused",
+  },
+  "linux-x64": {
+    file: `mused-${MUSED_VERSION}-x86_64-unknown-linux-musl.tar.gz`,
+    sha256: "0f559c9764283dcb36196456ed5d6dfdaa975f5ab9f51597d533e1e9660e1b5f",
+    archive: "tar.gz",
+    binName: "mused",
+  },
+  "win32-x64": {
+    file: `mused-${MUSED_VERSION}-x86_64-pc-windows-msvc.zip`,
+    sha256: "016295790a44ce27eec44bf512f055885d3a5b2f0c2a7c809d0e3fefc5cbc0e1",
+    archive: "zip",
+    binName: "mused.exe",
+  },
+};
 
 const ENDED_STATUSES = new Set([
   "completed",
@@ -47,7 +91,11 @@ const EXT_TO_MIME = {
 const UPLOADED_MARKER_RE = /\n*\[Attached (?:image|file): [^\]\n]*\]\s*$/;
 
 const ACCOUNT_DIR = process.env.VIBEX_CLOUD_ACCOUNT_DIR || process.cwd();
+const CONFIG_DIR = path.join(ACCOUNT_DIR, "config");
+const DATA_DIR = path.join(ACCOUNT_DIR, "data");
 const FILES_DIR = path.join(ACCOUNT_DIR, "files");
+const AUTH_FILE_PATH = path.join(CONFIG_DIR, "accounts", "default", "auth.json");
+const MANAGED_BIN_ROOT = path.join(path.dirname(ACCOUNT_DIR), ".bin", "mused");
 
 function asObj(val) {
   return val && typeof val === "object" && !Array.isArray(val) ? val : {};
@@ -96,6 +144,315 @@ function parseMeta(payload) {
   return asObj(raw);
 }
 
+function buildMusedEnv() {
+  return {
+    ...process.env,
+    MUSED_CONFIG_DIR: CONFIG_DIR,
+    MUSED_DATA_DIR: DATA_DIR,
+    MUSED_DOWNLOAD_DIR: FILES_DIR,
+  };
+}
+
+async function fileExistsRegular(filePath) {
+  try {
+    const stat = await fs.lstat(filePath);
+    return stat.isFile() && !stat.isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+async function sha256File(filePath) {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash("sha256");
+    const stream = createReadStream(filePath);
+    stream.on("data", (chunk) => hash.update(chunk));
+    stream.on("error", reject);
+    stream.on("end", () => resolve(hash.digest("hex")));
+  });
+}
+
+function runCommand(command, args, opts = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      cwd: opts.cwd,
+      env: opts.env || process.env,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    const timer =
+      opts.timeoutMs && opts.timeoutMs > 0
+        ? setTimeout(() => {
+            timedOut = true;
+            child.kill();
+          }, opts.timeoutMs)
+        : null;
+
+    child.stdout.on("data", (chunk) => {
+      stdout = (stdout + chunk.toString("utf8")).slice(-SIGN_IN_OUTPUT_CAP);
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr = (stderr + chunk.toString("utf8")).slice(-SIGN_IN_OUTPUT_CAP);
+    });
+    child.on("error", (err) => {
+      if (timer) clearTimeout(timer);
+      reject(err);
+    });
+    child.on("close", (code) => {
+      if (timer) clearTimeout(timer);
+      if (timedOut) {
+        reject(new Error(`command '${command}' timed out after ${opts.timeoutMs}ms`));
+        return;
+      }
+      resolve({ code, stdout, stderr });
+    });
+  });
+}
+
+async function downloadFile(url, destPath) {
+  // Prefer `curl` when present so standard HTTPS_PROXY / ALL_PROXY env vars work out of the box.
+  try {
+    const res = await runCommand(
+      "curl",
+      [
+        "-fsSL",
+        "--proto",
+        "=https",
+        "--max-time",
+        String(Math.ceil(DOWNLOAD_TIMEOUT_MS / 1000)),
+        "--max-filesize",
+        String(MAX_ARCHIVE_BYTES),
+        "-o",
+        destPath,
+        url,
+      ],
+      { timeoutMs: DOWNLOAD_TIMEOUT_MS + 5_000 },
+    );
+    if (res.code === 0 && (await fileExistsRegular(destPath))) {
+      return;
+    }
+    throw new Error(res.stderr.trim() || `curl exited with code ${res.code}`);
+  } catch (err) {
+    await fs.rm(destPath, { force: true }).catch(() => {});
+    // Fall back to Node's built-in fetch when curl is missing or fails (e.g. older curl flags/TLS).
+    if (!err) {
+      throw new Error(`failed to download ${url}`);
+    }
+  }
+
+  const response = await fetch(url, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} downloading ${url}`);
+  }
+  const contentLen = Number(response.headers.get("content-length") || 0);
+  if (contentLen > MAX_ARCHIVE_BYTES) {
+    throw new Error(`mused archive exceeds ${MAX_ARCHIVE_BYTES} byte safety ceiling`);
+  }
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of response.body || []) {
+    total += chunk.length;
+    if (total > MAX_ARCHIVE_BYTES) {
+      throw new Error(`mused archive exceeds ${MAX_ARCHIVE_BYTES} byte safety ceiling`);
+    }
+    chunks.push(chunk);
+  }
+  await fs.writeFile(destPath, Buffer.concat(chunks), { mode: 0o600 });
+}
+
+async function findBinaryRecursive(dir, binName, maxDepth = 4) {
+  if (maxDepth < 0) return null;
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isSymbolicLink()) continue;
+    if (entry.isFile() && entry.name === binName) {
+      return full;
+    }
+    if (entry.isDirectory()) {
+      const found = await findBinaryRecursive(full, binName, maxDepth - 1);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+async function extractArchive(archivePath, archiveKind, extractDir) {
+  await fs.mkdir(extractDir, { recursive: true, mode: 0o700 });
+  if (archiveKind === "tar.gz") {
+    const res = await runCommand("tar", ["-xzf", archivePath, "-C", extractDir], {
+      timeoutMs: 60_000,
+    });
+    if (res.code !== 0) {
+      throw new Error(`failed to extract tar.gz: ${res.stderr.trim() || `exit ${res.code}`}`);
+    }
+    return;
+  }
+  if (archiveKind === "zip") {
+    const psCmd = `Expand-Archive -LiteralPath '${archivePath.replace(/'/g, "''")}' -DestinationPath '${extractDir.replace(/'/g, "''")}' -Force`;
+    const res = await runCommand(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", psCmd],
+      { timeoutMs: 60_000 },
+    );
+    if (res.code !== 0) {
+      throw new Error(`failed to extract zip: ${res.stderr.trim() || `exit ${res.code}`}`);
+    }
+    return;
+  }
+  throw new Error(`unsupported archive format: ${archiveKind}`);
+}
+
+let inFlightInstall = null;
+
+async function installManagedMused(build) {
+  const versionDir = path.join(MANAGED_BIN_ROOT, `v${MUSED_VERSION}`);
+  const targetBin = path.join(versionDir, build.binName);
+  if (await fileExistsRegular(targetBin)) {
+    return targetBin;
+  }
+
+  await fs.mkdir(MANAGED_BIN_ROOT, { recursive: true, mode: 0o700 });
+  const stagingDir = path.join(MANAGED_BIN_ROOT, `.staging-${crypto.randomUUID()}`);
+  const archivePath = path.join(stagingDir, build.file);
+  const extractDir = path.join(stagingDir, "extract");
+
+  await fs.mkdir(stagingDir, { recursive: true, mode: 0o700 });
+  try {
+    const url = `${MUSED_RELEASE_BASE}/${build.file}`;
+    await downloadFile(url, archivePath);
+
+    const actualSha = await sha256File(archivePath);
+    if (actualSha !== build.sha256) {
+      throw new Error(
+        `SHA-256 mismatch for ${build.file} (expected ${build.sha256}, got ${actualSha})`,
+      );
+    }
+
+    await extractArchive(archivePath, build.archive, extractDir);
+    const extractedBin = await findBinaryRecursive(extractDir, build.binName);
+    if (!extractedBin) {
+      throw new Error(`extracted archive ${build.file} did not contain ${build.binName}`);
+    }
+
+    await fs.mkdir(versionDir, { recursive: true, mode: 0o700 });
+    if (process.platform !== "win32") {
+      await fs.chmod(extractedBin, 0o755);
+    }
+
+    const tmpDest = path.join(versionDir, `.${build.binName}.${crypto.randomUUID()}`);
+    await fs.copyFile(extractedBin, tmpDest);
+    if (process.platform !== "win32") {
+      await fs.chmod(tmpDest, 0o755);
+    }
+    try {
+      await fs.rename(tmpDest, targetBin);
+    } catch (renameErr) {
+      await fs.rm(tmpDest, { force: true }).catch(() => {});
+      if (!(await fileExistsRegular(targetBin))) {
+        throw renameErr;
+      }
+    }
+    return targetBin;
+  } finally {
+    await fs.rm(stagingDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+async function ensureMusedBinary() {
+  const customPath = nonEmptyStr(process.env.MUSED_BIN);
+  if (customPath) {
+    return customPath;
+  }
+
+  const key = `${process.platform}-${process.arch}`;
+  const build = MUSED_BUILDS[key];
+  if (!build) {
+    throw new Error(
+      `Unsupported platform for automatic mused download (${key}). Install mused manually and set musedPath in Muse plugin settings.`,
+    );
+  }
+
+  const cachedBin = path.join(MANAGED_BIN_ROOT, `v${MUSED_VERSION}`, build.binName);
+  if (await fileExistsRegular(cachedBin)) {
+    return cachedBin;
+  }
+
+  if (!inFlightInstall) {
+    inFlightInstall = installManagedMused(build).finally(() => {
+      inFlightInstall = null;
+    });
+  }
+  try {
+    return await inFlightInstall;
+  } catch (err) {
+    const detail = err && err.message ? err.message : String(err);
+    throw new Error(
+      `unreachable: Failed to download and verify mused v${MUSED_VERSION}: ${detail}. You can also install mused manually and set musedPath in Muse plugin settings.`,
+    );
+  }
+}
+
+function extractCliError(output) {
+  const start = output.indexOf("{");
+  if (start < 0) return null;
+  try {
+    const parsed = asObj(JSON.parse(output.slice(start)));
+    return nonEmptyStr(parsed.error) || nonEmptyStr(parsed.message);
+  } catch {
+    return null;
+  }
+}
+
+async function runBrowserSignIn(binPath, timeoutSeconds) {
+  await Promise.all([
+    fs.mkdir(CONFIG_DIR, { recursive: true, mode: 0o700 }),
+    fs.mkdir(DATA_DIR, { recursive: true, mode: 0o700 }),
+    fs.mkdir(FILES_DIR, { recursive: true, mode: 0o700 }),
+  ]);
+
+  const secs = Math.max(20, Math.min(75, Math.trunc(timeoutSeconds)));
+  const res = await runCommand(
+    binPath,
+    ["--json", "login", "--no-attach", "--timeout", String(secs)],
+    {
+      cwd: FILES_DIR,
+      env: buildMusedEnv(),
+      timeoutMs: (secs + 5) * 1000,
+    },
+  );
+  // Exit code 5 means credentials were saved before the sleeping remote VM finished waking.
+  if (res.code === 0 || res.code === 5) {
+    return;
+  }
+  const reason =
+    extractCliError(res.stdout) ||
+    extractCliError(res.stderr) ||
+    (res.stderr.trim().split("\n").at(-1) || "").trim();
+  if (/\bbrowser\b.*\b(?:not found|no |install)|no (?:chrom|supported browser)|\bdisplay\b/i.test(reason)) {
+    throw new Error(
+      `signed_out: Browser sign-in could not open on this host (${reason}). Complete sign-in on a machine with a browser or run \`MUSED_CONFIG_DIR="${CONFIG_DIR}" "${binPath}" login\`.`,
+    );
+  }
+  throw new Error(
+    `signed_out: ${reason || "Muse browser sign-in did not complete. Click Connect again to retry."}`,
+  );
+}
+
+async function readSavedVmId() {
+  try {
+    const raw = await fs.readFile(AUTH_FILE_PATH, "utf8");
+    return stableId(asObj(JSON.parse(raw)).vm_id);
+  } catch {
+    return null;
+  }
+}
+
 function classifyMuseError(answer) {
   if (answer.ok !== false) return null;
   const code = String(answer.code || "").toLowerCase();
@@ -137,20 +494,19 @@ class MusedRpcClient {
     this.growingSignatures = new Map();
   }
 
-  resolveBinary() {
-    const configured = nonEmptyStr(process.env.MUSED_BIN);
-    return configured || "mused";
-  }
-
   async ensureStarted() {
     if (this.child && !this.child.killed && this.child.exitCode === null) {
       return;
     }
-    await fs.mkdir(FILES_DIR, { recursive: true, mode: 0o700 });
-    const bin = this.resolveBinary();
+    await Promise.all([
+      fs.mkdir(CONFIG_DIR, { recursive: true, mode: 0o700 }),
+      fs.mkdir(DATA_DIR, { recursive: true, mode: 0o700 }),
+      fs.mkdir(FILES_DIR, { recursive: true, mode: 0o700 }),
+    ]);
+    const bin = await ensureMusedBinary();
     const child = spawn(bin, ["mcp", "--enable-raw"], {
       cwd: FILES_DIR,
-      env: process.env,
+      env: buildMusedEnv(),
       stdio: ["pipe", "pipe", "ignore"],
     });
     this.child = child;
@@ -170,7 +526,7 @@ class MusedRpcClient {
     child.on("error", (err) => {
       const hint =
         err && err.code === "ENOENT"
-          ? `Muse CLI ('${bin}') was not found on PATH. Install mused and run 'mused login', or set musedPath in plugin settings.`
+          ? `Muse binary ('${bin}') could not be executed. Check musedPath in Muse plugin settings.`
           : String(err && err.message ? err.message : err);
       failAll(hint);
     });
@@ -205,7 +561,7 @@ class MusedRpcClient {
       {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "vibex-muse-assistant", version: "0.1.0" },
+        clientInfo: { name: "vibex-muse-assistant", version: "0.1.2" },
       },
       CALL_TIMEOUT_MS,
     );
@@ -269,10 +625,15 @@ class MusedRpcClient {
     return res.result;
   }
 
-  close() {
+  reset() {
     if (this.child && !this.child.killed) {
       this.child.kill();
     }
+    this.child = null;
+  }
+
+  close() {
+    this.reset();
   }
 }
 
@@ -554,18 +915,30 @@ function parsePendingApprovals(answer, belongsFn) {
 }
 
 async function handleVerifyAccount() {
-  const status = await muse.callTool("muse_status", { check_vm: true }, CALL_TIMEOUT_MS, false);
+  const startedAt = Date.now();
+  const binPath = await ensureMusedBinary();
+
+  let status = await muse.callTool("muse_status", { check_vm: true }, CALL_TIMEOUT_MS, false);
+  if (status.authenticated !== true) {
+    // Launch interactive browser sign-in automatically during explicit Connect/Reconnect.
+    muse.reset();
+    const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
+    const remainingSec = Math.max(20, Math.min(70, 82 - elapsedSec));
+    await runBrowserSignIn(binPath, remainingSec);
+    status = await muse.callTool("muse_status", { check_vm: true }, CALL_TIMEOUT_MS, false);
+  }
   if (status.authenticated !== true) {
     throw new Error(
       "signed_out: " +
         (nonEmptyStr(status.auth_error) ||
-          "Not signed in to Muse. Run `mused login` in your terminal first, then connect again."),
+          "Not signed in to Muse. Please complete browser login and try connecting again."),
     );
   }
   const identity = asObj(status.identity);
   const user = { ...identity, ...asObj(identity.user) };
   let remoteAccountId =
     stableId(status.vm_id) ||
+    (await readSavedVmId()) ||
     stableId(user.user_id) ||
     stableId(user.id) ||
     stableId(user.email);
@@ -819,8 +1192,17 @@ function writeResponse(payload) {
 }
 
 const stdinRl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+let stdinClosed = false;
+let inFlightRequests = 0;
 
-stdinRl.on("line", async (line) => {
+function maybeExit() {
+  if (stdinClosed && inFlightRequests === 0) {
+    muse.close();
+    process.exit(0);
+  }
+}
+
+stdinRl.on("line", (line) => {
   const trimmed = line.trim();
   if (!trimmed) return;
   let req;
@@ -840,7 +1222,7 @@ stdinRl.on("line", async (line) => {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "vibex-muse-assistant", version: "0.1.0" },
+          serverInfo: { name: "vibex-muse-assistant", version: "0.1.2" },
         },
       });
     }
@@ -886,31 +1268,38 @@ stdinRl.on("line", async (line) => {
       }
       return;
     }
-    try {
-      const result = await handler(args);
-      if (id !== undefined) {
-        writeResponse({
-          jsonrpc: "2.0",
-          id,
-          result: {
-            structuredContent: result,
-            content: [{ type: "text", text: JSON.stringify(result) }],
-          },
-        });
-      }
-    } catch (err) {
-      const message = err && err.message ? err.message : String(err);
-      if (id !== undefined) {
-        writeResponse({
-          jsonrpc: "2.0",
-          id,
-          result: {
-            isError: true,
-            content: [{ type: "text", text: message }],
-          },
-        });
-      }
-    }
+    inFlightRequests += 1;
+    Promise.resolve()
+      .then(() => handler(args))
+      .then((result) => {
+        if (id !== undefined) {
+          writeResponse({
+            jsonrpc: "2.0",
+            id,
+            result: {
+              structuredContent: result,
+              content: [{ type: "text", text: JSON.stringify(result) }],
+            },
+          });
+        }
+      })
+      .catch((err) => {
+        const message = err && err.message ? err.message : String(err);
+        if (id !== undefined) {
+          writeResponse({
+            jsonrpc: "2.0",
+            id,
+            result: {
+              isError: true,
+              content: [{ type: "text", text: message }],
+            },
+          });
+        }
+      })
+      .finally(() => {
+        inFlightRequests -= 1;
+        maybeExit();
+      });
     return;
   }
 
@@ -924,8 +1313,8 @@ stdinRl.on("line", async (line) => {
 });
 
 stdinRl.on("close", () => {
-  muse.close();
-  process.exit(0);
+  stdinClosed = true;
+  maybeExit();
 });
 
 process.on("SIGTERM", () => {

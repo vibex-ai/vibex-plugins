@@ -4,15 +4,16 @@ Connect your [Muse](https://muse.ai) cloud assistant into Vibex Bot Space with f
 
 ## What you can do
 
+- **Zero manual CLI setup**: On first connect, the plugin automatically downloads and SHA-256-verifies the pinned `mused v0.2.2` companion binary into an isolated cache directory and launches browser sign-in when needed.
 - **Create & switch threads**: Sync your primary Muse conversation and spin up new cloud threads directly from Bot Space.
 - **Images & file attachments**: Send images to Muse and download remote files safely inside an isolated per-account directory.
 - **Egress approvals in Needs you**: Review and allow/deny Muse's external network requests (`Allow once`, `Always allow`, `Deny`) right inside Vibex.
 - **Sleep-aware polling**: Automatically checks whether your Muse VM is asleep before polling so idle background checks never wake your cloud VM unnecessarily.
 
-## Prerequisites & Getting started
+## Getting started
 
-1. Install the `mused` companion CLI and sign in once via `mused login` (if `mused` is not on your `PATH`, set `musedPath` in **Settings → Plugins → Muse → Configure**).
-2. Install **Muse** from **Settings → Plugins → Discover**.
-3. Open **Bot Space**, click **`+` → Connect Cloud Assistant**, select **Muse**, and click **Connect Muse**.
+1. Install **Muse** from **Settings → Plugins → Discover** (under **Bot Extensions**).
+2. Open **Bot Space**, click **`+` → Connect Cloud Assistant**, select **Muse**, and click **Connect Muse**.
+3. The plugin automatically fetches and verifies `mused v0.2.2` (macOS, Linux, Windows) and opens your browser to sign in to Muse. (You can optionally set `musedPath` in plugin settings to use a custom local binary.)
 
-> **Security**: The connector subprocess runs strictly inside an isolated `<vibex_home>/cloud-assistants/<account_id>/` directory with zero access to your local project workspaces, Git repositories, or model credentials.
+> **Security**: Each Muse account stores its sign-in and media files strictly inside `<vibex_home>/cloud-assistants/<account_id>/` with zero access to your local project workspaces, Git repositories, or model credentials.

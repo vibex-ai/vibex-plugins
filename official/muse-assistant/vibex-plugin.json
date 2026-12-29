@@ -10,7 +10,7 @@
     "zh-TW": "Muse",
     "ja": "Muse"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minVibexVersion": "0.2.0",
   "publisher": "vibex-ai",
   "license": "MIT",
@@ -58,7 +58,7 @@
       {
         "id": "muse",
         "displayName": "Muse",
-        "description": "Connect your Muse cloud assistant via the local mused companion CLI (threads, images, attachments, approvals, and sleep-aware polling).",
+        "description": "Connect your Muse cloud assistant into Bot Space — automatically downloads and verifies mused v0.2.2 on first connect and opens browser sign-in.",
         "icon": "assets/icon.svg",
         "auth": {
           "kind": "plugin_guided",
@@ -106,11 +106,11 @@
             "zh-TW": "mused 執行檔路徑（選填）",
             "ja": "mused バイナリパス（任意）"
           },
-          "description": "Leave blank to resolve `mused` from your system PATH, or specify an explicit executable path.",
+          "description": "Leave blank to automatically download and SHA-256 verify mused v0.2.2 on first connect, or specify a custom local executable path.",
           "descriptionLocales": {
-            "zh-CN": "留空则自动从系统 PATH 查找 `mused`，也可填写完整可执行文件路径。",
-            "zh-TW": "留空則自動從系統 PATH 尋找 `mused`，亦可填寫完整執行檔路徑。",
-            "ja": "空欄の場合はシステムの PATH から `mused` を解決します。任意の実行ファイルパスも指定できます。"
+            "zh-CN": "留空则首次连接时自动下载并 SHA-256 校验 mused v0.2.2，无需手动安装；也可填写自定义本地路径。",
+            "zh-TW": "留空則首次連線時自動下載並 SHA-256 校驗 mused v0.2.2，無需手動安裝；亦可填寫自訂本機路徑。",
+            "ja": "空欄の場合は初回接続時に mused v0.2.2 を自動ダウンロード・SHA-256 検証します。任意のローカルパスも指定可能です。"
           },
           "default": ""
         }
