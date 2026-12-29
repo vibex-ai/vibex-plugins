@@ -10,7 +10,7 @@
     "zh-TW": "Manus",
     "ja": "Manus"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minVibexVersion": "0.2.0",
   "publisher": "vibex-ai",
   "license": "MIT",
@@ -25,11 +25,12 @@
     "en": "README.md",
     "zh-CN": "README.zh-CN.md"
   },
-  "category": "connector",
+  "category": "bot_extension",
   "tags": [
     "manus",
     "cloud-assistant",
     "bot",
+    "bot-extension",
     "connector",
     "api-v2",
     "official"

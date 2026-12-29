@@ -6,9 +6,9 @@ Official Vibex themes, native UI panels, connectors, IM channel bridges, MCP bun
 
 | Slug | Version | Category | Key Primitives Showcased |
 | --- | --- | --- | --- |
-| `manus-assistant` | `0.1.0` | `connector` | `contributes.cloudAssistants`, Manus Open API v2, Subtasks, Needs You Approvals |
-| `muse-assistant` | `0.1.0` | `connector` | `contributes.cloudAssistants`, Isolated stdio MCP, Multi-Thread, Egress Approvals, Asleep Check |
-| `dots-assistant` | `0.1.0` | `connector` | `contributes.cloudAssistants`, Isolated stdio MCP, ChatGPT Dots Sync, Echo Dedup |
+| `manus-assistant` | `0.1.1` | `bot_extension` | `contributes.cloudAssistants`, Manus Open API v2, Subtasks, Needs You Approvals |
+| `muse-assistant` | `0.1.1` | `bot_extension` | `contributes.cloudAssistants`, Isolated stdio MCP, Multi-Thread, Egress Approvals, Asleep Check |
+| `dots-assistant` | `0.1.1` | `bot_extension` | `contributes.cloudAssistants`, Isolated stdio MCP, ChatGPT Dots Sync, Echo Dedup |
 | `linear-connector` | `0.1.1` | `connector` | OAuth 2.0 PKCE + API Key, GraphQL, HMAC Webhook, `git.committed` Hooks, Warm Pool |
 | `sentry-connector` | `0.1.2` | `connector` | Cloud + Self-Hosted `privateHosts`, Keychain Proxy, `schedules` Polling, HMAC Webhook |
 | `jira-confluence-connector` | `0.1.2` | `connector` | Enterprise LAN `privateHosts` + Atlassian Cloud, Dual Auth, ADF/XHTML -> Markdown |
