@@ -208,6 +208,40 @@ test("offline build signs catalog and advisories with Ed25519 and detects tamper
     const catalogSig = fs.readFileSync(path.join(outDir, "catalog.v1.json.sig"), "utf8");
     assert.equal(verifyPayloadSignature(catalogBytes, catalogSig, pubRawB64), true);
 
+    const catalogEnvelope = JSON.parse(
+      fs.readFileSync(path.join(outDir, "catalog.v1.signed.json"), "utf8"),
+    );
+    assert.equal(catalogEnvelope.schemaVersion, 1);
+    assert.equal(catalogEnvelope.algorithm, "ed25519");
+    assert.equal(catalogEnvelope.signature, catalogSig.trim());
+    assert.equal(catalogEnvelope.payload, catalogBytes.toString("utf8"));
+    assert.equal(
+      verifyPayloadSignature(
+        Buffer.from(catalogEnvelope.payload, "utf8"),
+        catalogEnvelope.signature,
+        pubRawB64,
+      ),
+      true,
+    );
+
+    const advisoriesBytes = fs.readFileSync(path.join(outDir, "advisories.v1.json"));
+    const advisoriesSig = fs.readFileSync(path.join(outDir, "advisories.v1.json.sig"), "utf8");
+    const advisoriesEnvelope = JSON.parse(
+      fs.readFileSync(path.join(outDir, "advisories.v1.signed.json"), "utf8"),
+    );
+    assert.equal(advisoriesEnvelope.schemaVersion, 1);
+    assert.equal(advisoriesEnvelope.algorithm, "ed25519");
+    assert.equal(advisoriesEnvelope.signature, advisoriesSig.trim());
+    assert.equal(advisoriesEnvelope.payload, advisoriesBytes.toString("utf8"));
+    assert.equal(
+      verifyPayloadSignature(
+        Buffer.from(advisoriesEnvelope.payload, "utf8"),
+        advisoriesEnvelope.signature,
+        pubRawB64,
+      ),
+      true,
+    );
+
     const tampered = Buffer.from(catalogBytes);
     tampered[0] ^= 0x01;
     assert.equal(verifyPayloadSignature(tampered, catalogSig, pubRawB64), false);

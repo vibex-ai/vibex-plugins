@@ -568,6 +568,26 @@ async function indexSingleRepository(repoMeta, advisories, token, repoCache = ne
 
 const TRUST_TIER_RANK = { official: 3, verified: 2, community: 1 };
 
+/**
+ * Wraps raw signed JSON bytes and their Base64 Ed25519 signature into a single
+ * atomic CDN-cacheable envelope (`*.signed.json`) so payload and signature can
+ * never skew across multi-tier CDN caches.
+ */
+export function buildSignedFeedEnvelope(rawJson, signatureB64) {
+  return (
+    JSON.stringify(
+      {
+        schemaVersion: 1,
+        algorithm: "ed25519",
+        signature: String(signatureB64).trim(),
+        payload: String(rawJson),
+      },
+      null,
+      2,
+    ) + "\n"
+  );
+}
+
 export async function buildDistArtifacts({
   repoRoot,
   outDir,
@@ -663,6 +683,16 @@ export async function buildDistArtifacts({
     const advisoriesSig = signPayload(Buffer.from(advisoriesJson, "utf8"), signingKey);
     fs.writeFileSync(path.join(outDir, "catalog.v1.json.sig"), catalogSig + "\n", "utf8");
     fs.writeFileSync(path.join(outDir, "advisories.v1.json.sig"), advisoriesSig + "\n", "utf8");
+    fs.writeFileSync(
+      path.join(outDir, "catalog.v1.signed.json"),
+      buildSignedFeedEnvelope(catalogJson, catalogSig),
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(outDir, "advisories.v1.signed.json"),
+      buildSignedFeedEnvelope(advisoriesJson, advisoriesSig),
+      "utf8",
+    );
     signed = true;
   }
 
