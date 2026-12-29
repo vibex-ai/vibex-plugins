@@ -3,8 +3,12 @@
  * Official Vibex Muse Cloud Assistant stdio MCP bridge (Node.js 22+, zero dependencies).
  *
  * Bridges Vibex's provider-neutral Cloud Assistant tool contract onto a local
- * `mused mcp --enable-raw` subprocess running inside Vibex's isolated per-account
- * directory (`VIBEX_CLOUD_ACCOUNT_DIR`), with zero access to project workspaces.
+ * `mused` companion binary running strictly inside Vibex's isolated per-account
+ * directory (`VIBEX_CLOUD_ACCOUNT_DIR`), with zero access to project workspaces:
+ * - `mused mcp --enable-raw` for status, threads, history, file upload/download,
+ *   and egress approval APIs
+ * - `mused acp --mode ask` (with local fs/terminal/context/skills disabled) for
+ *   real-time token-by-token streaming over Muse's `chat.subscribe` delta stream
  *
  * On first use, automatically downloads and SHA-256-verifies the pinned `mused`
  * companion binary into a shared cache under the cloud-assistants runtime root
@@ -18,44 +22,47 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import readline from "node:readline";
 
+const PLUGIN_VERSION = "0.1.3";
 const CALL_TIMEOUT_MS = 60_000;
 const SLOW_TIMEOUT_MS = 180_000;
 const DOWNLOAD_TIMEOUT_MS = 120_000;
+const ACP_DISPATCH_GRACE_MS = 700;
 const MAX_ARCHIVE_BYTES = 64 * 1024 * 1024;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const SIGN_IN_OUTPUT_CAP = 64 * 1024;
+const MAX_STREAM_ALIASES = 500;
 
-const MUSED_VERSION = "0.2.2";
+const MUSED_VERSION = "0.3.1";
 const MUSED_RELEASE_BASE = `https://github.com/yodeput/mused/releases/download/v${MUSED_VERSION}`;
 
 const MUSED_BUILDS = {
   "darwin-arm64": {
     file: `mused-${MUSED_VERSION}-aarch64-apple-darwin.tar.gz`,
-    sha256: "e10d2e633cffecee644d9a26ffb3f65b13591c68a7d9fa0605228413b3653243",
+    sha256: "be704afb373bb56acba550db5b9127fb1b3ebdbb39e4f4f020c592468483b7fe",
     archive: "tar.gz",
     binName: "mused",
   },
   "darwin-x64": {
     file: `mused-${MUSED_VERSION}-x86_64-apple-darwin.tar.gz`,
-    sha256: "18ee583ae082c5ab613d76ed32213eb8ff57f72f564b23f3e33390f167c78c8b",
+    sha256: "119b1eb85b218ba0021b08485f1e88947e948c8c4997382d70f61cca6f280f47",
     archive: "tar.gz",
     binName: "mused",
   },
   "linux-arm64": {
     file: `mused-${MUSED_VERSION}-aarch64-unknown-linux-musl.tar.gz`,
-    sha256: "2879228d7382de3f2673e994bd443e751ac8d1ffec1e4b15a7e3ddb2b91be388",
+    sha256: "6fe5b4619232acb8a2d2e16d7909bbcdfd1337c6ba4ac21a9b1fc40b35f53426",
     archive: "tar.gz",
     binName: "mused",
   },
   "linux-x64": {
     file: `mused-${MUSED_VERSION}-x86_64-unknown-linux-musl.tar.gz`,
-    sha256: "0f559c9764283dcb36196456ed5d6dfdaa975f5ab9f51597d533e1e9660e1b5f",
+    sha256: "406309ed44c237478bab2125ae113c3201805cffa9563c9bc56cae443b253233",
     archive: "tar.gz",
     binName: "mused",
   },
   "win32-x64": {
     file: `mused-${MUSED_VERSION}-x86_64-pc-windows-msvc.zip`,
-    sha256: "016295790a44ce27eec44bf512f055885d3a5b2f0c2a7c809d0e3fefc5cbc0e1",
+    sha256: "d0cc85d007ba4c68207715a817f1e6f667493a4b23c154ad98d31d2f8144eaab",
     archive: "zip",
     binName: "mused.exe",
   },
@@ -78,23 +85,39 @@ const MIME_TO_EXT = {
   "image/jpg": ".jpg",
   "image/webp": ".webp",
   "image/gif": ".gif",
+  "image/bmp": ".bmp",
+  "image/avif": ".avif",
+  "image/heic": ".heic",
+  "image/heif": ".heif",
+  "image/tiff": ".tiff",
+  "image/svg+xml": ".svg",
 };
 
 const EXT_TO_MIME = {
   png: "image/png",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
+  jfif: "image/jpeg",
   webp: "image/webp",
   gif: "image/gif",
+  bmp: "image/bmp",
+  avif: "image/avif",
+  heic: "image/heic",
+  heif: "image/heif",
+  tif: "image/tiff",
+  tiff: "image/tiff",
+  svg: "image/svg+xml",
 };
 
-const UPLOADED_MARKER_RE = /\n*\[Attached (?:image|file): [^\]\n]*\]\s*$/;
+const ATTACHED_MARKER_GLOBAL_RE = /\[Attached (image|file): ([^\]\n]+)\]/g;
+const TRAILING_ATTACHED_MARKERS_RE = /(?:\n*\[Attached (?:image|file): [^\]\n]*\])+\s*$/;
 
 const ACCOUNT_DIR = process.env.VIBEX_CLOUD_ACCOUNT_DIR || process.cwd();
 const CONFIG_DIR = path.join(ACCOUNT_DIR, "config");
 const DATA_DIR = path.join(ACCOUNT_DIR, "data");
 const FILES_DIR = path.join(ACCOUNT_DIR, "files");
 const AUTH_FILE_PATH = path.join(CONFIG_DIR, "accounts", "default", "auth.json");
+const STREAM_ALIASES_PATH = path.join(DATA_DIR, "stream-aliases.json");
 const MANAGED_BIN_ROOT = path.join(path.dirname(ACCOUNT_DIR), ".bin", "mused");
 
 function asObj(val) {
@@ -151,6 +174,32 @@ function buildMusedEnv() {
     MUSED_DATA_DIR: DATA_DIR,
     MUSED_DOWNLOAD_DIR: FILES_DIR,
   };
+}
+
+function buildMusedAcpEnv() {
+  return {
+    ...buildMusedEnv(),
+    MUSED_SESSION_ISOLATION: "0",
+    MUSED_AUTO_CONTEXT_FILES: "0",
+    MUSED_AUTO_SKILLS_CATALOG: "0",
+    MUSED_AUTO_OPEN_BROWSER_PREVIEW: "0",
+    MUSED_DESKTOP_TOOLS: "0",
+    MUSED_MCP_INHERIT_DESKTOP_ENV: "0",
+    MUSED_APPEND_PROMPT: "",
+  };
+}
+
+async function ensureAccountDirs() {
+  await Promise.all([
+    fs.mkdir(CONFIG_DIR, { recursive: true, mode: 0o700 }),
+    fs.mkdir(DATA_DIR, { recursive: true, mode: 0o700 }),
+    fs.mkdir(FILES_DIR, { recursive: true, mode: 0o700 }),
+  ]);
+  try {
+    return await fs.realpath(FILES_DIR);
+  } catch {
+    return FILES_DIR;
+  }
 }
 
 async function fileExistsRegular(filePath) {
@@ -236,7 +285,6 @@ async function downloadFile(url, destPath) {
     throw new Error(res.stderr.trim() || `curl exited with code ${res.code}`);
   } catch (err) {
     await fs.rm(destPath, { force: true }).catch(() => {});
-    // Fall back to Node's built-in fetch when curl is missing or fails (e.g. older curl flags/TLS).
     if (!err) {
       throw new Error(`failed to download ${url}`);
     }
@@ -410,18 +458,14 @@ function extractCliError(output) {
 }
 
 async function runBrowserSignIn(binPath, timeoutSeconds) {
-  await Promise.all([
-    fs.mkdir(CONFIG_DIR, { recursive: true, mode: 0o700 }),
-    fs.mkdir(DATA_DIR, { recursive: true, mode: 0o700 }),
-    fs.mkdir(FILES_DIR, { recursive: true, mode: 0o700 }),
-  ]);
+  const realFilesDir = await ensureAccountDirs();
 
   const secs = Math.max(20, Math.min(75, Math.trunc(timeoutSeconds)));
   const res = await runCommand(
     binPath,
     ["--json", "login", "--no-attach", "--timeout", String(secs)],
     {
-      cwd: FILES_DIR,
+      cwd: realFilesDir,
       env: buildMusedEnv(),
       timeoutMs: (secs + 5) * 1000,
     },
@@ -482,6 +526,80 @@ function sanitizeRemotePath(value) {
   return cleaned;
 }
 
+function sanitizeStagedImageName(filename, mimeType) {
+  const mime = String(mimeType || "image/png").trim().toLowerCase();
+  const fallbackExt = MIME_TO_EXT[mime] || ".png";
+  const rawBase = nonEmptyStr(filename) ? path.basename(filename) : "";
+  const rawExt = path.extname(rawBase).toLowerCase();
+  const ext = EXT_TO_MIME[rawExt.replace(/^\./, "")] ? rawExt : fallbackExt;
+  const rawStem = rawBase ? path.basename(rawBase, path.extname(rawBase)) : "image";
+  const safeStem =
+    rawStem
+      .replace(/[^A-Za-z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48) || "image";
+  const shortId = crypto.randomUUID().slice(0, 8);
+  return `out-${shortId}-${safeStem}${ext}`;
+}
+
+/**
+ * Persistent remote-message-ID -> live-stream-message-ID alias map so that
+ * messages streamed via `mused acp` reconcile seamlessly in-place with the
+ * authoritative `muse_history` row without creating duplicate timeline items.
+ */
+class StreamAliasStore {
+  constructor(filePath) {
+    this.filePath = filePath;
+    this.loaded = false;
+    this.map = new Map();
+  }
+
+  async ensureLoaded() {
+    if (this.loaded) return;
+    this.loaded = true;
+    try {
+      const raw = await fs.readFile(this.filePath, "utf8");
+      const parsed = asObj(JSON.parse(raw));
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof k === "string" && typeof v === "string" && k && v) {
+          this.map.set(k, v);
+        }
+      }
+    } catch {
+      // Fresh account with no alias file yet.
+    }
+  }
+
+  resolve(remoteId) {
+    return this.map.get(remoteId) || remoteId;
+  }
+
+  async bind(remoteId, liveId) {
+    if (!remoteId || !liveId || remoteId === liveId) return;
+    await this.ensureLoaded();
+    if (this.map.has(remoteId)) {
+      this.map.delete(remoteId);
+    }
+    this.map.set(remoteId, liveId);
+    while (this.map.size > MAX_STREAM_ALIASES) {
+      const oldest = this.map.keys().next().value;
+      if (oldest === undefined) break;
+      this.map.delete(oldest);
+    }
+    try {
+      await fs.mkdir(path.dirname(this.filePath), { recursive: true, mode: 0o700 });
+      const tmp = `${this.filePath}.${crypto.randomUUID()}.tmp`;
+      const obj = Object.fromEntries(this.map.entries());
+      await fs.writeFile(tmp, JSON.stringify(obj), { mode: 0o600 });
+      await fs.rename(tmp, this.filePath);
+    } catch {
+      // Best-effort persistence.
+    }
+  }
+}
+
+const streamAliases = new StreamAliasStore(STREAM_ALIASES_PATH);
+
 class MusedRpcClient {
   constructor() {
     this.child = null;
@@ -498,14 +616,10 @@ class MusedRpcClient {
     if (this.child && !this.child.killed && this.child.exitCode === null) {
       return;
     }
-    await Promise.all([
-      fs.mkdir(CONFIG_DIR, { recursive: true, mode: 0o700 }),
-      fs.mkdir(DATA_DIR, { recursive: true, mode: 0o700 }),
-      fs.mkdir(FILES_DIR, { recursive: true, mode: 0o700 }),
-    ]);
+    const realFilesDir = await ensureAccountDirs();
     const bin = await ensureMusedBinary();
     const child = spawn(bin, ["mcp", "--enable-raw"], {
-      cwd: FILES_DIR,
+      cwd: realFilesDir,
       env: buildMusedEnv(),
       stdio: ["pipe", "pipe", "ignore"],
     });
@@ -561,7 +675,7 @@ class MusedRpcClient {
       {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "vibex-muse-assistant", version: "0.1.2" },
+        clientInfo: { name: "vibex-muse-assistant", version: PLUGIN_VERSION },
       },
       CALL_TIMEOUT_MS,
     );
@@ -637,7 +751,556 @@ class MusedRpcClient {
   }
 }
 
+function mapAcpToolStatus(raw) {
+  const st = String(raw || "").trim().toLowerCase();
+  if (st === "failed" || st === "error") return "failed";
+  if (st === "completed" || st === "done") return "completed";
+  return "in_progress";
+}
+
+function extractAcpToolContentText(content, locations) {
+  const parts = [];
+  for (const block of asArr(content)) {
+    const rec = asObj(block);
+    const kind = String(rec.type || "").trim().toLowerCase();
+    if (kind === "diff") {
+      const p = nonEmptyStr(rec.path);
+      if (p) parts.push(`Updated ${p}`);
+      continue;
+    }
+    if (kind === "session") {
+      const title = nonEmptyStr(rec.title) || nonEmptyStr(rec.sessionId);
+      if (title) parts.push(`Subagent: ${title}`);
+      continue;
+    }
+    const text =
+      nonEmptyStr(asObj(rec.content).text) || nonEmptyStr(rec.text) || nonEmptyStr(rec.summary);
+    if (text) parts.push(text);
+  }
+  if (parts.length === 0) {
+    const locPaths = asArr(locations)
+      .map((loc) => {
+        const rec = asObj(loc);
+        const p = nonEmptyStr(rec.path);
+        if (!p) return null;
+        return typeof rec.line === "number" ? `${p}:${rec.line}` : p;
+      })
+      .filter(Boolean);
+    if (locPaths.length > 0) {
+      parts.push(locPaths.join(", "));
+    }
+  }
+  return parts.join("\n").trim();
+}
+
+function formatPlanEntriesDetail(entries) {
+  const lines = [];
+  for (const raw of asArr(entries)) {
+    const rec = asObj(raw);
+    const content = nonEmptyStr(rec.content);
+    if (!content) continue;
+    const st = String(rec.status || "pending").trim().toLowerCase();
+    const marker =
+      st === "completed" || st === "done"
+        ? "[x]"
+        : st === "in_progress"
+          ? "[~]"
+          : "[ ]";
+    lines.push(`${marker} ${content}`);
+  }
+  return lines.join("\n");
+}
+
+/**
+ * Isolated `mused acp` streaming client for real-time token-by-token deltas
+ * via Muse's `chat.subscribe` WebSocket lane. Runs strictly inside `FILES_DIR`
+ * with local fs/terminal/context/skills capabilities disabled.
+ */
+class MusedAcpStreamClient {
+  constructor() {
+    this.child = null;
+    this.rl = null;
+    this.nextId = 1;
+    this.pending = new Map();
+    this.liveTurns = new Map(); // convId -> LiveTurnState
+    this.convByMuseSession = new Map(); // museSessionId -> convId
+    this.startPromise = null;
+  }
+
+  async ensureStarted() {
+    if (this.child && !this.child.killed && this.child.exitCode === null) {
+      return;
+    }
+    if (this.startPromise) {
+      return this.startPromise;
+    }
+    this.startPromise = this._start().finally(() => {
+      this.startPromise = null;
+    });
+    return this.startPromise;
+  }
+
+  async _start() {
+    const realFilesDir = await ensureAccountDirs();
+    const bin = await ensureMusedBinary();
+    const child = spawn(bin, ["acp", "--mode", "ask"], {
+      cwd: realFilesDir,
+      env: buildMusedAcpEnv(),
+      stdio: ["pipe", "pipe", "ignore"],
+    });
+    this.child = child;
+    this.pending.clear();
+
+    const failAll = (reason) => {
+      for (const [, entry] of this.pending) {
+        if (entry.timer) clearTimeout(entry.timer);
+        entry.reject(new Error("unreachable: " + reason));
+      }
+      this.pending.clear();
+      if (this.child === child) {
+        this.child = null;
+      }
+    };
+
+    child.on("error", (err) => {
+      failAll(String(err && err.message ? err.message : err));
+    });
+    child.on("exit", (code, signal) => {
+      failAll(`mused acp exited (${signal || code})`);
+    });
+
+    this.rl = readline.createInterface({ input: child.stdout, crlfDelay: Infinity });
+    this.rl.on("line", (line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      let msg;
+      try {
+        msg = JSON.parse(trimmed);
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg !== "object") return;
+
+      // Response to one of our outgoing requests
+      if (msg.id !== undefined && msg.method === undefined) {
+        const entry = this.pending.get(msg.id);
+        if (!entry) return;
+        this.pending.delete(msg.id);
+        if (entry.timer) clearTimeout(entry.timer);
+        if (msg.error) {
+          const errMsg = nonEmptyStr(msg.error.message) || "mused ACP error";
+          const code = Number(msg.error.code);
+          if (code === -32000 && /auth|login|sign/i.test(errMsg)) {
+            entry.reject(new Error("signed_out: " + errMsg));
+          } else {
+            entry.reject(new Error(errMsg));
+          }
+        } else {
+          entry.resolve(msg.result);
+        }
+        return;
+      }
+
+      // Server-initiated notification (`session/update`)
+      if (msg.method === "session/update") {
+        this.handleSessionUpdate(asObj(msg.params));
+        return;
+      }
+
+      // Server-initiated request (`session/request_permission` for Muse Sentinel egress approvals)
+      if (msg.id !== undefined && typeof msg.method === "string") {
+        this.handleServerRequest(msg.id, msg.method, asObj(msg.params));
+      }
+    });
+
+    await this.rawRpc(
+      "initialize",
+      {
+        protocolVersion: 1,
+        clientInfo: { name: "vibex-muse-assistant", version: PLUGIN_VERSION },
+        clientCapabilities: {
+          session: {
+            promptSuggestions: true,
+            notices: true,
+            compaction: true,
+          },
+        },
+      },
+      CALL_TIMEOUT_MS,
+    );
+  }
+
+  writeMessage(payload) {
+    if (!this.child || !this.child.stdin || this.child.stdin.destroyed) return false;
+    this.child.stdin.write(JSON.stringify(payload) + "\n");
+    return true;
+  }
+
+  rawRpc(method, params, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      if (!this.child || !this.child.stdin || this.child.stdin.destroyed) {
+        reject(new Error("unreachable: mused acp process is not running"));
+        return;
+      }
+      const id = this.nextId++;
+      const timer =
+        timeoutMs && timeoutMs > 0
+          ? setTimeout(() => {
+              this.pending.delete(id);
+              reject(new Error(`unreachable: mused acp '${method}' timed out after ${timeoutMs}ms`));
+            }, timeoutMs)
+          : null;
+      this.pending.set(id, { resolve, reject, timer });
+      this.writeMessage({ jsonrpc: "2.0", id, method, params });
+    });
+  }
+
+  notify(method, params) {
+    this.writeMessage({ jsonrpc: "2.0", method, params });
+  }
+
+  findTurnForMuseSession(museSessionId) {
+    const convId = this.convByMuseSession.get(museSessionId);
+    if (convId && this.liveTurns.has(convId)) {
+      return this.liveTurns.get(convId);
+    }
+    if (this.liveTurns.size === 1) {
+      return this.liveTurns.values().next().value;
+    }
+    return null;
+  }
+
+  handleSessionUpdate(params) {
+    const sessionId = nonEmptyStr(params.sessionId);
+    const turn = sessionId ? this.findTurnForMuseSession(sessionId) : null;
+    if (!turn || turn.done) return;
+
+    const update = asObj(params.update);
+    const kind = String(update.sessionUpdate || "").trim();
+
+    if (kind === "agent_message_chunk") {
+      const chunk = asObj(update.content).text;
+      if (typeof chunk === "string" && chunk.length > 0) {
+        turn.assistantText += chunk;
+        turn.sawStreamingOutput = true;
+        turn.updatedAtMs = Date.now();
+      }
+      return;
+    }
+
+    if (kind === "agent_thought_chunk") {
+      const chunk = asObj(update.content).text;
+      if (typeof chunk === "string" && chunk.length > 0) {
+        turn.thoughtText += chunk;
+        turn.sawStreamingOutput = true;
+        turn.updatedAtMs = Date.now();
+      }
+      return;
+    }
+
+    if (kind === "tool_call" || kind === "tool_call_update") {
+      const tcId = nonEmptyStr(update.toolCallId);
+      if (!tcId) return;
+      const existing = turn.steps.get(tcId) || {
+        remoteMessageId: `live-step-${turn.turnId}-${tcId}`,
+        atMs: Date.now(),
+        title: "Tool",
+        detail: "",
+        status: "in_progress",
+      };
+      if (nonEmptyStr(update.title)) {
+        existing.title = nonEmptyStr(update.title);
+      } else if (existing.title === "Tool" && nonEmptyStr(update.name)) {
+        existing.title = nonEmptyStr(update.name);
+      }
+      if (nonEmptyStr(update.status)) {
+        existing.status = mapAcpToolStatus(update.status);
+      }
+      const detail = extractAcpToolContentText(update.content, update.locations);
+      if (detail) {
+        existing.detail = detail;
+      }
+      turn.steps.set(tcId, existing);
+      turn.sawStreamingOutput = true;
+      turn.updatedAtMs = Date.now();
+      return;
+    }
+
+    if (kind === "plan") {
+      const planId = nonEmptyStr(update.planId) || "default";
+      const op = String(update.operation || "replace").trim().toLowerCase();
+      const stepKey = `plan:${planId}`;
+      if (op === "clear") {
+        turn.steps.delete(stepKey);
+        return;
+      }
+      const entries = asArr(update.entries);
+      if (entries.length === 0) return;
+      const completed = entries.filter((e) => {
+        const st = String(asObj(e).status || "").toLowerCase();
+        return st === "completed" || st === "done";
+      }).length;
+      const titleBase = nonEmptyStr(update.title) || "Plan";
+      const allDone = completed === entries.length;
+      turn.steps.set(stepKey, {
+        remoteMessageId: `live-plan-${turn.turnId}-${planId}`,
+        atMs: Date.now(),
+        title: `${titleBase} (${completed}/${entries.length})`,
+        detail: formatPlanEntriesDetail(entries),
+        status: allDone ? "completed" : "in_progress",
+      });
+      turn.sawStreamingOutput = true;
+      turn.updatedAtMs = Date.now();
+      return;
+    }
+
+    if (kind === "compaction") {
+      const summary = nonEmptyStr(update.summary);
+      const count = typeof update.compactionCount === "number" ? update.compactionCount : null;
+      const title = count ? `Context compacted (#${count})` : "Context compacted";
+      turn.steps.set(`compaction:${count || Date.now()}`, {
+        remoteMessageId: `live-compaction-${turn.turnId}-${count || 1}`,
+        atMs: Date.now(),
+        title,
+        detail: summary || "",
+        status: "completed",
+      });
+      turn.updatedAtMs = Date.now();
+      return;
+    }
+
+    if (kind === "session_notice") {
+      const message = nonEmptyStr(update.message);
+      const code = nonEmptyStr(update.code) || "notice";
+      if (!message) return;
+      const title = nonEmptyStr(update.title) || "Muse notice";
+      turn.steps.set(`notice:${code}`, {
+        remoteMessageId: `live-notice-${turn.turnId}-${code}`,
+        atMs: Date.now(),
+        title,
+        detail: message,
+        status: "completed",
+      });
+      turn.updatedAtMs = Date.now();
+    }
+  }
+
+  handleServerRequest(rpcId, method, params) {
+    if (method !== "session/request_permission") {
+      this.writeMessage({
+        jsonrpc: "2.0",
+        id: rpcId,
+        error: { code: -32601, message: `Unsupported client method: ${method}` },
+      });
+      return;
+    }
+
+    const sessionId = nonEmptyStr(params.sessionId);
+    const turn = sessionId ? this.findTurnForMuseSession(sessionId) : null;
+    if (!turn || turn.done) {
+      this.writeMessage({
+        jsonrpc: "2.0",
+        id: rpcId,
+        result: { outcome: { outcome: "cancelled" } },
+      });
+      return;
+    }
+
+    const toolCall = asObj(params.toolCall);
+    const toolName = String(toolCall.name || "").trim().toLowerCase();
+    // Enforce Vibex's Cloud Assistant sandbox boundary: never grant local
+    // workspace or desktop host control from a third-party cloud turn.
+    if (toolName.startsWith("workspace.") || toolName.startsWith("desktop.")) {
+      this.writeMessage({
+        jsonrpc: "2.0",
+        id: rpcId,
+        result: { outcome: { outcome: "selected", optionId: "reject_once" } },
+      });
+      return;
+    }
+
+    const title = nonEmptyStr(toolCall.title) || "Approve Muse action";
+    const detail = extractAcpToolContentText(toolCall.content, toolCall.locations);
+    const rawOptions = asArr(params.options);
+    const options =
+      rawOptions.length > 0
+        ? rawOptions
+            .map((opt) => {
+              const rec = asObj(opt);
+              const id = nonEmptyStr(rec.optionId) || nonEmptyStr(rec.id);
+              if (!id) return null;
+              const label = nonEmptyStr(rec.name) || nonEmptyStr(rec.label) || id;
+              const rawKind = String(rec.kind || "").toLowerCase();
+              const kind = rawKind.includes("allow_always")
+                ? "allow_always"
+                : rawKind.includes("allow")
+                  ? "allow_once"
+                  : rawKind.includes("reject_always")
+                    ? "reject_always"
+                    : "reject_once";
+              return { id, label, kind };
+            })
+            .filter(Boolean)
+        : [
+            { id: "allow_once", label: "Allow once", kind: "allow_once" },
+            { id: "allow_always", label: "Always allow", kind: "allow_always" },
+            { id: "reject_once", label: "Deny", kind: "reject_once" },
+          ];
+
+    const askId = `acp-perm:${rpcId}`;
+    turn.pendingApprovals.set(askId, {
+      rpcId,
+      approval: {
+        remoteAskId: askId,
+        remoteAskKind: "acp_permission",
+        title,
+        detail,
+        options,
+      },
+    });
+  }
+
+  resolvePendingPermission(askId, optionId) {
+    for (const turn of this.liveTurns.values()) {
+      const entry = turn.pendingApprovals.get(askId);
+      if (!entry) continue;
+      turn.pendingApprovals.delete(askId);
+      this.writeMessage({
+        jsonrpc: "2.0",
+        id: entry.rpcId,
+        result: {
+          outcome: {
+            outcome: "selected",
+            optionId,
+          },
+        },
+      });
+      return true;
+    }
+    return false;
+  }
+
+  cancelTurn(convId) {
+    const turn = this.liveTurns.get(convId);
+    if (!turn) return;
+    if (turn.museSessionId) {
+      this.notify("session/cancel", { sessionId: turn.museSessionId });
+    }
+    for (const [, entry] of turn.pendingApprovals) {
+      this.writeMessage({
+        jsonrpc: "2.0",
+        id: entry.rpcId,
+        result: { outcome: { outcome: "cancelled" } },
+      });
+    }
+    turn.pendingApprovals.clear();
+  }
+
+  getLiveTurn(convId) {
+    return this.liveTurns.get(convId) || null;
+  }
+
+  async startPromptTurn(convId, museSessionId, promptText, baselineSeq) {
+    await this.ensureStarted();
+
+    // Cancel any stale in-memory live turn entry for this conversation.
+    if (this.liveTurns.has(convId)) {
+      this.liveTurns.delete(convId);
+    }
+
+    const turnId = crypto.randomUUID().slice(0, 12);
+    const turn = {
+      turnId,
+      convId,
+      museSessionId,
+      baselineSeq,
+      assistantMessageId: `live-assistant-${turnId}`,
+      thoughtMessageId: `live-thought-${turnId}`,
+      assistantText: "",
+      thoughtText: "",
+      steps: new Map(),
+      pendingApprovals: new Map(),
+      startedAtMs: Date.now(),
+      updatedAtMs: Date.now(),
+      sawStreamingOutput: false,
+      done: false,
+      error: null,
+    };
+
+    this.liveTurns.set(convId, turn);
+    this.convByMuseSession.set(museSessionId, convId);
+
+    const promptPromise = this.rawRpc(
+      "session/prompt",
+      {
+        sessionId: museSessionId,
+        prompt: [{ type: "text", text: promptText }],
+      },
+      // Cloud turns can run up to 25 minutes for deep research / long tasks.
+      25 * 60 * 1000,
+    );
+
+    const settledPromise = promptPromise
+      .then(async () => {
+        await reconcileCompletedLiveTurn(turn);
+      })
+      .catch((err) => {
+        turn.error = err && err.message ? err.message : String(err);
+      })
+      .finally(() => {
+        turn.done = true;
+        // Cancel any unresolved ACP permission requests cleanly.
+        for (const [, entry] of turn.pendingApprovals) {
+          this.writeMessage({
+            jsonrpc: "2.0",
+            id: entry.rpcId,
+            result: { outcome: { outcome: "cancelled" } },
+          });
+        }
+        turn.pendingApprovals.clear();
+        if (this.liveTurns.get(convId) === turn) {
+          // Keep errored turns briefly so the next read surfaces the error if nothing streamed.
+          if (!turn.error || turn.sawStreamingOutput) {
+            this.liveTurns.delete(convId);
+          }
+        }
+      });
+
+    // Wait briefly for immediate dispatch/auth failures without blocking on generation.
+    const immediateOutcome = await Promise.race([
+      settledPromise.then(() => ({ settled: true })),
+      new Promise((resolve) => setTimeout(() => resolve({ settled: false }), ACP_DISPATCH_GRACE_MS)),
+    ]);
+
+    if (immediateOutcome.settled && turn.error && !turn.sawStreamingOutput) {
+      if (this.liveTurns.get(convId) === turn) {
+        this.liveTurns.delete(convId);
+      }
+      throw new Error(turn.error);
+    }
+
+    return turn;
+  }
+
+  reset() {
+    for (const turn of this.liveTurns.values()) {
+      turn.done = true;
+    }
+    this.liveTurns.clear();
+    this.convByMuseSession.clear();
+    if (this.child && !this.child.killed) {
+      this.child.kill();
+    }
+    this.child = null;
+  }
+
+  close() {
+    this.reset();
+  }
+}
+
 const muse = new MusedRpcClient();
+const museAcp = new MusedAcpStreamClient();
 
 function threadTarget(convId) {
   const clean = nonEmptyStr(convId);
@@ -652,6 +1315,30 @@ function extractEventSession(ev) {
     if (sid) return sid;
   }
   return null;
+}
+
+function extractAttachedMarkersFromText(rawText) {
+  const found = [];
+  if (typeof rawText !== "string" || !rawText) return found;
+  ATTACHED_MARKER_GLOBAL_RE.lastIndex = 0;
+  let match;
+  while ((match = ATTACHED_MARKER_GLOBAL_RE.exec(rawText)) !== null) {
+    const kind = match[1];
+    const source = sanitizeRemotePath(match[2]);
+    const name =
+      (source && source.split("/").at(-1)) ||
+      nonEmptyStr(match[2])?.split("/").at(-1) ||
+      (kind === "image" ? "image.png" : "file");
+    const ext = name.split(".").at(-1)?.toLowerCase() || "";
+    const mimeType =
+      EXT_TO_MIME[ext] || (kind === "image" ? "image/png" : "application/octet-stream");
+    found.push({
+      name,
+      mimeType,
+      ...(source ? { source } : {}),
+    });
+  }
+  return found;
 }
 
 function extractEventFiles(ev) {
@@ -732,7 +1419,7 @@ function isEventStreaming(ev, payload) {
   return Boolean(status && !ENDED_STATUSES.has(status.toLowerCase()));
 }
 
-function normalizeMuseEvents(events) {
+function normalizeMuseEvents(events, applyAliases = true) {
   const sorted = events
     .map((ev, index) => ({ ev: asObj(ev), index }))
     .sort((a, b) => {
@@ -749,20 +1436,25 @@ function normalizeMuseEvents(events) {
     const payload = asObj(ev.payload);
     if (isSubagentAside(payload)) continue;
 
-    const evType = String(ev.type || ev.event_type || payload.type || "").toLowerCase();
+    const evType = String(
+      ev.event_name || ev.type || ev.event_type || payload.type || "",
+    ).toLowerCase();
     const role = String(payload.role || ev.role || payload.sender || "").toLowerCase();
-    const id =
+    const rawId =
       nonEmptyStr(payload.message_id) ||
       nonEmptyStr(ev.message_id) ||
       nonEmptyStr(ev.id) ||
       `seq:${typeof ev.seq === "number" ? ev.seq : messages.length}`;
+    const id = applyAliases ? streamAliases.resolve(rawId) : rawId;
+    const seq = typeof ev.seq === "number" ? ev.seq : 0;
     const atMs =
       parseTimestampMs(ev.created_at_ms || ev.timestamp_ms || ev.created_at || payload.created_at) ||
       null;
 
-    const rawText = [payload.display_text, payload.content, ev.display_text, ev.text].find(
-      (v) => typeof v === "string",
-    ) || "";
+    const rawText =
+      [payload.display_text, payload.content, ev.display_text, ev.text].find(
+        (v) => typeof v === "string",
+      ) || "";
     const rawFiles = extractEventFiles(ev);
     const attachments = rawFiles.filter((f) => {
       if (!f.source) return true;
@@ -791,20 +1483,34 @@ function normalizeMuseEvents(events) {
 
     if (evType === "error" || payload.kind === "error") {
       const errText = rawText.trim() || nonEmptyStr(payload.error) || "Muse encountered an error";
-      messages.push({ remoteMessageId: id, atMs, kind: "error", text: errText });
+      messages.push({ remoteMessageId: id, rawRemoteMessageId: rawId, seq, atMs, kind: "error", text: errText });
       working = false;
       continue;
     }
 
-    if (role === "user" || evType.includes("user_message") || evType === "user") {
-      const cleanText = rawText.replace(UPLOADED_MARKER_RE, "").trim();
-      if (cleanText || attachments.length > 0) {
+    if (
+      role === "user" ||
+      evType === "message.user" ||
+      evType.includes("user_message") ||
+      evType === "user"
+    ) {
+      const markerAttachments = extractAttachedMarkersFromText(rawText);
+      const mergedAtts = [...attachments];
+      for (const ma of markerAttachments) {
+        if (!ma.source || !mergedAtts.some((a) => a.source === ma.source)) {
+          mergedAtts.push(ma);
+        }
+      }
+      const cleanText = rawText.replace(TRAILING_ATTACHED_MARKERS_RE, "").trim();
+      if (cleanText || mergedAtts.length > 0) {
         messages.push({
           remoteMessageId: id,
+          rawRemoteMessageId: rawId,
+          seq,
           atMs,
           kind: "user",
           text: cleanText,
-          attachments,
+          attachments: mergedAtts,
         });
         working = true;
       }
@@ -824,6 +1530,8 @@ function normalizeMuseEvents(events) {
       if (status === "in_progress") working = true;
       messages.push({
         remoteMessageId: id,
+        rawRemoteMessageId: rawId,
+        seq,
         atMs,
         kind: "step",
         title,
@@ -835,12 +1543,26 @@ function normalizeMuseEvents(events) {
 
     if (isCommentary(payload)) {
       if (rawText.trim()) {
-        messages.push({ remoteMessageId: id, atMs, kind: "thought", text: rawText.trim() });
+        messages.push({
+          remoteMessageId: id,
+          rawRemoteMessageId: rawId,
+          seq,
+          atMs,
+          kind: "thought",
+          text: rawText.trim(),
+        });
       }
       continue;
     }
 
-    if (role === "assistant" || evType.includes("assistant") || evType.includes("message") || rawText.trim() || attachments.length > 0) {
+    if (
+      role === "assistant" ||
+      evType === "message.assistant" ||
+      evType.includes("assistant") ||
+      evType.includes("message") ||
+      rawText.trim() ||
+      attachments.length > 0
+    ) {
       const streaming = isEventStreaming(ev, payload);
       const proactive = isProactiveEvent(payload);
       if (streaming) {
@@ -851,6 +1573,8 @@ function normalizeMuseEvents(events) {
       if (rawText.trim() || attachments.length > 0) {
         messages.push({
           remoteMessageId: id,
+          rawRemoteMessageId: rawId,
+          seq,
           atMs,
           kind: "assistant",
           text: rawText.trim(),
@@ -863,6 +1587,66 @@ function normalizeMuseEvents(events) {
   }
 
   return { messages, working };
+}
+
+function stripInternalMessageFields(messages) {
+  return messages.map((m) => {
+    const { rawRemoteMessageId: _raw, seq: _seq, ...publicFields } = m;
+    return publicFields;
+  });
+}
+
+async function reconcileCompletedLiveTurn(turn) {
+  if (!turn.sawStreamingOutput) return;
+  const needAssistant = Boolean(turn.assistantText.trim());
+  const needThought = Boolean(turn.thoughtText.trim());
+  if (!needAssistant && !needThought) return;
+
+  let boundAssistant = !needAssistant;
+  let boundThought = !needThought;
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const answer = await muse.callTool("muse_history", {
+        ...threadTarget(turn.convId),
+        limit: 30,
+      });
+      const events = asArr(answer.events);
+      const normalized = normalizeMuseEvents(events, false);
+      const afterBaseline = normalized.messages.filter((m) => m.seq > turn.baselineSeq);
+
+      if (!boundAssistant) {
+        const finalAssistants = afterBaseline.filter(
+          (m) => m.kind === "assistant" && !m.proactive,
+        );
+        // Bind the primary assistant reply of this turn to the live-streamed
+        // remoteMessageId so Vibex updates the streamed bubble in-place.
+        const primaryAssistant = finalAssistants[finalAssistants.length - 1];
+        if (primaryAssistant && primaryAssistant.rawRemoteMessageId) {
+          await streamAliases.bind(primaryAssistant.rawRemoteMessageId, turn.assistantMessageId);
+          boundAssistant = true;
+        }
+      }
+
+      if (!boundThought) {
+        const thoughts = afterBaseline.filter((m) => m.kind === "thought");
+        const lastThought = thoughts[thoughts.length - 1];
+        if (lastThought && lastThought.rawRemoteMessageId) {
+          await streamAliases.bind(lastThought.rawRemoteMessageId, turn.thoughtMessageId);
+          boundThought = true;
+        }
+      }
+
+      if (boundAssistant && boundThought) {
+        return;
+      }
+    } catch {
+      // Non-fatal: history sync will still deliver authoritative messages.
+    }
+    if (attempt < 2) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
 }
 
 function parsePendingApprovals(answer, belongsFn) {
@@ -884,7 +1668,16 @@ function parsePendingApprovals(answer, belongsFn) {
 
     let session = null;
     for (const src of [item.runtime_request_trace, item, item.metadata]) {
-      const obj = typeof src === "string" ? (() => { try { return asObj(JSON.parse(src)); } catch { return {}; } })() : asObj(src);
+      const obj =
+        typeof src === "string"
+          ? (() => {
+              try {
+                return asObj(JSON.parse(src));
+              } catch {
+                return {};
+              }
+            })()
+          : asObj(src);
       session = nonEmptyStr(obj.thread_id) || nonEmptyStr(obj.session_id) || nonEmptyStr(obj.chat_id);
       if (session) break;
     }
@@ -914,14 +1707,47 @@ function parsePendingApprovals(answer, belongsFn) {
   return out;
 }
 
+async function resolveMuseSessionIdFor(convId) {
+  if (convId && convId !== "main") {
+    return convId;
+  }
+  if (muse.mainThreadId) {
+    return muse.mainThreadId;
+  }
+  try {
+    const answer = await muse.callTool("muse_threads", { include_archived: false, limit: 200 });
+    for (const raw of asArr(answer.threads)) {
+      const item = asObj(raw);
+      const id = nonEmptyStr(item.session_id) || nonEmptyStr(item.id) || nonEmptyStr(item.chat_id);
+      if (id && item.is_primary === true) {
+        muse.mainThreadId = id;
+        return id;
+      }
+    }
+  } catch {
+    // Fall back to history inspection below.
+  }
+  try {
+    const hist = await muse.callTool("muse_history", { limit: 10 });
+    const sid = asArr(hist.events).map((e) => extractEventSession(asObj(e))).find(Boolean) || null;
+    if (sid) {
+      muse.mainThreadId = sid;
+      return sid;
+    }
+  } catch {
+    // Unable to resolve yet.
+  }
+  return null;
+}
+
 async function handleVerifyAccount() {
   const startedAt = Date.now();
   const binPath = await ensureMusedBinary();
 
   let status = await muse.callTool("muse_status", { check_vm: true }, CALL_TIMEOUT_MS, false);
   if (status.authenticated !== true) {
-    // Launch interactive browser sign-in automatically during explicit Connect/Reconnect.
     muse.reset();
+    museAcp.reset();
     const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
     const remainingSec = Math.max(20, Math.min(70, 82 - elapsedSec));
     await runBrowserSignIn(binPath, remainingSec);
@@ -980,17 +1806,77 @@ async function handleListConversations() {
   return { conversations };
 }
 
+function buildLiveTurnReadPayload(turn) {
+  const messages = [];
+  if (turn.thoughtText.trim()) {
+    messages.push({
+      remoteMessageId: turn.thoughtMessageId,
+      atMs: turn.startedAtMs,
+      kind: "thought",
+      text: turn.thoughtText.trim(),
+    });
+  }
+  for (const step of turn.steps.values()) {
+    messages.push({
+      remoteMessageId: step.remoteMessageId,
+      atMs: step.atMs,
+      kind: "step",
+      title: step.title,
+      detail: step.detail,
+      status: step.status,
+    });
+  }
+  if (turn.assistantText.trim()) {
+    messages.push({
+      remoteMessageId: turn.assistantMessageId,
+      atMs: turn.startedAtMs,
+      kind: "assistant",
+      text: turn.assistantText,
+      attachments: [],
+      streaming: !turn.done,
+      proactive: false,
+    });
+  } else if (turn.done && turn.error) {
+    messages.push({
+      remoteMessageId: `live-err-${turn.turnId}`,
+      atMs: Date.now(),
+      kind: "error",
+      text: turn.error,
+    });
+  }
+
+  const approvals = Array.from(turn.pendingApprovals.values()).map((entry) => entry.approval);
+  return {
+    messages,
+    working: !turn.done,
+    approvals,
+  };
+}
+
 async function handleReadConversation(args) {
+  await streamAliases.ensureLoaded();
   const convId = nonEmptyStr(args.remoteConversationId || args.conversationId) || "main";
+
+  // Fast path: when a live `mused acp` streaming turn is active for this conversation,
+  // return the buffered real-time chunks immediately without blocking on a network poll.
+  const liveTurn = museAcp.getLiveTurn(convId);
+  if (liveTurn) {
+    const payload = buildLiveTurnReadPayload(liveTurn);
+    if (liveTurn.done) {
+      museAcp.liveTurns.delete(convId);
+    }
+    return payload;
+  }
+
   const limit = Math.min(200, Math.max(1, Number(args.limit || 50)));
   const answer = await muse.callTool("muse_history", { ...threadTarget(convId), limit });
   const events = asArr(answer.events);
   if (convId === "main" && !muse.mainThreadId) {
     muse.mainThreadId = events.map((e) => extractEventSession(asObj(e))).find(Boolean) || null;
   }
-  const normalized = normalizeMuseEvents(events);
+  const normalized = normalizeMuseEvents(events, true);
   let working = normalized.working;
-  let messages = normalized.messages;
+  let messages = stripInternalMessageFields(normalized.messages);
 
   if (!working) {
     muse.growingSignatures.delete(convId);
@@ -1055,7 +1941,63 @@ async function fetchApprovalsFor(convId) {
   }
 }
 
+async function uploadImagesToMuseVm(images, museSessionId) {
+  if (!images || images.length === 0) return [];
+  const realFilesDir = await ensureAccountDirs();
+  const safeSid = nonEmptyStr(museSessionId)
+    ? museSessionId.replace(/[^A-Za-z0-9_-]+/g, "").slice(0, 64)
+    : "";
+  const uploadPrefix = safeSid
+    ? `workspace/sessions/${safeSid}/uploads`
+    : "workspace/uploads";
+  const uploadedRemotePaths = [];
+  const stagedFiles = [];
+
+  try {
+    for (const rawImg of images) {
+      const img = asObj(rawImg);
+      const b64 = nonEmptyStr(img.dataBase64);
+      if (!b64) continue;
+      const fileName = sanitizeStagedImageName(img.filename, img.mimeType);
+      const absPath = path.join(realFilesDir, fileName);
+      await fs.writeFile(absPath, Buffer.from(b64, "base64"), { mode: 0o600 });
+      stagedFiles.push(absPath);
+
+      const uploadRes = await muse.callTool(
+        "muse_upload",
+        {
+          local_path: absPath,
+          remote_path: `${uploadPrefix}/${fileName}`,
+          overwrite: true,
+        },
+        SLOW_TIMEOUT_MS,
+      );
+      const remotePath = sanitizeRemotePath(uploadRes.remote_path);
+      if (!remotePath) {
+        throw new Error("Muse upload succeeded without returning a remote_path");
+      }
+      uploadedRemotePaths.push(remotePath);
+    }
+    return uploadedRemotePaths;
+  } finally {
+    await Promise.all(stagedFiles.map((f) => fs.rm(f, { force: true }).catch(() => {})));
+  }
+}
+
+function buildPromptWithImages(text, uploadedRemotePaths) {
+  const cleanText = typeof text === "string" ? text.trim() : "";
+  if (!uploadedRemotePaths || uploadedRemotePaths.length === 0) {
+    return cleanText;
+  }
+  const markers = uploadedRemotePaths.map((rp) => `[Attached image: ${rp}]`).join("\n");
+  if (!cleanText) {
+    return markers;
+  }
+  return `${cleanText}\n\n${markers}`;
+}
+
 async function handleSendMessage(args) {
+  await streamAliases.ensureLoaded();
   let target = nonEmptyStr(args.remoteConversationId || args.conversationId);
   const text = typeof args.text === "string" ? args.text : "";
   if (!target) {
@@ -1075,44 +2017,58 @@ async function handleSendMessage(args) {
     muse.knownThreadIds.add(target);
   }
 
-  const stagedFiles = [];
   const images = asArr(args.images);
-  if (images.length > 0) {
-    await fs.mkdir(FILES_DIR, { recursive: true, mode: 0o700 });
-    for (const rawImg of images) {
-      const img = asObj(rawImg);
-      const b64 = nonEmptyStr(img.dataBase64);
-      if (!b64) continue;
-      const ext = MIME_TO_EXT[String(img.mimeType || "image/png").toLowerCase()] || ".png";
-      const filePath = path.join(FILES_DIR, `out-${crypto.randomUUID()}${ext}`);
-      await fs.writeFile(filePath, Buffer.from(b64, "base64"), { mode: 0o600 });
-      stagedFiles.push(filePath);
+  const museSessionId = await resolveMuseSessionIdFor(target);
+  const uploadedRemotePaths = await uploadImagesToMuseVm(images, museSessionId);
+  const promptText = buildPromptWithImages(text, uploadedRemotePaths);
+
+  // Prefer real-time `mused acp` streaming when we have the real Muse session ID.
+  if (museSessionId) {
+    let baselineSeq = 0;
+    try {
+      const prior = await muse.callTool("muse_history", { ...threadTarget(target), limit: 10 });
+      for (const ev of asArr(prior.events)) {
+        const s = typeof ev?.seq === "number" ? ev.seq : 0;
+        if (s > baselineSeq) baselineSeq = s;
+      }
+    } catch {
+      // Non-fatal; baseline stays 0.
+    }
+
+    try {
+      await museAcp.startPromptTurn(target, museSessionId, promptText, baselineSeq);
+      return {
+        remoteConversationId: target,
+        ...(nonEmptyStr(args.clientRef) ? { clientRef: nonEmptyStr(args.clientRef) } : {}),
+      };
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      if (/signed_out|401|403|unauthorized/i.test(msg)) {
+        throw err;
+      }
+      // Fall back to `muse_send` only if ACP failed to start before dispatching.
+      museAcp.reset();
     }
   }
 
-  try {
-    await muse
-      .callTool(
-        "muse_send",
-        {
-          message: text,
-          ...threadTarget(target),
-          ...(stagedFiles.length > 0 ? { images: stagedFiles } : {}),
-          wait: false,
-          download_media: false,
-        },
-        SLOW_TIMEOUT_MS,
-      )
-      .catch((err) => {
-        const msg = err && err.message ? err.message : String(err);
-        if (msg.toLowerCase().includes("unreachable")) {
-          throw new Error("unknown_outcome: " + msg);
-        }
-        throw err;
-      });
-  } finally {
-    await Promise.all(stagedFiles.map((f) => fs.rm(f, { force: true }).catch(() => {})));
-  }
+  await muse
+    .callTool(
+      "muse_send",
+      {
+        message: promptText,
+        ...threadTarget(target),
+        wait: false,
+        download_media: false,
+      },
+      SLOW_TIMEOUT_MS,
+    )
+    .catch((err) => {
+      const msg = err && err.message ? err.message : String(err);
+      if (msg.toLowerCase().includes("unreachable")) {
+        throw new Error("unknown_outcome: " + msg);
+      }
+      throw err;
+    });
 
   return {
     remoteConversationId: target,
@@ -1122,8 +2078,11 @@ async function handleSendMessage(args) {
 
 async function handleCancelTurn(args) {
   const convId = nonEmptyStr(args.remoteConversationId || args.conversationId) || "main";
+  museAcp.cancelTurn(convId);
   const session = convId === "main" ? muse.mainThreadId : convId;
-  await muse.rawMethod("chat.cancel", { body: session ? { session_id: session } : {} });
+  await muse
+    .rawMethod("chat.cancel", { body: session ? { session_id: session } : {} })
+    .catch(() => {});
   return { ok: true };
 }
 
@@ -1131,6 +2090,12 @@ async function handleResolveApproval(args) {
   const askId = nonEmptyStr(args.remoteAskId || args.askId);
   if (!askId) throw new Error("remoteAskId is required");
   const optionId = String(args.optionId || "").toLowerCase();
+
+  if (askId.startsWith("acp-perm:")) {
+    museAcp.resolvePendingPermission(askId, optionId);
+    return { ok: true };
+  }
+
   const body =
     optionId === "allow_once"
       ? { decision: "allow_once" }
@@ -1158,8 +2123,8 @@ async function handleDownloadAttachment(args) {
     throw new Error("Invalid remote attachment path");
   }
   const cap = Math.min(MAX_FILE_BYTES, Math.max(1, Number(args.maxBytes || MAX_FILE_BYTES)));
-  await fs.mkdir(FILES_DIR, { recursive: true, mode: 0o700 });
-  const dest = path.join(FILES_DIR, `in-${crypto.randomUUID()}`);
+  const realFilesDir = await ensureAccountDirs();
+  const dest = path.join(realFilesDir, `in-${crypto.randomUUID()}`);
   try {
     await muse.callTool(
       "muse_download",
@@ -1197,6 +2162,7 @@ let inFlightRequests = 0;
 
 function maybeExit() {
   if (stdinClosed && inFlightRequests === 0) {
+    museAcp.close();
     muse.close();
     process.exit(0);
   }
@@ -1222,7 +2188,7 @@ stdinRl.on("line", (line) => {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "vibex-muse-assistant", version: "0.1.2" },
+          serverInfo: { name: "vibex-muse-assistant", version: PLUGIN_VERSION },
         },
       });
     }
@@ -1318,6 +2284,7 @@ stdinRl.on("close", () => {
 });
 
 process.on("SIGTERM", () => {
+  museAcp.close();
   muse.close();
   process.exit(0);
 });
