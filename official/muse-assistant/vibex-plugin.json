@@ -10,7 +10,7 @@
     "zh-TW": "Muse",
     "ja": "Muse"
   },
-  "version": "0.1.3",
+  "version": "0.1.4",
   "minVibexVersion": "0.2.0",
   "publisher": "vibex-ai",
   "license": "MIT",

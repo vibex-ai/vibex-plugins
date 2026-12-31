@@ -17,12 +17,13 @@
 
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
-import { createReadStream } from "node:fs";
+import { createReadStream, realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import readline from "node:readline";
+import { fileURLToPath } from "node:url";
 
-const PLUGIN_VERSION = "0.1.3";
+const PLUGIN_VERSION = "0.1.4";
 const CALL_TIMEOUT_MS = 60_000;
 const SLOW_TIMEOUT_MS = 180_000;
 const DOWNLOAD_TIMEOUT_MS = 120_000;
@@ -31,6 +32,10 @@ const MAX_ARCHIVE_BYTES = 64 * 1024 * 1024;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const SIGN_IN_OUTPUT_CAP = 64 * 1024;
 const MAX_STREAM_ALIASES = 500;
+const MAX_CACHED_CHOICES = 500;
+const MAX_WIDGET_EXTRACT_DEPTH = 8;
+const MAX_PICK_CHOICES = 20;
+const MAX_PICK_LABEL_CHARS = 500;
 
 const MUSED_VERSION = "0.3.1";
 const MUSED_RELEASE_BASE = `https://github.com/yodeput/mused/releases/download/v${MUSED_VERSION}`;
@@ -111,6 +116,13 @@ const EXT_TO_MIME = {
 
 const ATTACHED_MARKER_GLOBAL_RE = /\[Attached (image|file): ([^\]\n]+)\]/g;
 const TRAILING_ATTACHED_MARKERS_RE = /(?:\n*\[Attached (?:image|file): [^\]\n]*\])+\s*$/;
+const HATCH_WIDGET_OWN_LINE_RE = /^[ \t]*\[\[hatch_widget:\s*([A-Za-z0-9_-]+)\s*\]\][ \t]*$/;
+const HATCH_WIDGET_INLINE_RE = /\[\[hatch_widget:\s*([A-Za-z0-9_-]+)\s*\]\]/g;
+const HATCH_WIDGET_EMBED_RE = /\[\[hatch_widget:\s*([A-Za-z0-9_-]+)\s*\]\]/;
+const WIDGET_ID_RE =
+  /\b(widget-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|widget-[A-Za-z0-9][A-Za-z0-9_-]*|w_[A-Za-z0-9_-]+)\b/;
+const PICK_CARD_FENCE_RE = /(?:^|\n)`{3,}vibex-card(?:[ \t]+|:)pick(?:\s|$)/i;
+const CODE_FENCE_LINE_RE = /^ {0,3}(`{3,}|~{3,})/;
 
 const ACCOUNT_DIR = process.env.VIBEX_CLOUD_ACCOUNT_DIR || process.cwd();
 const CONFIG_DIR = path.join(ACCOUNT_DIR, "config");
@@ -118,6 +130,7 @@ const DATA_DIR = path.join(ACCOUNT_DIR, "data");
 const FILES_DIR = path.join(ACCOUNT_DIR, "files");
 const AUTH_FILE_PATH = path.join(CONFIG_DIR, "accounts", "default", "auth.json");
 const STREAM_ALIASES_PATH = path.join(DATA_DIR, "stream-aliases.json");
+const CHOICE_CACHE_PATH = path.join(DATA_DIR, "widget-choices.json");
 const MANAGED_BIN_ROOT = path.join(path.dirname(ACCOUNT_DIR), ".bin", "mused");
 
 function asObj(val) {
@@ -600,6 +613,428 @@ class StreamAliasStore {
 
 const streamAliases = new StreamAliasStore(STREAM_ALIASES_PATH);
 
+function normalizeChoiceLabel(raw) {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  if (!cleaned) return null;
+  return cleaned.length > MAX_PICK_LABEL_CHARS
+    ? cleaned.slice(0, MAX_PICK_LABEL_CHARS).trim()
+    : cleaned;
+}
+
+function normalizeChoiceLabels(rawList) {
+  const out = [];
+  const seen = new Set();
+  for (const item of asArr(rawList)) {
+    const label = normalizeChoiceLabel(item);
+    if (!label || seen.has(label)) continue;
+    seen.add(label);
+    out.push(label);
+    if (out.length >= MAX_PICK_CHOICES) break;
+  }
+  return out;
+}
+
+function extractPromptBlocksText(prompt) {
+  if (typeof prompt === "string") {
+    return normalizeChoiceLabel(prompt);
+  }
+  if (!Array.isArray(prompt)) return null;
+  const parts = [];
+  for (const block of prompt) {
+    if (typeof block === "string") {
+      const text = normalizeChoiceLabel(block);
+      if (text) parts.push(text);
+      continue;
+    }
+    const rec = asObj(block);
+    const blockType = String(rec.type || "").trim().toLowerCase();
+    if (blockType && blockType !== "text") continue;
+    const text = normalizeChoiceLabel(rec.text);
+    if (text) parts.push(text);
+  }
+  return parts.length > 0 ? normalizeChoiceLabel(parts.join(" ")) : null;
+}
+
+function extractChoiceLabelFromItem(item) {
+  if (typeof item === "string") {
+    return normalizeChoiceLabel(item);
+  }
+  if (!item || typeof item !== "object" || Array.isArray(item)) {
+    return null;
+  }
+  for (const key of ["label", "text", "title", "name", "value"]) {
+    const label = normalizeChoiceLabel(item[key]);
+    if (label) return label;
+  }
+  return extractPromptBlocksText(item.prompt);
+}
+
+function extractAcpPromptSuggestions(rawSuggestions) {
+  const labels = [];
+  for (const item of asArr(rawSuggestions)) {
+    if (typeof item === "string") {
+      labels.push(item);
+      continue;
+    }
+    const rec = asObj(item);
+    const fromPrompt = extractPromptBlocksText(rec.prompt);
+    if (fromPrompt) {
+      labels.push(fromPrompt);
+      continue;
+    }
+    const fallback = extractChoiceLabelFromItem(rec);
+    if (fallback) {
+      labels.push(fallback);
+    }
+  }
+  return normalizeChoiceLabels(labels);
+}
+
+function extractWidgetId(val) {
+  if (typeof val !== "string" || !val) return null;
+  const embedMatch = HATCH_WIDGET_EMBED_RE.exec(val);
+  if (embedMatch && embedMatch[1]) {
+    return embedMatch[1];
+  }
+  const idMatch = WIDGET_ID_RE.exec(val);
+  return idMatch ? idMatch[1] : null;
+}
+
+function isOptionChoiceType(val) {
+  return typeof val === "string" && /(?:option|choice)/i.test(val);
+}
+
+/**
+ * Recursively extracts Muse choice/option widget definitions from event payloads,
+ * walking objects, arrays, and JSON-encoded strings up to depth 8.
+ * Returns Map<widgetIdOrEmpty, string[]>.
+ */
+function extractWidgetChoices(payload) {
+  const out = new Map();
+
+  const walk = (node, depth, inheritedWidgetId, inheritedOptionKind) => {
+    if (node === null || node === undefined || depth > MAX_WIDGET_EXTRACT_DEPTH) {
+      return;
+    }
+    if (typeof node === "string") {
+      const trimmed = node.trim();
+      if (
+        depth < MAX_WIDGET_EXTRACT_DEPTH &&
+        ((trimmed.startsWith("{") && trimmed.endsWith("}")) ||
+          (trimmed.startsWith("[") && trimmed.endsWith("]")))
+      ) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          walk(parsed, depth + 1, inheritedWidgetId, inheritedOptionKind);
+        } catch {
+          // Ignore non-JSON strings.
+        }
+      }
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        walk(item, depth + 1, inheritedWidgetId, inheritedOptionKind);
+      }
+      return;
+    }
+    if (typeof node !== "object") {
+      return;
+    }
+
+    const ownWidgetId =
+      [node.widget_id, node.widgetId, node.embed_token, node.embedToken, node.id, node.token]
+        .map(extractWidgetId)
+        .find(Boolean) || null;
+    const effectiveWidgetId = ownWidgetId || inheritedWidgetId;
+    const ownOptionKind =
+      isOptionChoiceType(node.type) ||
+      isOptionChoiceType(node.kind) ||
+      isOptionChoiceType(node.widget_type) ||
+      isOptionChoiceType(node.widgetType);
+    const effectiveOptionKind = ownOptionKind || inheritedOptionKind;
+
+    for (const listKey of ["options", "choices"]) {
+      const rawList = node[listKey];
+      if (!Array.isArray(rawList) || rawList.length === 0) continue;
+      const labels = normalizeChoiceLabels(rawList.map(extractChoiceLabelFromItem));
+      if (labels.length === 0) continue;
+      if (effectiveWidgetId) {
+        out.set(effectiveWidgetId, labels);
+      } else if (effectiveOptionKind) {
+        out.set("", labels);
+      }
+    }
+
+    for (const [key, value] of Object.entries(node)) {
+      if (key === "options" || key === "choices") continue;
+      const keyWidgetId = extractWidgetId(key);
+      walk(value, depth + 1, keyWidgetId || effectiveWidgetId, effectiveOptionKind);
+    }
+  };
+
+  walk(payload, 0, null, false);
+  return out;
+}
+
+function escapePickCell(label) {
+  return label.replace(/\|/g, "\\|");
+}
+
+function choosePickFence(lines) {
+  let maxRun = 2;
+  for (const line of lines) {
+    const matches = line.match(/`{3,}/g);
+    if (!matches) continue;
+    for (const m of matches) {
+      if (m.length > maxRun) maxRun = m.length;
+    }
+  }
+  return "`".repeat(maxRun + 1);
+}
+
+/**
+ * Formats an array of option labels into a Vibex inline `vibex-card pick`
+ * fenced Markdown block that renders as clickable choice buttons across
+ * Desktop, Mobile, and TUI.
+ */
+function formatPickCard(options) {
+  const labels = normalizeChoiceLabels(options);
+  if (labels.length === 0) return "";
+  const rows = labels.map((label) => `| ${escapePickCell(label)} |`);
+  const fence = choosePickFence(rows);
+  return [`${fence}vibex-card pick`, "| Option |", "| --- |", ...rows, fence].join("\n");
+}
+
+function hasPickCard(text) {
+  return typeof text === "string" && PICK_CARD_FENCE_RE.test(text);
+}
+
+function appendPickCard(text, choices) {
+  const card = formatPickCard(choices);
+  const trimmed = typeof text === "string" ? text.trim() : "";
+  if (!card) return trimmed;
+  if (hasPickCard(trimmed)) return trimmed;
+  if (!trimmed) return card;
+  return `${trimmed}\n\n${card}`;
+}
+
+function renderAssistantWidgetText(
+  rawText,
+  choicesByWidget = new Map(),
+  fallbackChoices = [],
+  ownChoices = [],
+) {
+  const normalizedText = typeof rawText === "string" ? rawText.replace(/\r\n?/g, "\n") : "";
+  const map = choicesByWidget instanceof Map ? choicesByWidget : new Map();
+  const fallback = normalizeChoiceLabels(fallbackChoices);
+  const own = normalizeChoiceLabels(ownChoices);
+
+  const lines = normalizedText.split("\n");
+  const outLines = [];
+  let activeFenceChar = null;
+  let activeFenceLen = 0;
+  let sawWidgetToken = false;
+  let injectedCard = false;
+  let usedFallback = false;
+
+  const resolveChoicesForId = (widgetId) => {
+    const exact = map.get(widgetId);
+    if (Array.isArray(exact) && exact.length > 0) {
+      return exact;
+    }
+    if (!usedFallback) {
+      const unnamed = map.get("");
+      if (Array.isArray(unnamed) && unnamed.length > 0) {
+        usedFallback = true;
+        return unnamed;
+      }
+      if (fallback.length > 0) {
+        usedFallback = true;
+        return fallback;
+      }
+    }
+    return null;
+  };
+
+  for (const line of lines) {
+    const fenceMatch = CODE_FENCE_LINE_RE.exec(line);
+    if (fenceMatch) {
+      const marker = fenceMatch[1];
+      const fenceChar = marker[0];
+      const fenceLen = marker.length;
+      if (!activeFenceChar) {
+        activeFenceChar = fenceChar;
+        activeFenceLen = fenceLen;
+      } else if (
+        fenceChar === activeFenceChar &&
+        fenceLen >= activeFenceLen &&
+        line.trim().slice(fenceLen).trim().length === 0
+      ) {
+        activeFenceChar = null;
+        activeFenceLen = 0;
+      }
+      outLines.push(line);
+      continue;
+    }
+
+    if (activeFenceChar) {
+      outLines.push(line);
+      continue;
+    }
+
+    const ownLineMatch = HATCH_WIDGET_OWN_LINE_RE.exec(line);
+    if (ownLineMatch) {
+      sawWidgetToken = true;
+      const widgetId = ownLineMatch[1];
+      const choices = resolveChoicesForId(widgetId);
+      const card = choices ? formatPickCard(choices) : "";
+      if (card) {
+        if (outLines.length > 0 && outLines[outLines.length - 1] !== "") {
+          outLines.push("");
+        }
+        outLines.push(card);
+        outLines.push("");
+        injectedCard = true;
+      }
+      continue;
+    }
+
+    HATCH_WIDGET_INLINE_RE.lastIndex = 0;
+    if (HATCH_WIDGET_INLINE_RE.test(line)) {
+      sawWidgetToken = true;
+      const inlineCards = [];
+      HATCH_WIDGET_INLINE_RE.lastIndex = 0;
+      const cleanedLine = line
+        .replace(HATCH_WIDGET_INLINE_RE, (_m, widgetId) => {
+          const choices = resolveChoicesForId(widgetId);
+          const card = choices ? formatPickCard(choices) : "";
+          if (card) {
+            inlineCards.push(card);
+            injectedCard = true;
+          }
+          return "";
+        })
+        .replace(/[ \t]{2,}/g, " ")
+        .trimEnd();
+      if (cleanedLine.trim()) {
+        outLines.push(cleanedLine);
+      }
+      for (const card of inlineCards) {
+        if (outLines.length > 0 && outLines[outLines.length - 1] !== "") {
+          outLines.push("");
+        }
+        outLines.push(card);
+        outLines.push("");
+      }
+      continue;
+    }
+
+    outLines.push(line);
+  }
+
+  let result = outLines.join("\n");
+  if (sawWidgetToken) {
+    result = result.replace(/\n{3,}/g, "\n\n");
+  }
+  result = result.trim();
+
+  if (!injectedCard && !hasPickCard(result)) {
+    if (own.length > 0) {
+      result = appendPickCard(result, own);
+    } else if (fallback.length > 0) {
+      result = appendPickCard(result, fallback);
+    }
+  }
+
+  return { text: result, sawWidgetToken, injectedCard };
+}
+
+/**
+ * Persistent bounded cache of messageId -> choice labels so live ACP
+ * `prompt_suggestions_update` options survive subsequent `muse_history` polls
+ * even when Muse history omits widget definitions for that turn.
+ */
+class ChoiceCacheStore {
+  constructor(filePath) {
+    this.filePath = filePath;
+    this.loaded = false;
+    this.map = new Map();
+  }
+
+  async ensureLoaded() {
+    if (this.loaded) return;
+    this.loaded = true;
+    try {
+      const raw = await fs.readFile(this.filePath, "utf8");
+      const parsed = asObj(JSON.parse(raw));
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof k !== "string" || !k) continue;
+        const labels = normalizeChoiceLabels(v);
+        if (labels.length > 0) {
+          this.map.set(k, labels);
+        }
+      }
+    } catch {
+      // Fresh account with no cached choices yet.
+    }
+  }
+
+  get(messageId) {
+    if (!messageId) return null;
+    return this.map.get(messageId) || null;
+  }
+
+  getForIds(...ids) {
+    for (const id of ids) {
+      if (!id) continue;
+      const hit = this.map.get(id);
+      if (hit && hit.length > 0) return hit;
+    }
+    return null;
+  }
+
+  async set(messageId, choices) {
+    return this.setMany([messageId], choices);
+  }
+
+  async setMany(messageIds, choices) {
+    const labels = normalizeChoiceLabels(choices);
+    const validIds = asArr(messageIds)
+      .map((id) => nonEmptyStr(id))
+      .filter(Boolean);
+    if (labels.length === 0 || validIds.length === 0) return;
+    await this.ensureLoaded();
+    for (const id of validIds) {
+      if (this.map.has(id)) {
+        this.map.delete(id);
+      }
+      this.map.set(id, labels);
+    }
+    while (this.map.size > MAX_CACHED_CHOICES) {
+      const oldest = this.map.keys().next().value;
+      if (oldest === undefined) break;
+      this.map.delete(oldest);
+    }
+    if (!this.filePath) return;
+    try {
+      await fs.mkdir(path.dirname(this.filePath), { recursive: true, mode: 0o700 });
+      const tmp = `${this.filePath}.${crypto.randomUUID()}.tmp`;
+      const obj = Object.fromEntries(this.map.entries());
+      await fs.writeFile(tmp, JSON.stringify(obj), { mode: 0o600 });
+      await fs.rename(tmp, this.filePath);
+    } catch {
+      // Best-effort persistence.
+    }
+  }
+}
+
+const choiceCache = new ChoiceCacheStore(CHOICE_CACHE_PATH);
+
 class MusedRpcClient {
   constructor() {
     this.child = null;
@@ -1069,6 +1504,16 @@ class MusedAcpStreamClient {
       return;
     }
 
+    if (kind === "prompt_suggestions_update" || kind === "promptSuggestionsUpdate") {
+      const suggestions = extractAcpPromptSuggestions(update.suggestions);
+      if (suggestions.length > 0) {
+        turn.suggestions = suggestions;
+        turn.sawStreamingOutput = true;
+        turn.updatedAtMs = Date.now();
+      }
+      return;
+    }
+
     if (kind === "session_notice") {
       const message = nonEmptyStr(update.message);
       const code = nonEmptyStr(update.code) || "notice";
@@ -1218,6 +1663,7 @@ class MusedAcpStreamClient {
       thoughtMessageId: `live-thought-${turnId}`,
       assistantText: "",
       thoughtText: "",
+      suggestions: [],
       steps: new Map(),
       pendingApprovals: new Map(),
       startedAtMs: Date.now(),
@@ -1244,8 +1690,11 @@ class MusedAcpStreamClient {
       .then(async () => {
         await reconcileCompletedLiveTurn(turn);
       })
-      .catch((err) => {
+      .catch(async (err) => {
         turn.error = err && err.message ? err.message : String(err);
+        if (asArr(turn.suggestions).length > 0) {
+          await choiceCache.set(turn.assistantMessageId, turn.suggestions).catch(() => {});
+        }
       })
       .finally(() => {
         turn.done = true;
@@ -1419,7 +1868,13 @@ function isEventStreaming(ev, payload) {
   return Boolean(status && !ENDED_STATUSES.has(status.toLowerCase()));
 }
 
-function normalizeMuseEvents(events, applyAliases = true) {
+function normalizeMuseEvents(events, opts = true) {
+  const options = typeof opts === "boolean" ? { applyAliases: opts } : asObj(opts);
+  const applyAliases = options.applyAliases !== false;
+  const aliasStore = options.aliasStore || streamAliases;
+  const choicesStore = options.choiceCache !== undefined ? options.choiceCache : choiceCache;
+  const includeUnresolvedWidgetMessages = options.includeUnresolvedWidgetMessages === true;
+
   const sorted = events
     .map((ev, index) => ({ ev: asObj(ev), index }))
     .sort((a, b) => {
@@ -1430,6 +1885,7 @@ function normalizeMuseEvents(events, applyAliases = true) {
 
   const messages = [];
   const seenFileSources = new Set();
+  const turnWidgetChoices = new Map();
   let working = false;
 
   for (const { ev } of sorted) {
@@ -1445,7 +1901,7 @@ function normalizeMuseEvents(events, applyAliases = true) {
       nonEmptyStr(ev.message_id) ||
       nonEmptyStr(ev.id) ||
       `seq:${typeof ev.seq === "number" ? ev.seq : messages.length}`;
-    const id = applyAliases ? streamAliases.resolve(rawId) : rawId;
+    const id = applyAliases ? aliasStore.resolve(rawId) : rawId;
     const seq = typeof ev.seq === "number" ? ev.seq : 0;
     const atMs =
       parseTimestampMs(ev.created_at_ms || ev.timestamp_ms || ev.created_at || payload.created_at) ||
@@ -1462,6 +1918,49 @@ function normalizeMuseEvents(events, applyAliases = true) {
       seenFileSources.add(f.source);
       return true;
     });
+
+    if (
+      role === "user" ||
+      evType === "message.user" ||
+      evType.includes("user_message") ||
+      evType === "user"
+    ) {
+      turnWidgetChoices.clear();
+      const markerAttachments = extractAttachedMarkersFromText(rawText);
+      const mergedAtts = [...attachments];
+      for (const ma of markerAttachments) {
+        if (!ma.source || !mergedAtts.some((a) => a.source === ma.source)) {
+          mergedAtts.push(ma);
+        }
+      }
+      const cleanText = rawText.replace(TRAILING_ATTACHED_MARKERS_RE, "").trim();
+      if (cleanText || mergedAtts.length > 0) {
+        messages.push({
+          remoteMessageId: id,
+          rawRemoteMessageId: rawId,
+          seq,
+          atMs,
+          kind: "user",
+          text: cleanText,
+          attachments: mergedAtts,
+        });
+        working = true;
+      }
+      continue;
+    }
+
+    const ownWidgetChoices = extractWidgetChoices(payload);
+    if (ev.widgets !== undefined || ev.widget !== undefined) {
+      for (const [wid, labels] of extractWidgetChoices({
+        widgets: ev.widgets,
+        widget: ev.widget,
+      }).entries()) {
+        ownWidgetChoices.set(wid, labels);
+      }
+    }
+    for (const [wid, labels] of ownWidgetChoices.entries()) {
+      turnWidgetChoices.set(wid, labels);
+    }
 
     if (
       evType.includes("turn_start") ||
@@ -1485,35 +1984,6 @@ function normalizeMuseEvents(events, applyAliases = true) {
       const errText = rawText.trim() || nonEmptyStr(payload.error) || "Muse encountered an error";
       messages.push({ remoteMessageId: id, rawRemoteMessageId: rawId, seq, atMs, kind: "error", text: errText });
       working = false;
-      continue;
-    }
-
-    if (
-      role === "user" ||
-      evType === "message.user" ||
-      evType.includes("user_message") ||
-      evType === "user"
-    ) {
-      const markerAttachments = extractAttachedMarkersFromText(rawText);
-      const mergedAtts = [...attachments];
-      for (const ma of markerAttachments) {
-        if (!ma.source || !mergedAtts.some((a) => a.source === ma.source)) {
-          mergedAtts.push(ma);
-        }
-      }
-      const cleanText = rawText.replace(TRAILING_ATTACHED_MARKERS_RE, "").trim();
-      if (cleanText || mergedAtts.length > 0) {
-        messages.push({
-          remoteMessageId: id,
-          rawRemoteMessageId: rawId,
-          seq,
-          atMs,
-          kind: "user",
-          text: cleanText,
-          attachments: mergedAtts,
-        });
-        working = true;
-      }
       continue;
     }
 
@@ -1555,14 +2025,13 @@ function normalizeMuseEvents(events, applyAliases = true) {
       continue;
     }
 
-    if (
+    const isExplicitAssistantEvent =
       role === "assistant" ||
       evType === "message.assistant" ||
       evType.includes("assistant") ||
-      evType.includes("message") ||
-      rawText.trim() ||
-      attachments.length > 0
-    ) {
+      evType.includes("message");
+
+    if (isExplicitAssistantEvent || rawText.trim() || attachments.length > 0) {
       const streaming = isEventStreaming(ev, payload);
       const proactive = isProactiveEvent(payload);
       if (streaming) {
@@ -1570,14 +2039,29 @@ function normalizeMuseEvents(events, applyAliases = true) {
       } else if (!proactive) {
         working = false;
       }
-      if (rawText.trim() || attachments.length > 0) {
+      const cachedChoices = choicesStore ? choicesStore.getForIds(id, rawId) || [] : [];
+      const ownFallbackChoices =
+        isExplicitAssistantEvent && ownWidgetChoices.size > 0
+          ? ownWidgetChoices.values().next().value || []
+          : [];
+      const rendered = renderAssistantWidgetText(
+        rawText,
+        turnWidgetChoices,
+        cachedChoices,
+        ownFallbackChoices,
+      );
+      if (
+        rendered.text ||
+        attachments.length > 0 ||
+        (includeUnresolvedWidgetMessages && rendered.sawWidgetToken)
+      ) {
         messages.push({
           remoteMessageId: id,
           rawRemoteMessageId: rawId,
           seq,
           atMs,
           kind: "assistant",
-          text: rawText.trim(),
+          text: rendered.text,
           attachments,
           streaming,
           proactive,
@@ -1598,9 +2082,14 @@ function stripInternalMessageFields(messages) {
 
 async function reconcileCompletedLiveTurn(turn) {
   if (!turn.sawStreamingOutput) return;
-  const needAssistant = Boolean(turn.assistantText.trim());
+  const suggestions = normalizeChoiceLabels(turn.suggestions);
+  const needAssistant = Boolean(turn.assistantText.trim()) || suggestions.length > 0;
   const needThought = Boolean(turn.thoughtText.trim());
   if (!needAssistant && !needThought) return;
+
+  if (suggestions.length > 0) {
+    await choiceCache.set(turn.assistantMessageId, suggestions);
+  }
 
   let boundAssistant = !needAssistant;
   let boundThought = !needThought;
@@ -1612,7 +2101,10 @@ async function reconcileCompletedLiveTurn(turn) {
         limit: 30,
       });
       const events = asArr(answer.events);
-      const normalized = normalizeMuseEvents(events, false);
+      const normalized = normalizeMuseEvents(events, {
+        applyAliases: false,
+        includeUnresolvedWidgetMessages: true,
+      });
       const afterBaseline = normalized.messages.filter((m) => m.seq > turn.baselineSeq);
 
       if (!boundAssistant) {
@@ -1624,6 +2116,12 @@ async function reconcileCompletedLiveTurn(turn) {
         const primaryAssistant = finalAssistants[finalAssistants.length - 1];
         if (primaryAssistant && primaryAssistant.rawRemoteMessageId) {
           await streamAliases.bind(primaryAssistant.rawRemoteMessageId, turn.assistantMessageId);
+          if (suggestions.length > 0) {
+            await choiceCache.setMany(
+              [turn.assistantMessageId, primaryAssistant.rawRemoteMessageId],
+              suggestions,
+            );
+          }
           boundAssistant = true;
         }
       }
@@ -1826,12 +2324,20 @@ function buildLiveTurnReadPayload(turn) {
       status: step.status,
     });
   }
-  if (turn.assistantText.trim()) {
+  const suggestions = normalizeChoiceLabels(turn.suggestions);
+  const needsWidgetRender =
+    suggestions.length > 0 ||
+    (typeof turn.assistantText === "string" && turn.assistantText.includes("[[hatch_widget:"));
+  const assistantText = needsWidgetRender
+    ? renderAssistantWidgetText(turn.assistantText, new Map(), suggestions).text
+    : turn.assistantText;
+
+  if (assistantText.trim()) {
     messages.push({
       remoteMessageId: turn.assistantMessageId,
       atMs: turn.startedAtMs,
       kind: "assistant",
-      text: turn.assistantText,
+      text: assistantText,
       attachments: [],
       streaming: !turn.done,
       proactive: false,
@@ -1854,7 +2360,7 @@ function buildLiveTurnReadPayload(turn) {
 }
 
 async function handleReadConversation(args) {
-  await streamAliases.ensureLoaded();
+  await Promise.all([streamAliases.ensureLoaded(), choiceCache.ensureLoaded()]);
   const convId = nonEmptyStr(args.remoteConversationId || args.conversationId) || "main";
 
   // Fast path: when a live `mused acp` streaming turn is active for this conversation,
@@ -1997,7 +2503,7 @@ function buildPromptWithImages(text, uploadedRemotePaths) {
 }
 
 async function handleSendMessage(args) {
-  await streamAliases.ensureLoaded();
+  await Promise.all([streamAliases.ensureLoaded(), choiceCache.ensureLoaded()]);
   let target = nonEmptyStr(args.remoteConversationId || args.conversationId);
   const text = typeof args.text === "string" ? args.text : "";
   if (!target) {
@@ -2156,135 +2662,167 @@ function writeResponse(payload) {
   process.stdout.write(JSON.stringify(payload) + "\n");
 }
 
-const stdinRl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-let stdinClosed = false;
-let inFlightRequests = 0;
+function startStdioServer() {
+  const stdinRl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+  let stdinClosed = false;
+  let inFlightRequests = 0;
 
-function maybeExit() {
-  if (stdinClosed && inFlightRequests === 0) {
-    museAcp.close();
-    muse.close();
-    process.exit(0);
-  }
-}
-
-stdinRl.on("line", (line) => {
-  const trimmed = line.trim();
-  if (!trimmed) return;
-  let req;
-  try {
-    req = JSON.parse(trimmed);
-  } catch {
-    return;
-  }
-  if (!req || typeof req !== "object") return;
-  const id = req.id;
-
-  if (req.method === "initialize") {
-    if (id !== undefined) {
-      writeResponse({
-        jsonrpc: "2.0",
-        id,
-        result: {
-          protocolVersion: "2024-11-05",
-          capabilities: { tools: {} },
-          serverInfo: { name: "vibex-muse-assistant", version: PLUGIN_VERSION },
-        },
-      });
+  function maybeExit() {
+    if (stdinClosed && inFlightRequests === 0) {
+      museAcp.close();
+      muse.close();
+      process.exit(0);
     }
-    return;
   }
 
-  if (req.method === "notifications/initialized") {
-    return;
-  }
-
-  if (req.method === "tools/list") {
-    if (id !== undefined) {
-      writeResponse({
-        jsonrpc: "2.0",
-        id,
-        result: {
-          tools: Object.keys(TOOL_HANDLERS).map((name) => ({
-            name,
-            description: `Muse Cloud Assistant tool: ${name}`,
-            inputSchema: { type: "object" },
-          })),
-        },
-      });
+  stdinRl.on("line", (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    let req;
+    try {
+      req = JSON.parse(trimmed);
+    } catch {
+      return;
     }
-    return;
-  }
+    if (!req || typeof req !== "object") return;
+    const id = req.id;
 
-  if (req.method === "tools/call") {
-    const params = asObj(req.params);
-    const toolName = nonEmptyStr(params.name);
-    const args = asObj(params.arguments);
-    const handler = toolName ? TOOL_HANDLERS[toolName] : null;
-    if (!handler) {
+    if (req.method === "initialize") {
       if (id !== undefined) {
         writeResponse({
           jsonrpc: "2.0",
           id,
           result: {
-            isError: true,
-            content: [{ type: "text", text: `Unsupported Muse connector tool: ${toolName}` }],
+            protocolVersion: "2024-11-05",
+            capabilities: { tools: {} },
+            serverInfo: { name: "vibex-muse-assistant", version: PLUGIN_VERSION },
           },
         });
       }
       return;
     }
-    inFlightRequests += 1;
-    Promise.resolve()
-      .then(() => handler(args))
-      .then((result) => {
-        if (id !== undefined) {
-          writeResponse({
-            jsonrpc: "2.0",
-            id,
-            result: {
-              structuredContent: result,
-              content: [{ type: "text", text: JSON.stringify(result) }],
-            },
-          });
-        }
-      })
-      .catch((err) => {
-        const message = err && err.message ? err.message : String(err);
+
+    if (req.method === "notifications/initialized") {
+      return;
+    }
+
+    if (req.method === "tools/list") {
+      if (id !== undefined) {
+        writeResponse({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            tools: Object.keys(TOOL_HANDLERS).map((name) => ({
+              name,
+              description: `Muse Cloud Assistant tool: ${name}`,
+              inputSchema: { type: "object" },
+            })),
+          },
+        });
+      }
+      return;
+    }
+
+    if (req.method === "tools/call") {
+      const params = asObj(req.params);
+      const toolName = nonEmptyStr(params.name);
+      const args = asObj(params.arguments);
+      const handler = toolName ? TOOL_HANDLERS[toolName] : null;
+      if (!handler) {
         if (id !== undefined) {
           writeResponse({
             jsonrpc: "2.0",
             id,
             result: {
               isError: true,
-              content: [{ type: "text", text: message }],
+              content: [{ type: "text", text: `Unsupported Muse connector tool: ${toolName}` }],
             },
           });
         }
-      })
-      .finally(() => {
-        inFlightRequests -= 1;
-        maybeExit();
+        return;
+      }
+      inFlightRequests += 1;
+      Promise.resolve()
+        .then(() => handler(args))
+        .then((result) => {
+          if (id !== undefined) {
+            writeResponse({
+              jsonrpc: "2.0",
+              id,
+              result: {
+                structuredContent: result,
+                content: [{ type: "text", text: JSON.stringify(result) }],
+              },
+            });
+          }
+        })
+        .catch((err) => {
+          const message = err && err.message ? err.message : String(err);
+          if (id !== undefined) {
+            writeResponse({
+              jsonrpc: "2.0",
+              id,
+              result: {
+                isError: true,
+                content: [{ type: "text", text: message }],
+              },
+            });
+          }
+        })
+        .finally(() => {
+          inFlightRequests -= 1;
+          maybeExit();
+        });
+      return;
+    }
+
+    if (id !== undefined) {
+      writeResponse({
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32601, message: `Method not found: ${req.method}` },
       });
-    return;
+    }
+  });
+
+  stdinRl.on("close", () => {
+    stdinClosed = true;
+    maybeExit();
+  });
+
+  process.on("SIGTERM", () => {
+    museAcp.close();
+    muse.close();
+    process.exit(0);
+  });
+}
+
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  const selfPath = fileURLToPath(import.meta.url);
+  const entryPath = path.resolve(process.argv[1]);
+  if (entryPath === selfPath) return true;
+  try {
+    return realpathSync(entryPath) === realpathSync(selfPath);
+  } catch {
+    return false;
   }
+}
 
-  if (id !== undefined) {
-    writeResponse({
-      jsonrpc: "2.0",
-      id,
-      error: { code: -32601, message: `Method not found: ${req.method}` },
-    });
-  }
-});
+if (isMainModule()) {
+  startStdioServer();
+}
 
-stdinRl.on("close", () => {
-  stdinClosed = true;
-  maybeExit();
-});
-
-process.on("SIGTERM", () => {
-  museAcp.close();
-  muse.close();
-  process.exit(0);
-});
+export {
+  ChoiceCacheStore,
+  MusedAcpStreamClient,
+  PLUGIN_VERSION,
+  StreamAliasStore,
+  appendPickCard,
+  buildLiveTurnReadPayload,
+  extractAcpPromptSuggestions,
+  extractWidgetChoices,
+  formatPickCard,
+  normalizeMuseEvents,
+  renderAssistantWidgetText,
+};
