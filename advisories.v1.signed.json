@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "ed25519",
+  "signature": "sPhDaaTlx+/5EzClTYnuk0I6snTYsj+t8hcmSTYN2ugT7vvGb3KHamVurV13btLOZxwBtZY7iTmTPqZhJj+4Bw==",
+  "payload": "{\n  \"schemaVersion\": \"vibex-plugin-advisories.v1\",\n  \"generatedAt\": \"2027-01-02T09:58:47.300Z\",\n  \"generatedAtMs\": 1798883927300,\n  \"advisories\": []\n}\n"
+}
